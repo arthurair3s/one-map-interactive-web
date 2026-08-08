@@ -55,7 +55,9 @@ export function IslandDetailsView({ island, t }: { island: IslandDetails; t: Dic
                 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-border pb-2.5 last:border-b-0"
               >
                 <span className="text-[13px] font-medium text-text">{character.name}</span>
-                <span className="text-xs text-text-mute italic">“{character.epithet}”</span>
+                {character.epithet && (
+                  <span className="text-xs text-text-mute italic">“{character.epithet}”</span>
+                )}
                 <span className="ml-auto flex gap-1.5">
                   <StatusBadge status={character.status} />
                   {character.bounty !== null && (

@@ -7,7 +7,6 @@ import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
 import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
-import { ContextBadge } from "@/components/ui/ContextBadge";
 import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
@@ -128,7 +127,6 @@ export function MapCanvas() {
       </Canvas>
 
       <MapHeader search={search} onSearchChange={setSearch} />
-      <ContextBadge />
       <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
       <Timeline arcs={arcList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
     </div>
