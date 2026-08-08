@@ -1,0 +1,50 @@
+# One Piece Interactive Map — Web
+
+Next.js + React Three Fiber frontend for the [One Piece Interactive Map](../docs/project_overview.md) project: the interactive 3D map and content pages, consuming the [`one-map-interactive-api`](../one-map-interactive-api) backend.
+
+For the full scope, routing strategy and component structure, see [`frontend-planning.md`](../docs/frontend-planning.md). For exact component tokens/variants, see [`design-system.md`](../docs/design-system.md).
+
+## Stack
+
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS
+- React Three Fiber + drei (WebGL/Three.js)
+- TanStack Query (server-state cache for the map/detail panels)
+
+## Status
+
+Early scaffold. `/` renders the 3D map (`MapCanvas`), fetching `GET /wiki/map` from the API and plotting a placeholder marker per island — real 3D models, the timeline, anti-spoiler detail panels and content pages (`/ilhas/[slug]` etc.) aren't built yet.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 20+
+- The API running — see `one-map-interactive-api/README.md` (`docker compose up -d --build` from the repo root)
+
+## Running locally
+
+```bash
+cp .env.example .env.local   # points at the local API by default
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Environment variables
+
+| Variable               | Description                                    |
+| ----------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`   | Base URL of the backend API (`/api/v1`)          |
+
+See `.env.example` for the local-dev and production (Railway) values.
+
+## Project structure
+
+```
+src/
+├── app/                 # routes (App Router)
+├── components/
+│   └── map/             # MapCanvas, IslandMarkers — the R3F scene
+├── hooks/                # useWikiMap, etc. — TanStack Query hooks
+├── services/             # thin fetch wrappers over the API (adapter pattern)
+└── types/                # TypeScript mirrors of the backend DTOs
+```
