@@ -1,13 +1,36 @@
-import type { WikiMapItem } from "@/types/wiki";
+import type { Locale } from "@/i18n/config";
+import type { WikiArc, WikiMapItem, WikiSaga } from "@/types/wiki";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function getMap(): Promise<WikiMapItem[]> {
-  const response = await fetch(`${API_URL}/wiki/map`);
+async function get<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
+  const query = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) {
+      query.set(key, String(value));
+    }
+  }
+
+  const suffix = query.size > 0 ? `?${query}` : "";
+  const response = await fetch(`${API_URL}${path}${suffix}`);
 
   if (!response.ok) {
-    throw new Error(`GET /wiki/map failed with ${response.status}`);
+    throw new Error(`GET ${path} failed with ${response.status}`);
   }
 
   return response.json();
+}
+
+/** Every island ever revealed, in one payload — the frontend filters locally (RN11). */
+export function getMap(locale: Locale) {
+  return get<WikiMapItem[]>("/wiki/map", { locale });
+}
+
+export function getSagas(locale: Locale) {
+  return get<WikiSaga[]>("/wiki/sagas", { locale });
+}
+
+export function getArcs(locale: Locale, sagaId?: number) {
+  return get<WikiArc[]>("/wiki/arcs", { locale, sagaId });
 }

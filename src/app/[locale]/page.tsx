@@ -1,8 +1,8 @@
 import { MapCanvasLoader } from "@/components/map/MapCanvasLoader";
 
-export default function Home() {
+export default function MapPage() {
   return (
-    <main className="h-screen w-screen">
+    <main className="relative h-dvh w-full overflow-hidden">
       <MapCanvasLoader />
     </main>
   );

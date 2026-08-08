@@ -1,0 +1,21 @@
+{
+  "map": {
+    "title": "Grand Line Map",
+    "mode": "Free navigation",
+    "searchPlaceholder": "Search island…",
+    "journey": "JOURNEY",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "loading": "Charting the seas…",
+    "error": "Couldn't reach the API.",
+    "retry": "Try again",
+    "allSagas": "All sagas"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "locale": {
+    "label": "Language"
+  }
+}

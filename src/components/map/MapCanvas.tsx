@@ -1,34 +1,127 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import { useWikiMap } from "@/hooks/useWikiMap";
-import { IslandMarkers } from "@/components/map/IslandMarkers";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
+import { useMapState } from "@/hooks/useMapState";
+import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
+import { useI18n } from "@/i18n/I18nProvider";
+import { ContextBadge } from "@/components/ui/ContextBadge";
+import { MapHeader } from "@/components/ui/MapHeader";
+import { Timeline } from "@/components/ui/Timeline";
+import { ZoomControls } from "@/components/ui/ZoomControls";
+import { IslandNode } from "./IslandNode";
+import { IsometricCamera } from "./IsometricCamera";
+import { Ocean } from "./Ocean";
 
 export function MapCanvas() {
-  const { data: islands, isLoading, isError } = useWikiMap();
+  const { t } = useI18n();
+  const map = useWikiMap();
+  const arcs = useWikiArcs();
+  const { activeArcOrder, setActiveArcOrder } = useMapState();
 
-  if (isLoading) {
-    return <FullScreenMessage>Loading map…</FullScreenMessage>;
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, handlers } = useMapCamera({
+    x: 0,
+    z: 0,
+  });
+  const hasFramed = useRef(false);
+
+  // No arc in the URL means "the whole story so far" — the last arc.
+  const arcList = useMemo(() => arcs.data ?? [], [arcs.data]);
+  const effectiveArcOrder =
+    activeArcOrder ?? (arcList.length > 0 ? arcList[arcList.length - 1].globalOrder : 0);
+
+  // RN11: an island shows once the journey reaches its first appearance, and
+  // stays from then on. Filtering happens here, in memory — never over the wire.
+  const visibleIslands = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return (map.data ?? []).filter(
+      (island) =>
+        island.firstAppearanceGlobalOrder <= effectiveArcOrder &&
+        (query === "" || island.name.toLowerCase().includes(query)),
+    );
+  }, [map.data, effectiveArcOrder, search]);
+
+  // Frame the whole route once, on first load. Afterwards the view belongs to the
+  // user — refitting on every timeline drag would yank the camera out from under them.
+  useEffect(() => {
+    if (hasFramed.current || !map.data || map.data.length === 0) return;
+
+    hasFramed.current = true;
+    fitTo(map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z })));
+  }, [map.data, fitTo]);
+
+  if (map.isPending || arcs.isPending) {
+    return <Centered>{t.map.loading}</Centered>;
   }
 
-  if (isError || !islands) {
-    return <FullScreenMessage>Couldn&apos;t load the map. Is the API running?</FullScreenMessage>;
+  if (map.isError || arcs.isError) {
+    return (
+      <Centered>
+        <p>{t.map.error}</p>
+        <button
+          type="button"
+          onClick={() => {
+            void map.refetch();
+            void arcs.refetch();
+          }}
+          className="mt-3 rounded-md border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-text"
+        >
+          {t.map.retry}
+        </button>
+      </Centered>
+    );
   }
 
   return (
-    <Canvas camera={{ position: [250, 400, 700], fov: 50 }} frameloop="demand">
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[200, 400, 200]} intensity={1} />
-      <IslandMarkers islands={islands} />
-      <OrbitControls target={[250, 0, 0]} />
-    </Canvas>
+    <div
+      ref={attach}
+      {...handlers}
+      className={`absolute inset-0 touch-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`}
+    >
+      <Canvas camera={{ fov: FOV_DEG, near: 1, far: 6000 }} gl={{ antialias: true }}>
+        <color attach="background" args={["#6db8d8"]} />
+        <fog attach="fog" args={["#8ec8e0", 700, 2200]} />
+
+        <ambientLight intensity={1.5} color="#fff8e7" />
+        <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
+        <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
+
+        <IsometricCamera target={target} />
+        <Ocean />
+
+        {visibleIslands.map((island) => (
+          <IslandNode
+            key={island.id}
+            position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
+            name={island.name}
+            modelUrl={island.modelUrl}
+            rotationY={island.rotationY}
+            scale={island.scale}
+            selected={selectedId === island.id}
+            onSelect={() => {
+              setSelectedId(island.id);
+              lookAt(island.coordinates.x, island.coordinates.z);
+            }}
+          />
+        ))}
+      </Canvas>
+
+      <MapHeader search={search} onSearchChange={setSearch} />
+      <ContextBadge />
+      <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
+      <Timeline arcs={arcList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
+    </div>
   );
 }
 
-function FullScreenMessage({ children }: { children: React.ReactNode }) {
+function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full w-full items-center justify-center text-sm text-neutral-500">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-ground text-[13px] text-text-mute">
       {children}
     </div>
   );

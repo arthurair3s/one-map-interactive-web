@@ -1,0 +1,21 @@
+{
+  "map": {
+    "title": "Mapa da Grand Line",
+    "mode": "Navegação livre",
+    "searchPlaceholder": "Pesquisar ilha…",
+    "journey": "JORNADA",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "loading": "Traçando as cartas náuticas…",
+    "error": "Não foi possível alcançar a API.",
+    "retry": "Tentar novamente",
+    "allSagas": "Todas as sagas"
+  },
+  "theme": {
+    "toLight": "Mudar para tema claro",
+    "toDark": "Mudar para tema escuro"
+  },
+  "locale": {
+    "label": "Idioma"
+  }
+}
