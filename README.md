@@ -2,6 +2,9 @@
 
 Next.js + React Three Fiber frontend for the [One Piece Interactive Map](../docs/project_overview.md) project: the interactive 3D map and content pages, consuming the [`one-map-interactive-api`](../one-map-interactive-api) backend.
 
+**Live**: [one-map-interactive-web.vercel.app](https://one-map-interactive-web.vercel.app)
+**API reference (Scalar)**: [api-production-15b3.up.railway.app/scalar/v1](https://api-production-15b3.up.railway.app/scalar/v1)
+
 For the full scope, routing strategy and component structure, see [`frontend-planning.md`](../docs/frontend-planning.md). For exact component tokens/variants, see [`design-system.md`](../docs/design-system.md).
 
 ## Stack
