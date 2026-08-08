@@ -17,5 +17,18 @@
   },
   "locale": {
     "label": "Language"
+  },
+  "island": {
+    "overview": "Overview",
+    "events": "Events",
+    "characters": "Characters",
+    "noEvents": "Nothing happens here at this point in the story.",
+    "noCharacters": "Nobody is on this island yet.",
+    "close": "Close",
+    "backToMap": "Back to the map",
+    "viewOnMap": "View on the map",
+    "loading": "Loading island…",
+    "notFound": "Island not found.",
+    "model3d": "3D model"
   }
 }

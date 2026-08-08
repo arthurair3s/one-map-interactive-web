@@ -195,6 +195,7 @@ export function useMapCamera(initial: { x: number; z: number }) {
     zoomOut,
     lookAt,
     fitTo,
+    worldPerPixel,
     handlers: {
       onMouseDown,
       onMouseMove,

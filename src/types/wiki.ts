@@ -8,6 +8,8 @@ export interface Coordinates {
 
 export interface WikiMapItem {
   id: number;
+  /** Language-neutral, derived from the English name — the island's public URL segment. */
+  slug: string;
   name: string;
   thumbnailUrl: string;
   modelUrl: string;
@@ -22,6 +24,33 @@ export interface WikiSaga {
   id: number;
   name: string;
   order: number;
+}
+
+export interface EventSummary {
+  id: number;
+  title: string;
+  description: string;
+  type: string;
+  order: number;
+}
+
+export interface CharacterAppearance {
+  characterId: number;
+  name: string;
+  alias: string;
+  epithet: string;
+  bounty: number | null;
+  status: string;
+  faction: string;
+  imageUrl: string;
+}
+
+export interface IslandDetails {
+  id: number;
+  name: string;
+  description: string;
+  events: EventSummary[];
+  characters: CharacterAppearance[];
 }
 
 export interface WikiArc {

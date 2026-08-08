@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 // This is the root layout: [locale] sits above it, which is what makes the
 // locale a root param available anywhere without prop drilling.
-export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+// `panel` is the @panel parallel slot: it renders the island slide-over over
+// `children` (the map) without unmounting it.
+export default async function LocaleLayout({ children, panel, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
 
   if (!isLocale(locale)) {
@@ -24,6 +26,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="h-full">
         <Providers locale={locale} t={getDictionary(locale)}>
           {children}
+          {panel}
         </Providers>
       </body>
     </html>

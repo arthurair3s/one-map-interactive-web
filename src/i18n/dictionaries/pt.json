@@ -17,5 +17,18 @@
   },
   "locale": {
     "label": "Idioma"
+  },
+  "island": {
+    "overview": "Visão geral",
+    "events": "Eventos",
+    "characters": "Personagens",
+    "noEvents": "Nada acontece aqui neste ponto da história.",
+    "noCharacters": "Ninguém está nesta ilha ainda.",
+    "close": "Fechar",
+    "backToMap": "Voltar ao mapa",
+    "viewOnMap": "Ver no mapa",
+    "loading": "Carregando ilha…",
+    "notFound": "Ilha não encontrada.",
+    "model3d": "Modelo 3D"
   }
 }
