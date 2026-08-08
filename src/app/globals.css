@@ -47,6 +47,9 @@
   --chrome: rgb(255 255 255 / 0.92);
   --chrome-border: rgb(255 255 255 / 0.55);
 
+  /* scrim — véu do modal: escurece o mapa sem escondê-lo, e bloqueia o clique nele */
+  --scrim: rgb(11 18 32 / 0.45);
+
   /* elevação — só duas, por decisão do design system */
   --shadow-float: 0 2px 8px rgb(0 0 0 / 0.08);
   --shadow-panel: 0 4px 24px rgb(0 0 0 / 0.12);
@@ -76,6 +79,8 @@
     --chrome: rgb(18 26 43 / 0.92);
     --chrome-border: rgb(255 255 255 / 0.1);
 
+    --scrim: rgb(0 0 0 / 0.6);
+
     --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4);
     --shadow-panel: 0 4px 24px rgb(0 0 0 / 0.5);
   }
@@ -104,6 +109,8 @@
   --chrome: rgb(18 26 43 / 0.92);
   --chrome-border: rgb(255 255 255 / 0.1);
 
+  --scrim: rgb(0 0 0 / 0.6);
+
   --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4);
   --shadow-panel: 0 4px 24px rgb(0 0 0 / 0.5);
 }
@@ -131,6 +138,7 @@
 
   --color-chrome: var(--chrome);
   --color-chrome-border: var(--chrome-border);
+  --color-scrim: var(--scrim);
 
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
@@ -150,6 +158,21 @@
 
   /* motion — 120 hover, 200 dropdown, 280 painel */
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Entrada do modal — 280ms é a duração de painel definida no design system.
+   O bloco prefers-reduced-motion no fim do arquivo neutraliza ambas. */
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
 }
 
 @layer base {

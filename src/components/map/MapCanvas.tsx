@@ -24,8 +24,10 @@ export function MapCanvas() {
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, worldPerPixel, handlers } =
-    useMapCamera({ x: 0, z: 0 });
+  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, handlers } = useMapCamera({
+    x: 0,
+    z: 0,
+  });
   const router = useRouter();
   const pathname = usePathname();
   const hasFramed = useRef(false);
@@ -56,15 +58,7 @@ export function MapCanvas() {
     fitTo(map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z })));
   }, [map.data, fitTo]);
 
-  // The panel covers the right edge, so slide the view right by half its width —
-  // otherwise the island you just clicked ends up hidden behind it.
-  const panelOpen = pathname.includes("/islands/");
-  const viewTarget = useMemo(() => {
-    if (!panelOpen || typeof window === "undefined" || window.innerWidth < 768) return target;
-
-    const panelWidth = Math.min(window.innerWidth * 0.34, 420);
-    return { ...target, x: target.x + (panelWidth / 2) * worldPerPixel(target.height) };
-  }, [panelOpen, target, worldPerPixel]);
+  const modalOpen = pathname.includes("/islands/");
 
   if (map.isPending || arcs.isPending) {
     return <Centered>{t.map.loading}</Centered>;
@@ -102,7 +96,7 @@ export function MapCanvas() {
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
-        <IsometricCamera target={viewTarget} />
+        <IsometricCamera target={target} />
         <Ocean />
 
         {visibleIslands.map((island) => (
@@ -117,7 +111,17 @@ export function MapCanvas() {
             onSelect={() => {
               setSelectedId(island.id);
               lookAt(island.coordinates.x, island.coordinates.z);
-              router.push(`/${locale}/islands/${island.slug}?arc=${effectiveArcOrder}`);
+
+              // One island open at a time. The modal's scrim already blocks map clicks,
+              // so this normally can't fire while open — but a deep link or a
+              // programmatic jump could, and push would bury the map under two modals,
+              // making close take two presses. Same reasoning as the timeline in useMapState.
+              const href = `/${locale}/islands/${island.slug}?arc=${effectiveArcOrder}`;
+              if (modalOpen) {
+                router.replace(href);
+              } else {
+                router.push(href);
+              }
             }}
           />
         ))}

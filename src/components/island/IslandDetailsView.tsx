@@ -1,5 +1,5 @@
 import type { Dictionary } from "@/i18n/dictionary";
-import type { IslandDetails } from "@/types/wiki";
+import type { EventSummary, IslandDetails } from "@/types/wiki";
 
 /** Shared body for both ways an island is shown: the slide-over panel and the
  *  standalone page. Presentational only — no data fetching, no client hooks,
@@ -21,14 +21,22 @@ export function IslandDetailsView({ island, t }: { island: IslandDetails; t: Dic
         {island.events.length === 0 ? (
           <p className="text-[13px] text-text-mute">{t.island.noEvents}</p>
         ) : (
-          <ol className="flex flex-col gap-3">
-            {island.events.map((event) => (
-              <li key={event.id} className="border-l-2 border-primary-300 pl-3">
-                <p className="text-[13px] font-medium text-text">{event.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-text-mute">{event.description}</p>
-              </li>
-            ))}
-          </ol>
+          groupByArc(island.events).map((visit) => (
+            <div key={visit.arcId} className="flex flex-col gap-3">
+              <p className="text-[11px] font-medium text-primary-600">{visit.arcName}</p>
+
+              <ol className="flex flex-col gap-3">
+                {visit.events.map((event) => (
+                  <li key={event.id} className="border-l-2 border-primary-300 pl-3">
+                    <p className="text-[13px] font-medium text-text">{event.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-text-mute">
+                      {event.description}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
         )}
       </section>
 
@@ -63,6 +71,25 @@ export function IslandDetailsView({ island, t }: { island: IslandDetails; t: Dic
       </section>
     </div>
   );
+}
+
+/** An island can be visited more than once, and RN09 sends every visit up to the active
+ *  arc. The API already sorts by arcGlobalOrder, so grouping is a single pass — no sort
+ *  here, which would risk disagreeing with the backend's ordering. */
+function groupByArc(events: EventSummary[]) {
+  const visits: { arcId: number; arcName: string; events: EventSummary[] }[] = [];
+
+  for (const event of events) {
+    const current = visits.at(-1);
+
+    if (current?.arcId === event.arcId) {
+      current.events.push(event);
+    } else {
+      visits.push({ arcId: event.arcId, arcName: event.arcName, events: [event] });
+    }
+  }
+
+  return visits;
 }
 
 // Status comes from a closed backend enum and is deliberately not translated there

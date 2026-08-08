@@ -31,7 +31,12 @@ export interface EventSummary {
   title: string;
   description: string;
   type: string;
+  /** Position within its own visit — not a global sequence. */
   order: number;
+  arcId: number;
+  arcName: string;
+  /** The list arrives sorted by this; it's what separates one visit from another (RN09). */
+  arcGlobalOrder: number;
 }
 
 export interface CharacterAppearance {
