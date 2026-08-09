@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Kauffer Hand — 18th-century cartography hand (CC0, kmalexander.com), used only for
+   island names on the map itself, never for UI chrome (that stays Inter/sans, per the
+   design system §1.2). A plain @font-face, not next/font: this is the one place a
+   single decorative local font is loaded, doesn't need the app-wide font pipeline. */
+@font-face {
+  font-family: "Kauffer Hand";
+  src: url("/fonts/KaufferHand.otf") format("opentype");
+  font-display: swap;
+}
+
 /* Design System v1 — ver docs/design-system.md e docs/Design System - One Piece Map.dc.html.
    Toda cor da interface sai daqui. Nenhum componente escreve hex direto: trocar a paleta
    inteira deve ser editar este bloco e mais nada. */
@@ -158,6 +168,9 @@
 
   /* motion — 120 hover, 200 dropdown, 280 painel */
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* fonte de cena — só nomes de ilha no mapa, nunca UI (font-sans continua Inter) */
+  --font-map: "Kauffer Hand", ui-serif, Georgia, serif;
 }
 
 /* Entrada do modal — 280ms é a duração de painel definida no design system.

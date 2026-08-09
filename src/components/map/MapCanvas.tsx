@@ -108,8 +108,15 @@ export function MapCanvas() {
             scale={island.scale}
             selected={selectedId === island.id}
             onSelect={() => {
-              setSelectedId(island.id);
-              lookAt(island.coordinates.x, island.coordinates.z);
+              // First click just marks the island (pin + camera pan) — a tap on the map
+              // shouldn't jump straight into a modal. Only a second click on the island
+              // that's already marked opens it; clicking a different island re-targets
+              // instead of opening, so the ritual is per-island, not a global toggle.
+              if (selectedId !== island.id) {
+                setSelectedId(island.id);
+                lookAt(island.coordinates.x, island.coordinates.z);
+                return;
+              }
 
               // One island open at a time. The modal's scrim already blocks map clicks,
               // so this normally can't fire while open — but a deep link or a

@@ -153,12 +153,27 @@ export function IslandNode({
         )}
       </group>
 
-      <Html position={[0, 46 * scale, 0]} center distanceFactor={260} zIndexRange={[10, 0]}>
+      {/* Name written near the island like a place name on a chart — the antique
+          hand (Kauffer Hand, see globals.css @font-face) does the "old map" work,
+          so this can stay a plain <Html> label instead of in-scene SDF text.
+          drei's Text (troika) renders glyphs via its own internal WebGL context for
+          SDF generation, which reliably crashes the whole canvas ("Context Lost")
+          under software rendering — reproduced even with troika's own default font,
+          so it's the renderer, not Kauffer Hand. `transform + sprite` keeps this
+          anchored to the island's real matrix (synced with the mesh every frame,
+          not recomputed from a screen projection) while still facing the camera. */}
+      <Html
+        transform
+        sprite
+        position={[0, -60 * scale, 0]}
+        distanceFactor={260}
+        zIndexRange={[10, 0]}
+      >
         <button
           type="button"
           onClick={onSelect}
           data-selected={selected || undefined}
-          className="cursor-pointer rounded-full border-0 bg-surface px-3 py-1 text-xs font-medium whitespace-nowrap text-text shadow-float transition-colors duration-[120ms] data-selected:bg-primary-500 data-selected:text-white"
+          className="cursor-pointer whitespace-nowrap font-map text-xl text-[#f4ecd8] [-webkit-text-stroke:1px_#0b2a47] [paint-order:stroke_fill] drop-shadow-[0_2px_2px_rgb(0_0_0_/_0.45)] data-selected:text-primary-100"
         >
           {name}
         </button>
