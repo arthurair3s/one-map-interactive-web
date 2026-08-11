@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import { ModalRouter } from "@/components/map/ModalRouter";
+import { MapCanvasLoader } from "@/components/map/MapCanvasLoader";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { Providers } from "./providers";
@@ -12,9 +14,15 @@ export const metadata: Metadata = {
 
 // This is the root layout: [locale] sits above it, which is what makes the
 // locale a root param available anywhere without prop drilling.
-// `modal` is the @modal parallel slot: it renders the island modal over
-// `children` (the map) without unmounting it.
-export default async function LocaleLayout({ children, modal, params }: LayoutProps<"/[locale]">) {
+//
+// The map is rendered exactly once, here — never inside a route's own page.tsx — so it's
+// the same instance (WebGL context preserved) across every navigation among `/`,
+// `/islands/[slug]`, `/islands/[slug]/characters` and `/islands/[slug]/characters/[cslug]`.
+// ModalRouter decides which modal (if any) sits on top, from the pathname alone — see its
+// own doc comment for why that replaced Next's Parallel/Intercepting Routes for this.
+// `children` still renders (a route's page.tsx can 404 or otherwise need it), but the
+// four routes above return no visible body of their own — this layout owns the screen.
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
 
   if (!isLocale(locale)) {
@@ -25,8 +33,11 @@ export default async function LocaleLayout({ children, modal, params }: LayoutPr
     <html lang={locale} className="h-full">
       <body className="h-full">
         <Providers locale={locale} t={getDictionary(locale)}>
+          <main className="relative h-dvh w-full overflow-hidden">
+            <MapCanvasLoader />
+            <ModalRouter />
+          </main>
           {children}
-          {modal}
         </Providers>
       </body>
     </html>

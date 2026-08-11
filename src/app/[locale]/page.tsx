@@ -1,9 +1,5 @@
-import { MapCanvasLoader } from "@/components/map/MapCanvasLoader";
-
+// The map itself is rendered once, in the layout — see its doc comment. This page exists
+// only so `/[locale]` resolves to a route at all.
 export default function MapPage() {
-  return (
-    <main className="relative h-dvh w-full overflow-hidden">
-      <MapCanvasLoader />
-    </main>
-  );
+  return null;
 }

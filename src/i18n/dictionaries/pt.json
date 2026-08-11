@@ -28,5 +28,15 @@
     "loading": "Carregando ilha…",
     "notFound": "Ilha não encontrada.",
     "model3d": "Modelo 3D"
+  },
+  "character": {
+    "versions": "Versões",
+    "noVersions": "Nenhuma versão revelada ainda.",
+    "viewVersions": "Ver versões",
+    "loading": "Carregando personagem…",
+    "notFound": "Personagem não encontrado.",
+    "close": "Fechar",
+    "previousVersion": "Versão anterior",
+    "nextVersion": "Próxima versão"
   }
 }

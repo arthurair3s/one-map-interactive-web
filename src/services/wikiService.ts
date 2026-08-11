@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { IslandDetails, WikiArc, WikiMapItem, WikiSaga } from "@/types/wiki";
+import type { CharacterDetails, IslandDetails, WikiArc, WikiMapItem, WikiSaga } from "@/types/wiki";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -38,4 +38,9 @@ export function getArcs(locale: Locale, sagaId?: number) {
 /** Heavy content for one island at one arc. arcId is mandatory — RN08. */
 export function getIslandDetails(slug: string, arcId: number, locale: Locale) {
   return get<IslandDetails>(`/wiki/islands/${slug}/details`, { arcId, locale });
+}
+
+/** Every CharacterVersion reached by arcId (RN09-style accumulation). arcId is mandatory — RN08. */
+export function getCharacterDetails(slug: string, arcId: number, locale: Locale) {
+  return get<CharacterDetails>(`/wiki/characters/${slug}/details`, { arcId, locale });
 }

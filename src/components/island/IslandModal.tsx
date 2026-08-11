@@ -3,21 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { IslandDetailsView } from "@/components/island/IslandDetailsView";
+import { closeModal } from "@/components/shared/closeModal";
+import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 
 /**
- * Centred modal shown when an island route is intercepted over the live map.
- * The map keeps running behind the scrim — closing is a history step, not a page load.
+ * Centred modal shown over the live map for an island route — see ModalRouter for how
+ * that pairing works. The map never remounts under it; closing swaps the URL back to the
+ * plain map, it doesn't navigate away from a page.
  *
  * The scrim covering the viewport is load-bearing, not decoration: it makes a second
  * island unclickable while this one is open, which is what keeps the history to a
  * single modal entry (see MapCanvas — one island at a time, by construction).
  */
 export function IslandModal({ slug }: { slug: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const { activeArcOrder } = useMapState();
   const arcs = useWikiArcs();
@@ -33,24 +36,38 @@ export function IslandModal({ slug }: { slug: string }) {
 
   const details = useIslandDetails(slug, arcId);
 
+  const mapHref = `/${locale}${wantedOrder ? `?arc=${wantedOrder}` : ""}`;
+  const close = () => closeModal(router, mapHref);
+
+  // Read through a ref inside the effect below, instead of listing `close` as a
+  // dependency: `close` is a new function every render (mapHref depends on data that
+  // arrives async), and re-running the effect on every render would re-focus the close
+  // button on every render too, yanking focus away from wherever the reader actually is.
+  // The assignment itself has to happen in its own effect, not during render — refs
+  // are read/write-during-effects-only in this codebase's stricter hooks lint rules.
+  const closeFnRef = useRef(close);
+  useEffect(() => {
+    closeFnRef.current = close;
+  });
+
   useEffect(() => {
     // Focus moves into the dialog so the keyboard isn't left behind on the map.
     closeRef.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") router.back();
+      if (event.key === "Escape") closeFnRef.current();
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, []);
 
   return (
     <div
       // mousedown, not click: a text selection that starts inside the card and
       // releases over the scrim would otherwise close the modal mid-drag.
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) router.back();
+        if (event.target === event.currentTarget) close();
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 backdrop-blur-[2px] animate-[scrim-in_280ms_var(--ease-out-soft)]"
     >
@@ -68,28 +85,7 @@ export function IslandModal({ slug }: { slug: string }) {
             <span className="font-medium text-text">{t.island.overview}</span>
           </p>
 
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={() => router.back()}
-            aria-label={t.island.close}
-            title={t.island.close}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border text-text-mute transition-colors duration-[120ms] hover:text-text"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          <ModalCloseButton ref={closeRef} label={t.island.close} onClick={close} />
         </header>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -100,7 +96,13 @@ export function IslandModal({ slug }: { slug: string }) {
           ) : (
             <>
               <h1 className="mb-5 text-xl font-medium text-text">{details.data.name}</h1>
-              <IslandDetailsView island={details.data} t={t} />
+              <IslandDetailsView
+                island={details.data}
+                t={t}
+                islandSlug={slug}
+                locale={locale}
+                activeArcOrder={wantedOrder}
+              />
             </>
           )}
         </div>

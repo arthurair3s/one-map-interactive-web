@@ -28,5 +28,15 @@
     "loading": "Loading island…",
     "notFound": "Island not found.",
     "model3d": "3D model"
+  },
+  "character": {
+    "versions": "Versions",
+    "noVersions": "No version revealed yet.",
+    "viewVersions": "View versions",
+    "loading": "Loading character…",
+    "notFound": "Character not found.",
+    "close": "Close",
+    "previousVersion": "Previous version",
+    "nextVersion": "Next version"
   }
 }

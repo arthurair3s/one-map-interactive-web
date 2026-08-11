@@ -1,10 +1,31 @@
+import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionary";
+import type { Locale } from "@/i18n/config";
 import type { EventSummary, IslandDetails } from "@/types/wiki";
 
-/** Shared body for both ways an island is shown: the slide-over panel and the
- *  standalone page. Presentational only — no data fetching, no client hooks,
- *  so a Server Component can render it too. */
-export function IslandDetailsView({ island, t }: { island: IslandDetails; t: Dictionary }) {
+/** Shared body for both ways an island is shown: the modal and the standalone page —
+ *  and the standalone page renders the live map underneath (MapCanvasLoader) with the
+ *  same modal on top, so `Link` below is always a same-tree soft nav, never a page that
+ *  lacks the map to intercept into. Presentational only — no data fetching, no client
+ *  hooks, so a Server Component can render it too. islandSlug/locale/activeArcOrder are
+ *  plain props (not hooks) so this stays server-renderable — every caller already has
+ *  these three values at hand. */
+export function IslandDetailsView({
+  island,
+  t,
+  islandSlug,
+  locale,
+  activeArcOrder,
+}: {
+  island: IslandDetails;
+  t: Dictionary;
+  islandSlug: string;
+  locale: Locale;
+  activeArcOrder: number | null;
+}) {
+  const charactersHref = `/${locale}/islands/${islandSlug}/characters${
+    activeArcOrder ? `?arc=${activeArcOrder}` : ""
+  }`;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex h-28 items-center justify-center rounded-md bg-gradient-to-br from-primary-100 to-primary-300 text-[11px] font-medium text-primary-700">
@@ -40,37 +61,25 @@ export function IslandDetailsView({ island, t }: { island: IslandDetails; t: Dic
         )}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[11px] font-medium tracking-[0.04em] text-text-mute uppercase">
-          {t.island.characters}
-        </h2>
-
-        {island.characters.length === 0 ? (
+      {/* Characters get their own screen (design-system.md §3.2's 3-level breadcrumb:
+          island › characters › version), not an inline section here — this is just the
+          door to it, so the overview stays about the island itself. */}
+      {island.characters.length === 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[11px] font-medium tracking-[0.04em] text-text-mute uppercase">
+            {t.island.characters}
+          </h2>
           <p className="text-[13px] text-text-mute">{t.island.noCharacters}</p>
-        ) : (
-          <ul className="flex flex-col gap-2.5">
-            {island.characters.map((character) => (
-              <li
-                key={character.characterId}
-                className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-border pb-2.5 last:border-b-0"
-              >
-                <span className="text-[13px] font-medium text-text">{character.name}</span>
-                {character.epithet && (
-                  <span className="text-xs text-text-mute italic">“{character.epithet}”</span>
-                )}
-                <span className="ml-auto flex gap-1.5">
-                  <StatusBadge status={character.status} />
-                  {character.bounty !== null && (
-                    <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700 tabular-nums">
-                      ฿ {character.bounty.toLocaleString("en-US")}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        </section>
+      ) : (
+        <Link
+          href={charactersHref}
+          className="flex items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-[13px] font-medium text-text transition-colors duration-[120ms] hover:border-primary-300"
+        >
+          <span>{t.island.characters}</span>
+          <span className="text-text-mute">{island.characters.length} →</span>
+        </Link>
+      )}
     </div>
   );
 }
@@ -92,19 +101,4 @@ function groupByArc(events: EventSummary[]) {
   }
 
   return visits;
-}
-
-// Status comes from a closed backend enum and is deliberately not translated there
-// (backend-planning.md §9.1) — the colour mapping is a frontend concern.
-function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "Alive"
-      ? "bg-success-bg text-success"
-      : status === "Deceased"
-        ? "bg-danger-bg text-danger"
-        : "bg-warning-bg text-warning";
-
-  return (
-    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>{status}</span>
-  );
 }

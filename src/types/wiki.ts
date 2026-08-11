@@ -41,6 +41,7 @@ export interface EventSummary {
 
 export interface CharacterAppearance {
   characterId: number;
+  slug: string;
   name: string;
   alias: string;
   epithet: string;
@@ -48,6 +49,29 @@ export interface CharacterAppearance {
   status: string;
   faction: string;
   imageUrl: string;
+}
+
+/** Every CharacterVersion reached so far (RN09-style accumulation, not RN05's single
+ *  resolved version) — one entry per arc where the character had a distinct version. */
+export interface CharacterVersionDetails {
+  id: number;
+  alias: string;
+  epithet: string;
+  bounty: number | null;
+  status: string;
+  faction: string;
+  imageUrl: string;
+  description: string;
+  arcId: number;
+  arcName: string;
+  arcGlobalOrder: number;
+}
+
+export interface CharacterDetails {
+  id: number;
+  name: string;
+  slug: string;
+  versions: CharacterVersionDetails[];
 }
 
 export interface IslandDetails {
