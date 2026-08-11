@@ -6,7 +6,7 @@ import { IslandDetailsView } from "@/components/island/IslandDetailsView";
 import { closeModal } from "@/components/shared/closeModal";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
-import { useMapState } from "@/hooks/useMapState";
+import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -28,13 +28,21 @@ export function IslandModal({ slug }: { slug: string }) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Whatever arc the journey is on; falling back to the island's first appearance
-  // keeps a bare link spoiler-safe (frontend-planning.md §2.1).
+  // keeps a bare link spoiler-safe (frontend-planning.md §2.1). resolveArcOrder treats a
+  // ?arc= that doesn't match any real arc (stale link, pre-reseed bookmark) the same as
+  // no ?arc= at all, instead of it silently blocking arcId from ever resolving.
   const arcList = arcs.data ?? [];
   const island = map.data?.find((item) => item.slug === slug);
-  const wantedOrder = activeArcOrder ?? island?.firstAppearanceGlobalOrder ?? null;
+  const wantedOrder = resolveArcOrder(activeArcOrder, arcList) ?? island?.firstAppearanceGlobalOrder ?? null;
   const arcId = arcList.find((arc) => arc.globalOrder === wantedOrder)?.id ?? null;
 
   const details = useIslandDetails(slug, arcId);
+
+  // Once map/arcs themselves have loaded, a still-unresolved arcId means the slug
+  // genuinely doesn't match anything — not "still loading". Without this, a bad slug
+  // would leave the query permanently disabled and the dialog stuck on a spinner
+  // forever, since `details.isPending` never flips to an error on its own.
+  const unresolved = !map.isPending && !arcs.isPending && arcId === null;
 
   const mapHref = `/${locale}${wantedOrder ? `?arc=${wantedOrder}` : ""}`;
   const close = () => closeModal(router, mapHref);
@@ -89,9 +97,9 @@ export function IslandModal({ slug }: { slug: string }) {
         </header>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {details.isPending ? (
+          {details.isPending && !unresolved ? (
             <p className="text-[13px] text-text-mute">{t.island.loading}</p>
-          ) : details.isError || !details.data ? (
+          ) : details.isError || unresolved || !details.data ? (
             <p className="text-[13px] text-text-mute">{t.island.notFound}</p>
           ) : (
             <>

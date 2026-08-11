@@ -7,7 +7,7 @@ import { CharacterDetailsView } from "@/components/character/CharacterDetailsVie
 import { closeModal } from "@/components/shared/closeModal";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useCharacterDetails } from "@/hooks/useCharacterDetails";
-import { useMapState } from "@/hooks/useMapState";
+import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -32,12 +32,15 @@ export function CharacterModal({
   const map = useWikiMap();
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // See IslandModal for why activeArcOrder goes through resolveArcOrder first, and
+  // why `unresolved` exists below (a stale ?arc= or a bad slug must not hang forever).
   const arcList = arcs.data ?? [];
   const island = map.data?.find((item) => item.slug === islandSlug);
-  const wantedOrder = activeArcOrder ?? island?.firstAppearanceGlobalOrder ?? null;
+  const wantedOrder = resolveArcOrder(activeArcOrder, arcList) ?? island?.firstAppearanceGlobalOrder ?? null;
   const arcId = arcList.find((arc) => arc.globalOrder === wantedOrder)?.id ?? null;
 
   const details = useCharacterDetails(characterSlug, arcId);
+  const unresolved = !map.isPending && !arcs.isPending && arcId === null;
 
   const mapHref = `/${locale}${wantedOrder ? `?arc=${wantedOrder}` : ""}`;
   const close = () => closeModal(router, mapHref);
@@ -100,9 +103,9 @@ export function CharacterModal({
         </header>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {details.isPending ? (
+          {details.isPending && !unresolved ? (
             <p className="text-[13px] text-text-mute">{t.character.loading}</p>
-          ) : details.isError || !details.data ? (
+          ) : details.isError || unresolved || !details.data ? (
             <p className="text-[13px] text-text-mute">{t.character.notFound}</p>
           ) : (
             <>

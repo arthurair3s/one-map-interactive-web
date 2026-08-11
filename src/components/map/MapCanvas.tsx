@@ -4,7 +4,7 @@ import { Canvas } from "@react-three/fiber";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
-import { useMapState } from "@/hooks/useMapState";
+import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 import { MapHeader } from "@/components/ui/MapHeader";
@@ -54,10 +54,11 @@ export function MapCanvas() {
   const pathname = usePathname();
   const hasFramed = useRef(false);
 
-  // No arc in the URL means "the whole story so far" — the last arc.
+  // No arc in the URL — or one that doesn't match anything anymore, e.g. a stale link
+  // from before a reseed — means "the whole story so far": the last arc.
   const arcList = useMemo(() => arcs.data ?? [], [arcs.data]);
   const effectiveArcOrder =
-    activeArcOrder ?? (arcList.length > 0 ? arcList[arcList.length - 1].globalOrder : 0);
+    resolveArcOrder(activeArcOrder, arcList) ?? (arcList.length > 0 ? arcList[arcList.length - 1].globalOrder : 0);
 
   // RN11: an island shows once the journey reaches its first appearance, and
   // stays from then on. Filtering happens here, in memory — never over the wire.
