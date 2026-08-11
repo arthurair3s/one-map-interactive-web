@@ -16,6 +16,12 @@
   "locale": {
     "label": "Language"
   },
+  "status": {
+    "Alive": "Alive",
+    "Deceased": "Deceased",
+    "Unknown": "Unknown",
+    "Imprisoned": "Imprisoned"
+  },
   "island": {
     "overview": "Overview",
     "events": "Events",

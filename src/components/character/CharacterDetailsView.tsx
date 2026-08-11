@@ -35,9 +35,9 @@ export function CharacterDetailsView({ character, t }: { character: CharacterDet
         </button>
 
         <div className="flex flex-1 items-center justify-center gap-3">
-          {previous && <VersionCard version={previous} focused={false} />}
-          <VersionCard version={current} focused />
-          {next && <VersionCard version={next} focused={false} />}
+          {previous && <VersionCard version={previous} focused={false} t={t} />}
+          <VersionCard version={current} focused t={t} />
+          {next && <VersionCard version={next} focused={false} t={t} />}
         </div>
 
         <button
@@ -56,7 +56,15 @@ export function CharacterDetailsView({ character, t }: { character: CharacterDet
   );
 }
 
-function VersionCard({ version, focused }: { version: CharacterVersionDetails; focused: boolean }) {
+function VersionCard({
+  version,
+  focused,
+  t,
+}: {
+  version: CharacterVersionDetails;
+  focused: boolean;
+  t: Dictionary;
+}) {
   return (
     <div
       className={`flex w-40 shrink-0 flex-col items-center gap-2 rounded-lg border border-border bg-surface p-4 transition-[transform,opacity] duration-150 ${
@@ -72,7 +80,7 @@ function VersionCard({ version, focused }: { version: CharacterVersionDetails; f
       {version.epithet && <p className="text-center text-xs text-text-mute italic">“{version.epithet}”</p>}
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <StatusBadge status={version.status} />
+        <StatusBadge status={version.status} t={t} />
         {version.bounty !== null && (
           <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700 tabular-nums">
             ฿ {version.bounty.toLocaleString("en-US")}

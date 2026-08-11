@@ -39,6 +39,11 @@ export interface EventSummary {
   arcGlobalOrder: number;
 }
 
+// Mirrors OnePieceMap.Domain.Enums.CharacterStatus — a closed set, serialized as its C#
+// name. Not translated by the backend (backend-planning.md §9.1); StatusBadge maps it to
+// a label via the `status` dictionary namespace.
+export type CharacterStatus = "Alive" | "Deceased" | "Unknown" | "Imprisoned";
+
 export interface CharacterAppearance {
   characterId: number;
   slug: string;
@@ -46,7 +51,7 @@ export interface CharacterAppearance {
   alias: string;
   epithet: string;
   bounty: number | null;
-  status: string;
+  status: CharacterStatus;
   faction: string;
   imageUrl: string;
 }
@@ -58,7 +63,7 @@ export interface CharacterVersionDetails {
   alias: string;
   epithet: string;
   bounty: number | null;
-  status: string;
+  status: CharacterStatus;
   faction: string;
   imageUrl: string;
   description: string;

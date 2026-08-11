@@ -54,7 +54,7 @@ export function IslandCharactersView({
               )}
 
               <span className="flex flex-wrap items-center justify-center gap-1.5">
-                <StatusBadge status={character.status} />
+                <StatusBadge status={character.status} t={t} />
                 {character.bounty !== null && (
                   <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700 tabular-nums">
                     ฿ {character.bounty.toLocaleString("en-US")}

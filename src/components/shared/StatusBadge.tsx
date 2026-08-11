@@ -1,6 +1,10 @@
+import type { Dictionary } from "@/i18n/dictionary";
+import type { CharacterStatus } from "@/types/wiki";
+
 // Status comes from a closed backend enum and is deliberately not translated there
-// (backend-planning.md §9.1) — the colour mapping is a frontend concern.
-export function StatusBadge({ status }: { status: string }) {
+// (backend-planning.md §9.1) — both the colour mapping and the label are a frontend
+// concern, the label via the `status` dictionary namespace (t.status[status]).
+export function StatusBadge({ status, t }: { status: CharacterStatus; t: Dictionary }) {
   const tone =
     status === "Alive"
       ? "bg-success-bg text-success"
@@ -9,6 +13,8 @@ export function StatusBadge({ status }: { status: string }) {
         : "bg-warning-bg text-warning";
 
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>{status}</span>
+    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
+      {t.status[status]}
+    </span>
   );
 }
