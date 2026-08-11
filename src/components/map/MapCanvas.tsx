@@ -14,6 +14,8 @@ import { IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { Ocean } from "./Ocean";
 
+const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
+
 export function MapCanvas() {
   const { t, locale } = useI18n();
   const map = useWikiMap();
@@ -21,9 +23,30 @@ export function MapCanvas() {
   const { activeArcOrder, setActiveArcOrder } = useMapState();
 
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Persisted like the camera target below: which island is "marked" (first-click
+  // state, see onSelect) is part of the same view a reader shouldn't lose on refresh.
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(SELECTED_ISLAND_STORAGE_KEY);
+      return raw ? Number(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, handlers } = useMapCamera({
+  useEffect(() => {
+    try {
+      if (selectedId === null) {
+        sessionStorage.removeItem(SELECTED_ISLAND_STORAGE_KEY);
+      } else {
+        sessionStorage.setItem(SELECTED_ISLAND_STORAGE_KEY, String(selectedId));
+      }
+    } catch {
+      // Storage unavailable — the marker just won't survive a refresh this time.
+    }
+  }, [selectedId]);
+
+  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, hasRestoredTarget, handlers } = useMapCamera({
     x: 0,
     z: 0,
   });
@@ -48,14 +71,17 @@ export function MapCanvas() {
     );
   }, [map.data, effectiveArcOrder, search]);
 
-  // Frame the whole route once, on first load. Afterwards the view belongs to the
-  // user — refitting on every timeline drag would yank the camera out from under them.
+  // Frame the whole route once, on first-ever load. Afterwards the view belongs to the
+  // user — refitting on every timeline drag would yank the camera out from under them,
+  // and a restored session (useMapCamera read a saved view from sessionStorage) means
+  // there's no "first load" framing to do at all — the saved view already wins.
   useEffect(() => {
     if (hasFramed.current || !map.data || map.data.length === 0) return;
 
     hasFramed.current = true;
+    if (hasRestoredTarget) return;
     fitTo(map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z })));
-  }, [map.data, fitTo]);
+  }, [map.data, fitTo, hasRestoredTarget]);
 
   const modalOpen = pathname.includes("/islands/");
 

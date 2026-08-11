@@ -8,6 +8,26 @@ const MIN_HEIGHT = 90;
 const MAX_HEIGHT = 2400;
 const DEFAULT_HEIGHT = 400;
 
+// sessionStorage, not the URL: pan/zoom changes continuously (every drag frame), and
+// unlike the active arc (useMapState) it isn't something worth sharing as a link — it's
+// "continue where I left off" state, scoped to one tab/session on purpose.
+const CAMERA_STORAGE_KEY = "one-map:camera";
+
+function readStoredTarget(): CameraTarget | null {
+  try {
+    const raw = sessionStorage.getItem(CAMERA_STORAGE_KEY);
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.x === "number" && typeof parsed.z === "number" && typeof parsed.height === "number") {
+      return parsed;
+    }
+  } catch {
+    // Corrupt value or storage unavailable (e.g. private browsing) — fall back below.
+  }
+  return null;
+}
+
 /** World units visible vertically at a given camera height — the conversion that
  *  makes a drag move the map by exactly the distance under the cursor. */
 function visibleWorldHeight(height: number) {
@@ -17,11 +37,21 @@ function visibleWorldHeight(height: number) {
 const clampHeight = (h: number) => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, h));
 
 export function useMapCamera(initial: { x: number; z: number }) {
-  const [target, setTarget] = useState<CameraTarget>({
-    x: initial.x,
-    z: initial.z,
-    height: DEFAULT_HEIGHT,
-  });
+  // Read once, synchronously, at mount: MapCanvas only ever renders client-side
+  // (ssr:false — see MapCanvasLoader), so there's no server-render to mismatch.
+  const [restored] = useState(() => readStoredTarget());
+
+  const [target, setTarget] = useState<CameraTarget>(
+    () => restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT },
+  );
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(target));
+    } catch {
+      // Storage unavailable — the view just won't survive a refresh this time.
+    }
+  }, [target]);
 
   const [viewport, setViewport] = useState({ width: 1440, height: 900 });
   const [isPanning, setIsPanning] = useState(false);
@@ -196,6 +226,9 @@ export function useMapCamera(initial: { x: number; z: number }) {
     lookAt,
     fitTo,
     worldPerPixel,
+    // Lets the caller skip its own initial framing (fitTo) when a session already
+    // had a view saved — restoring should win over re-fitting to the whole map.
+    hasRestoredTarget: restored !== null,
     handlers: {
       onMouseDown,
       onMouseMove,

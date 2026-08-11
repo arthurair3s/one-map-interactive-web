@@ -68,4 +68,23 @@ describe("useMapCamera", () => {
 
     expect(result.current.target).toEqual({ x: 5, z: 5, height: DEFAULT_HEIGHT });
   });
+
+  it("has no restored target and starts at the default on a fresh session", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+
+    expect(result.current.hasRestoredTarget).toBe(false);
+    expect(result.current.target).toEqual({ x: 0, z: 0, height: DEFAULT_HEIGHT });
+  });
+
+  it("persists every target change to sessionStorage, and a later mount restores it", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+
+    act(() => result.current.lookAt(120, -40));
+    act(() => result.current.zoomIn());
+
+    const restored = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+
+    expect(restored.result.current.hasRestoredTarget).toBe(true);
+    expect(restored.result.current.target).toEqual(result.current.target);
+  });
 });
