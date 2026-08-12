@@ -22,6 +22,10 @@
     "Unknown": "Unknown",
     "Imprisoned": "Imprisoned"
   },
+  "carousel": {
+    "previous": "Previous",
+    "next": "Next"
+  },
   "island": {
     "overview": "Overview",
     "events": "Events",
@@ -41,8 +45,6 @@
     "viewVersions": "View versions",
     "loading": "Loading character…",
     "notFound": "Character not found.",
-    "close": "Close",
-    "previousVersion": "Previous version",
-    "nextVersion": "Next version"
+    "close": "Close"
   }
 }

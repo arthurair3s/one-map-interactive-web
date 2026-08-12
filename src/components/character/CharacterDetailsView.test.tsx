@@ -1,9 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
+import { __setEmblaSlideCount } from "@/test/mockEmblaCarousel";
 import type { CharacterDetails } from "@/types/wiki";
 import { CharacterDetailsView } from "./CharacterDetailsView";
+
+// See mockEmblaCarousel.ts: jsdom can't run Embla's real layout math, this fake tracks a
+// plain index instead.
+vi.mock("embla-carousel-react", () => import("@/test/mockEmblaCarousel"));
 
 const t = getDictionary("en");
 
@@ -26,6 +31,8 @@ const character: CharacterDetails = {
 };
 
 describe("CharacterDetailsView", () => {
+  beforeEach(() => __setEmblaSlideCount(character.versions.length));
+
   it("shows the empty-state copy when no version has been revealed yet", () => {
     render(<CharacterDetailsView character={{ ...character, versions: [] }} t={t} />);
     expect(screen.getByText(t.character.noVersions)).toBeInTheDocument();
@@ -40,17 +47,19 @@ describe("CharacterDetailsView", () => {
     const user = userEvent.setup();
     render(<CharacterDetailsView character={character} t={t} />);
 
-    // Default focus is the last version — "next" has nowhere further to go.
-    expect(screen.getByLabelText(t.character.nextVersion)).toBeDisabled();
-
-    await user.click(screen.getByLabelText(t.character.previousVersion));
-
+    await user.click(screen.getByLabelText(t.carousel.previous));
     expect(screen.getByText("Working for Crocodile.")).toBeInTheDocument();
-    expect(screen.getByLabelText(t.character.previousVersion)).toBeDisabled();
-    expect(screen.getByLabelText(t.character.nextVersion)).not.toBeDisabled();
 
-    await user.click(screen.getByLabelText(t.character.nextVersion));
-
+    await user.click(screen.getByLabelText(t.carousel.next));
     expect(screen.getByText("A Straw Hat now.")).toBeInTheDocument();
+  });
+
+  it("loops from the last version back to the first on next", async () => {
+    const user = userEvent.setup();
+    render(<CharacterDetailsView character={character} t={t} />);
+
+    // Default focus is the last (most recent) version — one more "next" wraps to the first.
+    await user.click(screen.getByLabelText(t.carousel.next));
+    expect(screen.getByText("Working for Crocodile.")).toBeInTheDocument();
   });
 });

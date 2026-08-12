@@ -1,8 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
+import { __setEmblaSlideCount } from "@/test/mockEmblaCarousel";
 import type { CharacterAppearance } from "@/types/wiki";
 import { IslandCharactersView } from "./IslandCharactersView";
+
+// See mockEmblaCarousel.ts: jsdom can't run Embla's real layout math, this fake tracks a
+// plain index instead.
+vi.mock("embla-carousel-react", () => import("@/test/mockEmblaCarousel"));
 
 const t = getDictionary("en");
 
@@ -24,6 +29,7 @@ describe("IslandCharactersView", () => {
       },
     ];
 
+    __setEmblaSlideCount(characters.length);
     render(
       <IslandCharactersView
         characters={characters}
@@ -48,6 +54,7 @@ describe("IslandCharactersView", () => {
       },
     ];
 
+    __setEmblaSlideCount(characters.length);
     render(
       <IslandCharactersView
         characters={characters}

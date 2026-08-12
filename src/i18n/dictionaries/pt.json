@@ -22,6 +22,10 @@
     "Unknown": "Desconhecido",
     "Imprisoned": "Preso"
   },
+  "carousel": {
+    "previous": "Anterior",
+    "next": "Próximo"
+  },
   "island": {
     "overview": "Visão geral",
     "events": "Eventos",
@@ -41,8 +45,6 @@
     "viewVersions": "Ver versões",
     "loading": "Carregando personagem…",
     "notFound": "Personagem não encontrado.",
-    "close": "Fechar",
-    "previousVersion": "Versão anterior",
-    "nextVersion": "Próxima versão"
+    "close": "Fechar"
   }
 }

@@ -1,0 +1,106 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getDictionary } from "@/i18n/dictionary";
+import { __setEmblaSlideCount } from "@/test/mockEmblaCarousel";
+import { Carousel } from "./Carousel";
+
+// See mockEmblaCarousel.ts: jsdom can't run Embla's real layout math, this fake tracks a
+// plain index instead.
+vi.mock("embla-carousel-react", () => import("@/test/mockEmblaCarousel"));
+
+const t = getDictionary("en");
+const items = ["Alpha", "Bravo", "Charlie"];
+
+function renderCarousel(startIndex?: number) {
+  __setEmblaSlideCount(items.length);
+  return render(
+    <Carousel
+      items={items}
+      getKey={(item) => item}
+      startIndex={startIndex}
+      ariaLabel="Test carousel"
+      t={t}
+      renderItem={(item, isFocused) => (
+        <div data-testid={`item-${item}`}>
+          {item} — {isFocused ? "focused" : "unfocused"}
+        </div>
+      )}
+    />,
+  );
+}
+
+describe("Carousel", () => {
+  beforeEach(() => __setEmblaSlideCount(items.length));
+
+  it("renders every item, not just the focused one", () => {
+    renderCarousel();
+
+    for (const item of items) {
+      expect(screen.getByTestId(`item-${item}`)).toBeInTheDocument();
+    }
+  });
+
+  it("focuses startIndex initially, defaulting to the first item", () => {
+    renderCarousel(1);
+
+    expect(screen.getByTestId("item-Bravo")).toHaveTextContent("focused");
+    expect(screen.getByTestId("item-Alpha")).toHaveTextContent("unfocused");
+    expect(screen.getByTestId("item-Charlie")).toHaveTextContent("unfocused");
+  });
+
+  it("moves focus with next/previous, neither ever disabled with 2+ items", async () => {
+    const user = userEvent.setup();
+    renderCarousel(0);
+
+    expect(screen.getByLabelText(t.carousel.previous)).not.toBeDisabled();
+    expect(screen.getByLabelText(t.carousel.next)).not.toBeDisabled();
+
+    await user.click(screen.getByLabelText(t.carousel.next));
+    expect(screen.getByTestId("item-Bravo")).toHaveTextContent("focused");
+
+    await user.click(screen.getByLabelText(t.carousel.next));
+    expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");
+    expect(screen.getByLabelText(t.carousel.next)).not.toBeDisabled();
+
+    await user.click(screen.getByLabelText(t.carousel.previous));
+    expect(screen.getByTestId("item-Bravo")).toHaveTextContent("focused");
+  });
+
+  it("loops: next from the last item wraps to the first, previous from the first wraps to the last", async () => {
+    const user = userEvent.setup();
+    renderCarousel(0);
+
+    await user.click(screen.getByLabelText(t.carousel.previous));
+    expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");
+
+    await user.click(screen.getByLabelText(t.carousel.next));
+    expect(screen.getByTestId("item-Alpha")).toHaveTextContent("focused");
+  });
+
+  it("clicking a non-focused item brings it into focus", async () => {
+    const user = userEvent.setup();
+    renderCarousel(0);
+
+    await user.click(screen.getByTestId("item-Charlie"));
+
+    expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");
+    expect(screen.getByTestId("item-Alpha")).toHaveTextContent("unfocused");
+  });
+
+  it("with a single item, both buttons stay disabled", () => {
+    __setEmblaSlideCount(1);
+    render(
+      <Carousel
+        items={["Solo"]}
+        getKey={(item) => item}
+        ariaLabel="Test carousel"
+        t={t}
+        renderItem={(item, isFocused) => <div>{item}: {String(isFocused)}</div>}
+      />,
+    );
+
+    expect(screen.getByLabelText(t.carousel.previous)).toBeDisabled();
+    expect(screen.getByLabelText(t.carousel.next)).toBeDisabled();
+  });
+});
