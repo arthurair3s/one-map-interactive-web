@@ -27,10 +27,11 @@ export function Timeline({ arcs, activeArcOrder, onChange }: TimelineProps) {
   const activeArc = arcs[activeIndex];
 
   return (
-    <div className="absolute bottom-4 left-1/2 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-lg border border-chrome-border bg-chrome px-5 pt-3 pb-4 shadow-float backdrop-blur-md sm:bottom-6">
-      <p className="text-[11px] font-medium tracking-[0.04em] text-primary-500">{t.map.journey}</p>
-
-      <div className="relative mt-7 h-5">
+    <div className="absolute bottom-4 left-1/2 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-lg border border-chrome-border bg-chrome px-5 py-3 shadow-float backdrop-blur-md sm:bottom-6">
+      {/* group: the arc-name tooltip below only shows on hover/focus of this track,
+          not always — the "JOURNEY" label above it is gone too, this panel is meant to
+          read as a bare scrubber now, not a labelled section. */}
+      <div className="group relative h-5">
         <div className="absolute inset-x-0 top-[9px] h-0.5 rounded-full bg-border" />
         <div
           className="absolute top-[9px] h-0.5 rounded-full bg-primary-300 transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -53,8 +54,14 @@ export function Timeline({ arcs, activeArcOrder, onChange }: TimelineProps) {
           style={{ left: `${progress}%` }}
         />
 
+        {/* Tooltip, not a permanent label — aria-hidden since the input's
+            aria-valuetext below already gives screen readers the current arc name;
+            this is purely a hover/focus visual. group-focus-within (not just
+            group-hover) so it's reachable by keyboard and by tapping on touch, where
+            there's no hover at all. */}
         <span
-          className="pointer-events-none absolute bottom-8 -translate-x-1/2 rounded-sm border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-text shadow-float transition-[left] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-8 -translate-x-1/2 rounded-sm border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-text opacity-0 shadow-float transition-[left,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-focus-within:opacity-100"
           style={{ left: `${progress}%` }}
         >
           {activeArc.name}
