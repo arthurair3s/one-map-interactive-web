@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Carousel } from "@/components/shared/Carousel";
-import { SearchField } from "@/components/shared/SearchField";
+import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
@@ -25,7 +25,7 @@ export function CharacterDetailsView({ character, t }: { character: CharacterDet
 
   return (
     <div className="flex flex-col gap-4">
-      <SearchField
+      <CollapsibleSearchField
         value={search}
         onChange={setSearch}
         placeholder={t.character.searchVersions}

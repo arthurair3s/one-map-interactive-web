@@ -1,35 +1,38 @@
-/** Small controlled search input — same icon/visual language as MapHeader's search field,
- *  without the locale/theme controls that come bundled with it there (those belong to the
- *  map chrome, not a modal body). Reused by IslandCharactersView and CharacterDetailsView
- *  to filter their Carousel's items. */
-export function SearchField({
-  value,
-  onChange,
-  placeholder,
-  ariaLabel,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  ariaLabel: string;
-}) {
+import { forwardRef } from "react";
+
+export function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  );
+}
+
+/** Small controlled search input — same icon/visual language as MapHeader's search field.
+ *  Reused directly by CollapsibleSearchField (the icon-collapsed variant used everywhere
+ *  now — map, character list, version list) and available on its own wherever a search
+ *  field shouldn't collapse. Forwards the ref to the `<input>` so a caller (like
+ *  CollapsibleSearchField) can focus it the moment it becomes visible. */
+export const SearchField = forwardRef<
+  HTMLInputElement,
+  { value: string; onChange: (value: string) => void; placeholder: string; ariaLabel: string }
+>(function SearchField({ value, onChange, placeholder, ariaLabel }, ref) {
   return (
     <label className="flex h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5">
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        className="shrink-0 text-text-mute"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
+      <SearchIcon className="shrink-0 text-text-mute" />
       <input
+        ref={ref}
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -39,4 +42,4 @@ export function SearchField({
       />
     </label>
   );
-}
+});

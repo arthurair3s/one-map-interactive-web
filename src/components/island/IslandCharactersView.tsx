@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Carousel } from "@/components/shared/Carousel";
-import { SearchField } from "@/components/shared/SearchField";
+import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -45,7 +45,7 @@ export function IslandCharactersView({
 
   return (
     <div className="flex flex-col gap-4">
-      <SearchField
+      <CollapsibleSearchField
         value={search}
         onChange={setSearch}
         placeholder={t.island.searchCharacters}

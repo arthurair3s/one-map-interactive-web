@@ -100,6 +100,9 @@ describe("IslandCharactersView", () => {
     expect(screen.getByRole("link", { name: /Nami/ })).toBeInTheDocument();
 
     __setEmblaSlideCount(1);
+    // The search field starts collapsed to an icon (CollapsibleSearchField) — same
+    // aria-label on the icon button and the input it reveals.
+    await user.click(screen.getByLabelText(t.island.searchCharacters));
     await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "cat burglar");
 
     expect(screen.queryByRole("link", { name: /Roronoa Zoro/ })).not.toBeInTheDocument();
@@ -127,6 +130,7 @@ describe("IslandCharactersView", () => {
       />,
     );
 
+    await user.click(screen.getByLabelText(t.island.searchCharacters));
     await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "nobody like this");
 
     expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();

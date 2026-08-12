@@ -16,6 +16,9 @@
   "locale": {
     "label": "Language"
   },
+  "settings": {
+    "label": "Settings"
+  },
   "status": {
     "Alive": "Alive",
     "Deceased": "Deceased",

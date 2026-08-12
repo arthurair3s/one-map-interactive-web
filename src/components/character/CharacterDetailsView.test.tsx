@@ -71,6 +71,10 @@ describe("CharacterDetailsView", () => {
     expect(screen.getByText("Nico Robin")).toBeInTheDocument();
 
     __setEmblaSlideCount(1);
+    // The search field starts collapsed to an icon (CollapsibleSearchField) — same
+    // aria-label on the icon button and the input it reveals, so this click then type is
+    // the whole "open it, then search" gesture a real user would do.
+    await user.click(screen.getByLabelText(t.character.searchVersions));
     await user.type(screen.getByPlaceholderText(t.character.searchVersions), "miss all sunday");
 
     expect(screen.getByText("Miss All Sunday")).toBeInTheDocument();
@@ -81,6 +85,7 @@ describe("CharacterDetailsView", () => {
     const user = userEvent.setup();
     render(<CharacterDetailsView character={character} t={t} />);
 
+    await user.click(screen.getByLabelText(t.character.searchVersions));
     await user.type(screen.getByPlaceholderText(t.character.searchVersions), "nobody like this");
 
     expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();
