@@ -88,6 +88,32 @@ describe("Carousel", () => {
     expect(screen.getByTestId("item-Alpha")).toHaveTextContent("unfocused");
   });
 
+  it("recomposes when the item list changes (e.g. a search filter), resetting to the first item", () => {
+    const { rerender } = renderCarousel(2); // starts focused on Charlie
+    expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");
+
+    // Simulates a search filter above this component narrowing the list — Embla measures
+    // its slide DOM once on init and won't notice a shorter list on its own without the
+    // reInit this exercises (Carousel.tsx's itemsKey effect).
+    __setEmblaSlideCount(1);
+    rerender(
+      <Carousel
+        items={["Bravo"]}
+        getKey={(item) => item}
+        ariaLabel="Test carousel"
+        t={t}
+        renderItem={(item, isFocused) => (
+          <div data-testid={`item-${item}`}>
+            {item} — {isFocused ? "focused" : "unfocused"}
+          </div>
+        )}
+      />,
+    );
+
+    expect(screen.getByTestId("item-Bravo")).toHaveTextContent("focused");
+    expect(screen.queryByTestId("item-Charlie")).not.toBeInTheDocument();
+  });
+
   it("with a single item, both buttons stay disabled", () => {
     __setEmblaSlideCount(1);
     render(

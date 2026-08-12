@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
 import { __setEmblaSlideCount } from "@/test/mockEmblaCarousel";
@@ -67,5 +68,68 @@ describe("IslandCharactersView", () => {
 
     const link = screen.getByRole("link", { name: /Roronoa Zoro/ });
     expect(link).toHaveAttribute("href", "/en/islands/shells-town/characters/roronoa-zoro");
+  });
+
+  it("filters the carousel down to matching characters as the user types", async () => {
+    const user = userEvent.setup();
+    const characters: CharacterAppearance[] = [
+      {
+        characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
+        epithet: "Pirate Hunter", bounty: 60_000_000, status: "Alive", faction: "Straw Hat Pirates",
+        imageUrl: "",
+      },
+      {
+        characterId: 2, slug: "nami", name: "Nami", alias: "Nami",
+        epithet: "Cat Burglar", bounty: 16_000_000, status: "Alive", faction: "Straw Hat Pirates",
+        imageUrl: "",
+      },
+    ];
+
+    __setEmblaSlideCount(characters.length);
+    render(
+      <IslandCharactersView
+        characters={characters}
+        t={t}
+        islandSlug="shells-town"
+        locale="en"
+        activeArcOrder={null}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: /Roronoa Zoro/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Nami/ })).toBeInTheDocument();
+
+    __setEmblaSlideCount(1);
+    await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "cat burglar");
+
+    expect(screen.queryByRole("link", { name: /Roronoa Zoro/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Nami/ })).toBeInTheDocument();
+  });
+
+  it("shows the no-results copy when nothing matches the search", async () => {
+    const user = userEvent.setup();
+    const characters: CharacterAppearance[] = [
+      {
+        characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
+        epithet: "Pirate Hunter", bounty: null, status: "Alive", faction: "Straw Hat Pirates",
+        imageUrl: "",
+      },
+    ];
+
+    __setEmblaSlideCount(characters.length);
+    render(
+      <IslandCharactersView
+        characters={characters}
+        t={t}
+        islandSlug="shells-town"
+        locale="en"
+        activeArcOrder={null}
+      />,
+    );
+
+    await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "nobody like this");
+
+    expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Roronoa Zoro/ })).not.toBeInTheDocument();
   });
 });

@@ -24,7 +24,8 @@
   },
   "carousel": {
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "noResults": "No matches."
   },
   "island": {
     "overview": "Overview",
@@ -32,6 +33,7 @@
     "characters": "Characters",
     "noEvents": "Nothing happens here at this point in the story.",
     "noCharacters": "Nobody is on this island yet.",
+    "searchCharacters": "Search characters…",
     "close": "Close",
     "backToMap": "Back to the map",
     "viewOnMap": "View on the map",
@@ -42,6 +44,7 @@
   "character": {
     "versions": "Versions",
     "noVersions": "No version revealed yet.",
+    "searchVersions": "Search versions…",
     "viewVersions": "View versions",
     "loading": "Loading character…",
     "notFound": "Character not found.",

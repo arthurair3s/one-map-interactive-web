@@ -62,4 +62,28 @@ describe("CharacterDetailsView", () => {
     await user.click(screen.getByLabelText(t.carousel.next));
     expect(screen.getByText("Working for Crocodile.")).toBeInTheDocument();
   });
+
+  it("filters the carousel down to matching versions as the user types", async () => {
+    const user = userEvent.setup();
+    render(<CharacterDetailsView character={character} t={t} />);
+
+    expect(screen.getByText("Miss All Sunday")).toBeInTheDocument();
+    expect(screen.getByText("Nico Robin")).toBeInTheDocument();
+
+    __setEmblaSlideCount(1);
+    await user.type(screen.getByPlaceholderText(t.character.searchVersions), "miss all sunday");
+
+    expect(screen.getByText("Miss All Sunday")).toBeInTheDocument();
+    expect(screen.queryByText("Nico Robin")).not.toBeInTheDocument();
+  });
+
+  it("shows the no-results copy when nothing matches the search", async () => {
+    const user = userEvent.setup();
+    render(<CharacterDetailsView character={character} t={t} />);
+
+    await user.type(screen.getByPlaceholderText(t.character.searchVersions), "nobody like this");
+
+    expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();
+    expect(screen.queryByText("Miss All Sunday")).not.toBeInTheDocument();
+  });
 });

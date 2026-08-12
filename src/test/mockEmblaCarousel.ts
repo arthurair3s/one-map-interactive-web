@@ -49,6 +49,12 @@ const api = {
     index = Math.max(0, Math.min(target, maxIndex));
     notify();
   },
+  // Real Embla re-measures the DOM here to pick up a changed slide count; this fake has
+  // no DOM, so it just clamps — Carousel.tsx always calls scrollTo(0, true) right after
+  // reInit() when its item list changes, which both re-clamps and notifies for real.
+  reInit: () => {
+    index = Math.min(index, maxIndex);
+  },
   on: (event: string, cb: () => void) => {
     if (event === "select") selectListeners.add(cb);
     return api;

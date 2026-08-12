@@ -1,7 +1,7 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 
 // How aggressively neighbours shrink/fade as they move away from the centre, per card
@@ -102,6 +102,25 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
     };
   }, [emblaApi]);
 
+  // Embla measures its slide DOM once on init — it doesn't notice on its own when `items`
+  // changes length or composition (e.g. a search filter above this component removing
+  // cards), so scroll range/snap points would go stale without an explicit reInit. Skips
+  // the very first run (isFirstItemsChange) so this doesn't fight `startIndex` on mount —
+  // it only resets to the first item on a *later* change to the list, a deliberate
+  // simplification: it doesn't try to keep focus on the same item if it's still present
+  // in the filtered result, always jumps to index 0 instead.
+  const itemsKey = items.map(getKey).join("|");
+  const isFirstItemsChange = useRef(true);
+  useEffect(() => {
+    if (!emblaApi) return;
+    if (isFirstItemsChange.current) {
+      isFirstItemsChange.current = false;
+      return;
+    }
+    emblaApi.reInit();
+    emblaApi.scrollTo(0, true);
+  }, [itemsKey, emblaApi]);
+
   // Arrow keys, same spirit as Esc-closes-modal elsewhere in this app — a carousel is
   // navigable content, not just a drag surface.
   useEffect(() => {
@@ -133,7 +152,7 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
           {items.map((item, index) => (
             <div
               key={getKey(item)}
-              className="min-w-0 shrink-0 grow-0 basis-[82%] px-1.5"
+              className="min-w-0 shrink-0 grow-0 basis-[48%] px-1.5"
               // Capture phase: runs before a Link inside renderItem gets its own click, so
               // preventDefault here actually stops Next's navigation (it checks
               // defaultPrevented before routing) — a not-yet-focused card gets scrolled

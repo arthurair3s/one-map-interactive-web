@@ -24,7 +24,8 @@
   },
   "carousel": {
     "previous": "Anterior",
-    "next": "Próximo"
+    "next": "Próximo",
+    "noResults": "Nenhum resultado."
   },
   "island": {
     "overview": "Visão geral",
@@ -32,6 +33,7 @@
     "characters": "Personagens",
     "noEvents": "Nada acontece aqui neste ponto da história.",
     "noCharacters": "Ninguém está nesta ilha ainda.",
+    "searchCharacters": "Pesquisar personagens…",
     "close": "Fechar",
     "backToMap": "Voltar ao mapa",
     "viewOnMap": "Ver no mapa",
@@ -42,6 +44,7 @@
   "character": {
     "versions": "Versões",
     "noVersions": "Nenhuma versão revelada ainda.",
+    "searchVersions": "Pesquisar versões…",
     "viewVersions": "Ver versões",
     "loading": "Carregando personagem…",
     "notFound": "Personagem não encontrado.",

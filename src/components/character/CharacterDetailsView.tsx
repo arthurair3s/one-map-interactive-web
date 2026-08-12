@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Carousel } from "@/components/shared/Carousel";
+import { SearchField } from "@/components/shared/SearchField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
@@ -9,21 +11,44 @@ import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
  *  centred with a peek of its neighbours, real drag/swipe — see Carousel's own doc
  *  comment. Same component IslandCharactersView uses for its character list. */
 export function CharacterDetailsView({ character, t }: { character: CharacterDetails; t: Dictionary }) {
+  const [search, setSearch] = useState("");
+
   if (character.versions.length === 0) {
     return <p className="text-[13px] text-text-mute">{t.character.noVersions}</p>;
   }
 
+  const query = search.trim().toLowerCase();
+  const filtered = character.versions.filter(
+    (version) =>
+      version.alias.toLowerCase().includes(query) || version.epithet.toLowerCase().includes(query),
+  );
+
   return (
-    <Carousel
-      items={character.versions}
-      getKey={(version) => version.id}
-      // Default focus is the most recent version — where the character currently stands
-      // for the reader, not the version they first met.
-      startIndex={Math.max(character.versions.length - 1, 0)}
-      ariaLabel={t.character.versions}
-      t={t}
-      renderItem={(version, isFocused) => <VersionCard version={version} focused={isFocused} t={t} />}
-    />
+    <div className="flex flex-col gap-4">
+      <SearchField
+        value={search}
+        onChange={setSearch}
+        placeholder={t.character.searchVersions}
+        ariaLabel={t.character.searchVersions}
+      />
+
+      {filtered.length === 0 ? (
+        <p className="text-[13px] text-text-mute">{t.carousel.noResults}</p>
+      ) : (
+        <Carousel
+          items={filtered}
+          getKey={(version) => version.id}
+          // Default focus is the most recent version — where the character currently
+          // stands for the reader, not the version they first met. Only matters on first
+          // mount (search starts empty, so filtered === every version then) — Carousel's
+          // own reInit effect takes over and resets to index 0 for any later filter change.
+          startIndex={Math.max(filtered.length - 1, 0)}
+          ariaLabel={t.character.versions}
+          t={t}
+          renderItem={(version, isFocused) => <VersionCard version={version} focused={isFocused} t={t} />}
+        />
+      )}
+    </div>
   );
 }
 
