@@ -4,11 +4,15 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { ISLAND_WORLD_RADIUS, IslandModel } from "@/components/map/IslandNode";
 
-// A close-up camera, not the map's distant isometric one — the user's explicit call for
-// this to read as "the model, right here in the modal", not a shrunken copy of the map
-// tile. LOOK_HEIGHT centers the orbit on the island's body (trees included), not its
-// y=0 base, or the view tips oddly downward at the top of the drag range.
-const DISTANCE = ISLAND_WORLD_RADIUS * 2.2;
+// Closer than the map's distant isometric camera, but the default still has to fit the
+// *whole* island in frame — the user's explicit call, after the first version's default
+// distance (2.2R) cropped it. Sits well inside [minDistance, maxDistance] on purpose, not
+// pinned to either end, so scrolling in either direction does something from the start.
+// LOOK_HEIGHT centers the orbit on the island's body (trees included), not its y=0 base,
+// or the view tips oddly downward at the top of the drag range.
+const DEFAULT_DISTANCE = ISLAND_WORLD_RADIUS * 3.2;
+const MIN_DISTANCE = ISLAND_WORLD_RADIUS * 1.5;
+const MAX_DISTANCE = ISLAND_WORLD_RADIUS * 5.5;
 const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
 
 /**
@@ -28,7 +32,12 @@ export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
   return (
     <div className="h-80 w-full touch-none">
       <Canvas
-        camera={{ position: [0, DISTANCE * 0.5, DISTANCE], fov: 40, near: 1, far: 2000 }}
+        camera={{
+          position: [0, DEFAULT_DISTANCE * 0.5, DEFAULT_DISTANCE],
+          fov: 40,
+          near: 1,
+          far: 2000,
+        }}
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={1.6} color="#fff8e7" />
@@ -41,8 +50,8 @@ export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
           makeDefault
           target={[0, LOOK_HEIGHT, 0]}
           enablePan={false}
-          minDistance={ISLAND_WORLD_RADIUS * 1.2}
-          maxDistance={ISLAND_WORLD_RADIUS * 4}
+          minDistance={MIN_DISTANCE}
+          maxDistance={MAX_DISTANCE}
           minPolarAngle={0}
           maxPolarAngle={Math.PI / 2}
         />
