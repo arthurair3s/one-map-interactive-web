@@ -60,13 +60,21 @@ export function useMapCamera(initial: { x: number; z: number }) {
   const lastPointer = useRef({ x: 0, y: 0 });
   const pinchDistance = useRef<number | null>(null);
   const elementRef = useRef<HTMLDivElement | null>(null);
+  const detachRef = useRef<(() => void) | null>(null);
 
+  // Sets up the ResizeObserver + wheel listener right here, in the ref callback itself,
+  // instead of a separate `useEffect(..., [])` that reads elementRef.current once. That
+  // used to be the bug: MapCanvas conditionally returns a loading placeholder (no `attach`
+  // div at all) while `map`/`arcs` are still pending, so on first mount `attach` was never
+  // called before the once-only effect ran, elementRef.current was still null, and the
+  // effect's own `if (!node) return` bailed out for good — wheel-zoom silently never
+  // worked, on any later render, even once the real div showed up and `attach` finally
+  // fired with a real node. A callback ref has no such "only once" pitfall: it reruns
+  // exactly when the node actually changes (null → real element → null on unmount).
   const attach = useCallback((node: HTMLDivElement | null) => {
+    detachRef.current?.();
+    detachRef.current = null;
     elementRef.current = node;
-  }, []);
-
-  useEffect(() => {
-    const node = elementRef.current;
     if (!node) return;
 
     const observer = new ResizeObserver(() =>
@@ -85,11 +93,15 @@ export function useMapCamera(initial: { x: number; z: number }) {
     };
 
     node.addEventListener("wheel", onWheel, { passive: false });
-    return () => {
+    detachRef.current = () => {
       observer.disconnect();
       node.removeEventListener("wheel", onWheel);
     };
   }, []);
+
+  // Unmount-only cleanup — the attach callback above already handles detaching whenever
+  // the node changes to a different element while mounted.
+  useEffect(() => () => detachRef.current?.(), []);
 
   const worldPerPixel = useCallback(
     (height: number) => (visibleWorldHeight(height) * (viewport.width / viewport.height)) / viewport.width,
