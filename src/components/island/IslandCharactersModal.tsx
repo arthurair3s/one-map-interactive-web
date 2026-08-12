@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IslandCharactersView } from "@/components/island/IslandCharactersView";
 import { closeModal } from "@/components/shared/closeModal";
+import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
@@ -25,6 +26,7 @@ export function IslandCharactersModal({ islandSlug }: { islandSlug: string }) {
   const arcs = useWikiArcs();
   const map = useWikiMap();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [search, setSearch] = useState("");
 
   // See IslandModal for why activeArcOrder goes through resolveArcOrder first, and
   // why `unresolved` exists below (a stale ?arc= or a bad slug must not hang forever).
@@ -94,9 +96,22 @@ export function IslandCharactersModal({ islandSlug }: { islandSlug: string }) {
             <p className="text-[13px] text-text-mute">{t.island.notFound}</p>
           ) : (
             <>
-              <h1 className="mb-5 text-xl font-medium text-text">{t.island.characters}</h1>
+              <div className="mb-5 flex items-center justify-between gap-2">
+                <h1 className="min-w-0 flex-1 truncate text-xl font-medium text-text">
+                  {t.island.characters}
+                </h1>
+                {details.data.characters.length > 0 && (
+                  <CollapsibleSearchField
+                    value={search}
+                    onChange={setSearch}
+                    placeholder={t.island.searchCharacters}
+                    ariaLabel={t.island.searchCharacters}
+                  />
+                )}
+              </div>
               <IslandCharactersView
                 characters={details.data.characters}
+                search={search}
                 t={t}
                 islandSlug={islandSlug}
                 locale={locale}

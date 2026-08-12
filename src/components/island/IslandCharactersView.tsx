@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Carousel } from "@/components/shared/Carousel";
-import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -12,24 +10,24 @@ import type { CharacterAppearance } from "@/types/wiki";
 /** Its own screen (design-system.md §3.2's 3-level breadcrumb: island › characters ›
  *  version) — not inlined into the island's overview. One card centred with a peek of
  *  its neighbours, real drag/swipe (Carousel) — same component CharacterDetailsView uses
- *  for its version list, deliberately, not a coincidence of similar code. Needs local
- *  state for the search filter, so unlike before this can no longer stay a pure
- *  server-renderable component (see IslandDetailsView, still presentational-only). */
+ *  for its version list, deliberately, not a coincidence of similar code. `search` is
+ *  owned by IslandCharactersModal now (the search button sits next to the "Personagens"
+ *  title in the modal header, not in here), so this stays a pure filter/render step. */
 export function IslandCharactersView({
   characters,
+  search,
   t,
   islandSlug,
   locale,
   activeArcOrder,
 }: {
   characters: CharacterAppearance[];
+  search: string;
   t: Dictionary;
   islandSlug: string;
   locale: Locale;
   activeArcOrder: number | null;
 }) {
-  const [search, setSearch] = useState("");
-
   if (characters.length === 0) {
     return <p className="text-[13px] text-text-mute">{t.island.noCharacters}</p>;
   }
@@ -45,13 +43,6 @@ export function IslandCharactersView({
 
   return (
     <div className="flex flex-col gap-4">
-      <CollapsibleSearchField
-        value={search}
-        onChange={setSearch}
-        placeholder={t.island.searchCharacters}
-        ariaLabel={t.island.searchCharacters}
-      />
-
       {filtered.length === 0 ? (
         <p className="text-[13px] text-text-mute">{t.carousel.noResults}</p>
       ) : (

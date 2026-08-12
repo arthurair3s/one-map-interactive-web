@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CharacterDetailsView } from "@/components/character/CharacterDetailsView";
 import { closeModal } from "@/components/shared/closeModal";
+import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useCharacterDetails } from "@/hooks/useCharacterDetails";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
@@ -31,6 +32,7 @@ export function CharacterModal({
   const arcs = useWikiArcs();
   const map = useWikiMap();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [search, setSearch] = useState("");
 
   // See IslandModal for why activeArcOrder goes through resolveArcOrder first, and
   // why `unresolved` exists below (a stale ?arc= or a bad slug must not hang forever).
@@ -109,8 +111,20 @@ export function CharacterModal({
             <p className="text-[13px] text-text-mute">{t.character.notFound}</p>
           ) : (
             <>
-              <h1 className="mb-5 text-xl font-medium text-text">{details.data.name}</h1>
-              <CharacterDetailsView character={details.data} t={t} />
+              <div className="mb-5 flex items-center justify-between gap-2">
+                <h1 className="min-w-0 flex-1 truncate text-xl font-medium text-text">
+                  {details.data.name}
+                </h1>
+                {details.data.versions.length > 0 && (
+                  <CollapsibleSearchField
+                    value={search}
+                    onChange={setSearch}
+                    placeholder={t.character.searchVersions}
+                    ariaLabel={t.character.searchVersions}
+                  />
+                )}
+              </div>
+              <CharacterDetailsView character={details.data} search={search} t={t} />
             </>
           )}
         </div>

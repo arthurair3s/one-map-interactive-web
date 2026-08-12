@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import { Carousel } from "@/components/shared/Carousel";
-import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
 
 /** Carousel of every CharacterVersion reached so far (design-system.md §3.3), one card
  *  centred with a peek of its neighbours, real drag/swipe — see Carousel's own doc
- *  comment. Same component IslandCharactersView uses for its character list. */
-export function CharacterDetailsView({ character, t }: { character: CharacterDetails; t: Dictionary }) {
-  const [search, setSearch] = useState("");
-
+ *  comment. Same component IslandCharactersView uses for its character list. `search` is
+ *  owned by CharacterModal now (search button sits next to the character's name in the
+ *  modal header), so this stays a pure filter/render step. */
+export function CharacterDetailsView({
+  character,
+  search,
+  t,
+}: {
+  character: CharacterDetails;
+  search: string;
+  t: Dictionary;
+}) {
   if (character.versions.length === 0) {
     return <p className="text-[13px] text-text-mute">{t.character.noVersions}</p>;
   }
@@ -25,13 +31,6 @@ export function CharacterDetailsView({ character, t }: { character: CharacterDet
 
   return (
     <div className="flex flex-col gap-4">
-      <CollapsibleSearchField
-        value={search}
-        onChange={setSearch}
-        placeholder={t.character.searchVersions}
-        ariaLabel={t.character.searchVersions}
-      />
-
       {filtered.length === 0 ? (
         <p className="text-[13px] text-text-mute">{t.carousel.noResults}</p>
       ) : (

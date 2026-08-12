@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
 import { __setEmblaSlideCount } from "@/test/mockEmblaCarousel";
@@ -15,7 +14,14 @@ const t = getDictionary("en");
 describe("IslandCharactersView", () => {
   it("shows the empty-state copy when nobody is on the island yet", () => {
     render(
-      <IslandCharactersView characters={[]} t={t} islandSlug="shells-town" locale="en" activeArcOrder={null} />,
+      <IslandCharactersView
+        characters={[]}
+        search=""
+        t={t}
+        islandSlug="shells-town"
+        locale="en"
+        activeArcOrder={null}
+      />,
     );
 
     expect(screen.getByText(t.island.noCharacters)).toBeInTheDocument();
@@ -34,6 +40,7 @@ describe("IslandCharactersView", () => {
     render(
       <IslandCharactersView
         characters={characters}
+        search=""
         t={t}
         islandSlug="shells-town"
         locale="en"
@@ -59,6 +66,7 @@ describe("IslandCharactersView", () => {
     render(
       <IslandCharactersView
         characters={characters}
+        search=""
         t={t}
         islandSlug="shells-town"
         locale="en"
@@ -70,8 +78,7 @@ describe("IslandCharactersView", () => {
     expect(link).toHaveAttribute("href", "/en/islands/shells-town/characters/roronoa-zoro");
   });
 
-  it("filters the carousel down to matching characters as the user types", async () => {
-    const user = userEvent.setup();
+  it("filters the carousel down to matching characters as the search prop changes", () => {
     const characters: CharacterAppearance[] = [
       {
         characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
@@ -86,9 +93,10 @@ describe("IslandCharactersView", () => {
     ];
 
     __setEmblaSlideCount(characters.length);
-    render(
+    const { rerender } = render(
       <IslandCharactersView
         characters={characters}
+        search=""
         t={t}
         islandSlug="shells-town"
         locale="en"
@@ -100,17 +108,25 @@ describe("IslandCharactersView", () => {
     expect(screen.getByRole("link", { name: /Nami/ })).toBeInTheDocument();
 
     __setEmblaSlideCount(1);
-    // The search field starts collapsed to an icon (CollapsibleSearchField) — same
-    // aria-label on the icon button and the input it reveals.
-    await user.click(screen.getByLabelText(t.island.searchCharacters));
-    await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "cat burglar");
+    // The search field itself lives in IslandCharactersModal now (next to the title) — this
+    // component just reacts to whatever `search` it's handed, so a prop change stands in for
+    // the user typing.
+    rerender(
+      <IslandCharactersView
+        characters={characters}
+        search="cat burglar"
+        t={t}
+        islandSlug="shells-town"
+        locale="en"
+        activeArcOrder={null}
+      />,
+    );
 
     expect(screen.queryByRole("link", { name: /Roronoa Zoro/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Nami/ })).toBeInTheDocument();
   });
 
-  it("shows the no-results copy when nothing matches the search", async () => {
-    const user = userEvent.setup();
+  it("shows the no-results copy when nothing matches the search", () => {
     const characters: CharacterAppearance[] = [
       {
         characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
@@ -123,15 +139,13 @@ describe("IslandCharactersView", () => {
     render(
       <IslandCharactersView
         characters={characters}
+        search="nobody like this"
         t={t}
         islandSlug="shells-town"
         locale="en"
         activeArcOrder={null}
       />,
     );
-
-    await user.click(screen.getByLabelText(t.island.searchCharacters));
-    await user.type(screen.getByPlaceholderText(t.island.searchCharacters), "nobody like this");
 
     expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Roronoa Zoro/ })).not.toBeInTheDocument();
