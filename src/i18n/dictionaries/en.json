@@ -41,8 +41,7 @@
     "backToMap": "Back to the map",
     "viewOnMap": "View on the map",
     "loading": "Loading island…",
-    "notFound": "Island not found.",
-    "model3d": "3D model"
+    "notFound": "Island not found."
   },
   "character": {
     "versions": "Versions",

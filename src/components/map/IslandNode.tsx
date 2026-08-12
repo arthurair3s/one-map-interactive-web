@@ -206,6 +206,28 @@ function IslandLabel({ text, selected, position, onClick }: {
   );
 }
 
+/** The island's own model, with no map-specific trappings (position, label, hit area,
+ *  selection ring) — GLB when there's a modelUrl, the procedural stand-in otherwise.
+ *  Shared with IslandModelPreview (design-system.md §3.7), so the modal's close-up view
+ *  is built from the exact same geometry as what's drawn on the map, not a lookalike. */
+export function IslandModel({
+  modelUrl,
+  selected = false,
+}: {
+  modelUrl?: string | null;
+  selected?: boolean;
+}) {
+  return modelUrl ? (
+    <ModelErrorBoundary fallback={<ProceduralIsland selected={selected} />}>
+      <Suspense fallback={<ProceduralIsland selected={selected} />}>
+        <GLBIsland url={modelUrl} targetDiameter={ISLAND_WORLD_RADIUS * 2} />
+      </Suspense>
+    </ModelErrorBoundary>
+  ) : (
+    <ProceduralIsland selected={selected} />
+  );
+}
+
 export interface IslandNodeProps {
   position: [number, number, number];
   name: string;
@@ -248,15 +270,7 @@ export function IslandNode({
       </mesh>
 
       <group rotation={[0, (rotationY * Math.PI) / 180, 0]} scale={scale} onClick={select}>
-        {modelUrl ? (
-          <ModelErrorBoundary fallback={<ProceduralIsland selected={selected} />}>
-            <Suspense fallback={<ProceduralIsland selected={selected} />}>
-              <GLBIsland url={modelUrl} targetDiameter={ISLAND_WORLD_RADIUS * 2} />
-            </Suspense>
-          </ModelErrorBoundary>
-        ) : (
-          <ProceduralIsland selected={selected} />
-        )}
+        <IslandModel modelUrl={modelUrl} selected={selected} />
       </group>
 
       {/* Offset in Z, not Y: the ring above sits at the same near-zero Y as the

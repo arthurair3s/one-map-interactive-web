@@ -32,8 +32,8 @@ export function IslandModal({ slug }: { slug: string }) {
   // ?arc= that doesn't match any real arc (stale link, pre-reseed bookmark) the same as
   // no ?arc= at all, instead of it silently blocking arcId from ever resolving.
   const arcList = arcs.data ?? [];
-  const island = map.data?.find((item) => item.slug === slug);
-  const wantedOrder = resolveArcOrder(activeArcOrder, arcList) ?? island?.firstAppearanceGlobalOrder ?? null;
+  const mapItem = map.data?.find((item) => item.slug === slug);
+  const wantedOrder = resolveArcOrder(activeArcOrder, arcList) ?? mapItem?.firstAppearanceGlobalOrder ?? null;
   const arcId = arcList.find((arc) => arc.globalOrder === wantedOrder)?.id ?? null;
 
   const details = useIslandDetails(slug, arcId);
@@ -106,6 +106,7 @@ export function IslandModal({ slug }: { slug: string }) {
               <h1 className="mb-5 text-xl font-medium text-text">{details.data.name}</h1>
               <IslandDetailsView
                 island={details.data}
+                modelUrl={mapItem?.modelUrl}
                 t={t}
                 islandSlug={slug}
                 locale={locale}

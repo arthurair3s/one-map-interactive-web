@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IslandModelPreview } from "@/components/island/IslandModelPreview";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { EventSummary, IslandDetails } from "@/types/wiki";
@@ -7,17 +8,20 @@ import type { EventSummary, IslandDetails } from "@/types/wiki";
  *  and the standalone page renders the live map underneath (MapCanvasLoader) with the
  *  same modal on top, so `Link` below is always a same-tree soft nav, never a page that
  *  lacks the map to intercept into. Presentational only — no data fetching, no client
- *  hooks, so a Server Component can render it too. islandSlug/locale/activeArcOrder are
- *  plain props (not hooks) so this stays server-renderable — every caller already has
- *  these three values at hand. */
+ *  hooks, so a Server Component can render it too (IslandModelPreview is the one child
+ *  that needs the client, marked "use client" itself — that's enough, this component
+ *  doesn't need to be). islandSlug/locale/activeArcOrder are plain props (not hooks) so
+ *  this stays server-renderable — every caller already has these three values at hand. */
 export function IslandDetailsView({
   island,
+  modelUrl,
   t,
   islandSlug,
   locale,
   activeArcOrder,
 }: {
   island: IslandDetails;
+  modelUrl?: string | null;
   t: Dictionary;
   islandSlug: string;
   locale: Locale;
@@ -28,9 +32,7 @@ export function IslandDetailsView({
   }`;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex h-28 items-center justify-center rounded-md bg-gradient-to-br from-primary-100 to-primary-300 text-[11px] font-medium text-primary-700">
-        {t.island.model3d}
-      </div>
+      <IslandModelPreview modelUrl={modelUrl} />
 
       <p className="text-[13px] leading-relaxed text-text-soft">{island.description}</p>
 

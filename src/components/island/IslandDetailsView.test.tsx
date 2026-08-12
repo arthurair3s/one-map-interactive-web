@@ -1,8 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
 import type { IslandDetails } from "@/types/wiki";
 import { IslandDetailsView } from "./IslandDetailsView";
+
+// IslandModelPreview mounts a real WebGL canvas (@react-three/fiber) — nothing jsdom can
+// render, and not what this file is testing. See IslandNode/MapCanvas: none of the R3F
+// scene is unit-tested for the same reason, only verified manually/via Playwright.
+vi.mock("@/components/island/IslandModelPreview", () => ({
+  IslandModelPreview: () => null,
+}));
 
 const t = getDictionary("en");
 
