@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { IslandDetailsView } from "@/components/island/IslandDetailsView";
 import { closeModal } from "@/components/shared/closeModal";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
+import { ScrollArea } from "@/components/shared/ScrollArea";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
@@ -96,7 +97,7 @@ export function IslandModal({ slug }: { slug: string }) {
           <ModalCloseButton ref={closeRef} label={t.island.close} onClick={close} />
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <ScrollArea className="flex-1 p-6">
           {details.isPending && !unresolved ? (
             <p className="text-[13px] text-text-mute">{t.island.loading}</p>
           ) : details.isError || unresolved || !details.data ? (
@@ -114,7 +115,7 @@ export function IslandModal({ slug }: { slug: string }) {
               />
             </>
           )}
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { CharacterDetailsView } from "@/components/character/CharacterDetailsVie
 import { closeModal } from "@/components/shared/closeModal";
 import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
+import { ScrollArea } from "@/components/shared/ScrollArea";
 import { useCharacterDetails } from "@/hooks/useCharacterDetails";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
@@ -104,7 +105,7 @@ export function CharacterModal({
           <ModalCloseButton ref={closeRef} label={t.character.close} onClick={close} />
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <ScrollArea className="flex-1 p-6">
           {details.isPending && !unresolved ? (
             <p className="text-[13px] text-text-mute">{t.character.loading}</p>
           ) : details.isError || unresolved || !details.data ? (
@@ -127,7 +128,7 @@ export function CharacterModal({
               <CharacterDetailsView character={details.data} search={search} t={t} />
             </>
           )}
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );

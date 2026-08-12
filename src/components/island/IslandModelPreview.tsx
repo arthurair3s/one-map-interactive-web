@@ -26,7 +26,7 @@ const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
  */
 export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
   return (
-    <div className="h-64 w-full touch-none">
+    <div className="h-80 w-full touch-none">
       <Canvas
         camera={{ position: [0, DISTANCE * 0.5, DISTANCE], fov: 40, near: 1, far: 2000 }}
         gl={{ antialias: true, alpha: true }}

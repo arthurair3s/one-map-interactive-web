@@ -7,6 +7,7 @@ import { IslandCharactersView } from "@/components/island/IslandCharactersView";
 import { closeModal } from "@/components/shared/closeModal";
 import { CollapsibleSearchField } from "@/components/shared/CollapsibleSearchField";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
+import { ScrollArea } from "@/components/shared/ScrollArea";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
@@ -89,7 +90,7 @@ export function IslandCharactersModal({ islandSlug }: { islandSlug: string }) {
           <ModalCloseButton ref={closeRef} label={t.island.close} onClick={close} />
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <ScrollArea className="flex-1 p-6">
           {details.isPending && !unresolved ? (
             <p className="text-[13px] text-text-mute">{t.island.loading}</p>
           ) : details.isError || unresolved || !details.data ? (
@@ -119,7 +120,7 @@ export function IslandCharactersModal({ islandSlug }: { islandSlug: string }) {
               />
             </>
           )}
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );

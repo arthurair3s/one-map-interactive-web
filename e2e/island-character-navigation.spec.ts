@@ -13,7 +13,9 @@ import { expect, test } from "@playwright/test";
 test("island page renders the map with its modal open, linking to the characters screen", async ({ page }) => {
   await page.goto("/en/islands/shells-town");
 
-  await expect(page.locator("canvas")).toBeVisible();
+  // Two canvases now: the live map behind the modal, and the island's own interactive
+  // 3D preview inside it (design-system.md §3.7) — .first() picks the map's.
+  await expect(page.locator("canvas").first()).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Shells Town" })).toBeVisible();
 
