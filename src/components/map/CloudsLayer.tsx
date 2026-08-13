@@ -29,18 +29,24 @@ interface Cloud {
 
 // Not a "sky band" — this is a top-down/isometric view of the whole map, so a cloud reads
 // as haze drifting over the entire scene, scattered across the full height.
+//
+// Tuned up once already: the first pass (peakAlpha 0.05-0.14, width 200-380) was
+// confirmed working (DOM present, animating, no errors) but read as "nothing happening"
+// in an actual glance at the map — too faint/slow to register as motion at all. Bumped
+// alpha and size, and shortened the duration range, while staying well short of anything
+// that would read as an opaque overcast layer.
 function generateClouds(count: number): Cloud[] {
   return Array.from({ length: count }, () => {
-    const width = randomBetween(200, 380);
-    const duration = randomBetween(75, 150);
+    const width = randomBetween(260, 460);
+    const duration = randomBetween(55, 110);
 
     return {
       top: randomBetween(0, 92),
       width,
       height: width * randomBetween(0.32, 0.5),
       shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
-      peakAlpha: randomBetween(0.05, 0.14),
-      blur: randomBetween(22, 46),
+      peakAlpha: randomBetween(0.14, 0.3),
+      blur: randomBetween(20, 38),
       duration,
       // Negative delay starts the animation already mid-flight — clouds are scattered
       // across the screen from the very first paint, instead of all bunched at the left
