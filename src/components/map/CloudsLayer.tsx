@@ -16,6 +16,20 @@ function randomBetween(min: number, max: number) {
   return min + Math.random() * (max - min);
 }
 
+function envMultiplier(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+// Tuning knobs, not hardcoded — the "right" intensity/speed turned out to depend on the
+// viewer's own screen/monitor/theme in a way a single hardcoded value couldn't nail
+// blind. 1 = the shipped default range below; e.g. NEXT_PUBLIC_CLOUDS_OPACITY=3 triples
+// peak alpha, NEXT_PUBLIC_CLOUDS_SPEED=2 halves the crossing duration (2x as fast).
+// NEXT_PUBLIC_*, so a Docker rebuild (build ARG, not a runtime env) is needed to see a
+// change — see docker-compose.yml.
+const OPACITY_MULTIPLIER = envMultiplier(process.env.NEXT_PUBLIC_CLOUDS_OPACITY, 1);
+const SPEED_MULTIPLIER = envMultiplier(process.env.NEXT_PUBLIC_CLOUDS_SPEED, 1);
+
 interface Cloud {
   top: number;
   width: number;
@@ -38,14 +52,14 @@ interface Cloud {
 function generateClouds(count: number): Cloud[] {
   return Array.from({ length: count }, () => {
     const width = randomBetween(260, 460);
-    const duration = randomBetween(55, 110);
+    const duration = randomBetween(55, 110) / SPEED_MULTIPLIER;
 
     return {
       top: randomBetween(0, 92),
       width,
       height: width * randomBetween(0.32, 0.5),
       shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
-      peakAlpha: randomBetween(0.14, 0.3),
+      peakAlpha: Math.min(1, randomBetween(0.14, 0.3) * OPACITY_MULTIPLIER),
       blur: randomBetween(20, 38),
       duration,
       // Negative delay starts the animation already mid-flight — clouds are scattered
