@@ -1,0 +1,35 @@
+FROM node:24-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# NEXT_PUBLIC_* vars are inlined into the client bundle at `next build` time, not read at
+# container start — a runtime `environment:` entry in docker-compose would silently do
+# nothing to the already-compiled bundle, so this has to be a build ARG instead.
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+RUN npm run build
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+# `output: "standalone"` (next.config.ts) doesn't copy these two on its own — the docs
+# assume a CDN serves them, but there's no CDN here.
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+ENV PORT=3000
+# Docker sets $HOSTNAME to the container ID by default, and the standalone server.js
+# reads it as the bind address — without this override it tries to getaddrinfo() the
+# container ID itself and fails (EAI_AGAIN) instead of binding 0.0.0.0.
+ENV HOSTNAME=0.0.0.0
+CMD ["node", "server.js"]

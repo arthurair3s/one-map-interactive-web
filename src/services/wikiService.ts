@@ -1,7 +1,16 @@
 import type { Locale } from "@/i18n/config";
 import type { CharacterDetails, IslandDetails, WikiArc, WikiMapItem, WikiSaga } from "@/types/wiki";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// This module runs both in the browser (TanStack Query hooks) and on the server
+// (generateMetadata in the island/character routes) — the two need different addresses
+// when the server is itself inside a Docker container. NEXT_PUBLIC_API_URL is what the
+// *browser* can reach (baked into the client bundle at build time, so it has to be a
+// host-facing URL). API_URL is a server-only override read at request time: unset in dev
+// and on Vercel (server and browser share the same reachable URL there), but set in
+// docker-compose.yml to the api service's internal address (`api:8080`, not
+// `localhost:5000`) — `localhost` inside the frontend container is the container itself,
+// not the api container, so a server-side fetch to it fails with ECONNREFUSED.
+const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
 async function get<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
   const query = new URLSearchParams();

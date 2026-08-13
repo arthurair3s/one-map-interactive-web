@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+
+# never bake local env/secrets into an image layer
+.env*
+!.env.example
+
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+Dockerfile
+.dockerignore

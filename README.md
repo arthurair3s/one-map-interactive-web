@@ -32,11 +32,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Alternatively, `docker compose up -d --build` from the wrapper repo root
+(`one-map-interactive/`) builds and runs the whole stack (postgres + api + this app) at
+once via the `Dockerfile` in this repo. That container is a production-style build with no
+hot reload, though — for active development, `npm run dev` above is still the way to go.
+
 ## Environment variables
 
 | Variable               | Description                                    |
 | ----------------------- | ----------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`   | Base URL of the backend API (`/api/v1`)          |
+| `NEXT_PUBLIC_API_URL`   | Base URL of the backend API (`/api/v1`), used by the browser — baked into the client bundle at build time |
+| `API_URL`               | Server-only override for this app's own SSR fetches (`generateMetadata`); only needed when the server runs inside Docker, where it can't reach the API at `localhost` — see the wrapper repo's `docker-compose.yml` |
 
 See `.env.example` for the local-dev and production (Railway) values.
 
