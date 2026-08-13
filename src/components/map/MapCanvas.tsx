@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
+import { CloudsLayer } from "./CloudsLayer";
 import { IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { Ocean } from "./Ocean";
@@ -159,6 +160,8 @@ export function MapCanvas() {
           />
         ))}
       </Canvas>
+
+      <CloudsLayer />
 
       <MapHeader search={search} onSearchChange={setSearch} />
       <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />

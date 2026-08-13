@@ -188,6 +188,19 @@
   }
 }
 
+/* CloudsLayer (design-system.md §3.8) — one shared trajectory, reused by every cloud
+   instance with its own duration/delay. `vw`, not `%`: `%` in `translateX` is relative to
+   the element's own box, which would make wider clouds travel a different distance than
+   narrower ones; `vw` crosses the same viewport-relative distance regardless of size. */
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+
 @layer base {
   body {
     background: var(--ground);

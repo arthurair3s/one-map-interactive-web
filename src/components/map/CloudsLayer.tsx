@@ -1,0 +1,94 @@
+"use client";
+
+import { useMemo } from "react";
+
+// Organic blob shapes, not a plain circle/ellipse — a handful of hand-picked variants is
+// enough for "formatos diferentes" without reaching for fully randomized 8-value
+// border-radius strings.
+const SHAPES = [
+  "58% 42% 60% 40% / 55% 60% 40% 45%",
+  "42% 58% 45% 55% / 60% 45% 55% 40%",
+  "65% 35% 50% 50% / 45% 55% 45% 55%",
+  "48% 52% 62% 38% / 50% 40% 60% 50%",
+];
+
+function randomBetween(min: number, max: number) {
+  return min + Math.random() * (max - min);
+}
+
+interface Cloud {
+  top: number;
+  width: number;
+  height: number;
+  shape: string;
+  peakAlpha: number;
+  blur: number;
+  duration: number;
+  delay: number;
+}
+
+// Not a "sky band" — this is a top-down/isometric view of the whole map, so a cloud reads
+// as haze drifting over the entire scene, scattered across the full height.
+function generateClouds(count: number): Cloud[] {
+  return Array.from({ length: count }, () => {
+    const width = randomBetween(200, 380);
+    const duration = randomBetween(75, 150);
+
+    return {
+      top: randomBetween(0, 92),
+      width,
+      height: width * randomBetween(0.32, 0.5),
+      shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+      peakAlpha: randomBetween(0.05, 0.14),
+      blur: randomBetween(22, 46),
+      duration,
+      // Negative delay starts the animation already mid-flight — clouds are scattered
+      // across the screen from the very first paint, instead of all bunched at the left
+      // edge and marching across together the first time.
+      delay: -randomBetween(0, duration),
+    };
+  });
+}
+
+const CLOUD_COUNT = 6;
+
+/**
+ * Ambient clouds drifting over the map (design-system.md §3.8) — the user's explicit call
+ * for a bit of extra motion, "bem simples", not a volumetric/procedural 3D effect. Lives
+ * entirely outside the R3F Canvas: plain DOM divs animated with `transform`/`opacity`
+ * only, so it costs nothing on the render pipeline that's already drawing the ocean,
+ * islands, and labels (and a second Canvas whenever an island modal is open) — the
+ * concern that started this conversation. `pointer-events-none` means nothing here can
+ * ever block a click, by construction, not by careful z-index bookkeeping; placement in
+ * MapCanvas.tsx (right after </Canvas>, before the UI chrome) is what puts this layer
+ * between the map and the buttons/timeline, since none of that chrome sets a z-index —
+ * plain DOM paint order already does the job.
+ */
+export function CloudsLayer() {
+  const clouds = useMemo(() => generateClouds(CLOUD_COUNT), []);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">
+      {clouds.map((cloud, index) => (
+        <div
+          key={index}
+          className="absolute"
+          style={{
+            top: `${cloud.top}%`,
+            left: 0,
+            width: `${cloud.width}px`,
+            height: `${cloud.height}px`,
+            borderRadius: cloud.shape,
+            background: `radial-gradient(ellipse at center, rgba(255,255,255,${cloud.peakAlpha}) 0%, rgba(255,255,255,0) 72%)`,
+            filter: `blur(${cloud.blur}px)`,
+            animationName: "cloud-drift",
+            animationTimingFunction: "linear",
+            animationIterationCount: "infinite",
+            animationDuration: `${cloud.duration}s`,
+            animationDelay: `${cloud.delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
