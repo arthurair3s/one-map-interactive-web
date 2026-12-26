@@ -13,6 +13,7 @@ import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
 import { FogLayer } from "./FogLayer";
+import { hazeRange } from "./haze";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { MapLabels } from "./MapLabels";
@@ -167,7 +168,7 @@ export function MapCanvas() {
           flickering into each other when zoomed out. */}
       <Canvas camera={{ fov: FOV_DEG, near: 20, far: 6000 }} gl={{ antialias: true }}>
         <color attach="background" args={["#6db8d8"]} />
-        <fog attach="fog" args={["#8ec8e0", 700, 2200]} />
+        <fog attach="fog" args={["#8ec8e0"]} {...hazeRange(target.height)} />
 
         <ambientLight intensity={1.5} color="#fff8e7" />
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />

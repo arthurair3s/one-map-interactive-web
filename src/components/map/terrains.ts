@@ -31,6 +31,15 @@ export const TERRAINS: Terrain[] = [
     label: { x: -46, z: 8 },
     places: ["foosha-village", "goa-kingdom", "mt-colubo"],
   },
+  {
+    slug: "organ-island",
+    name: { en: "Organ Islands", pt: "Ilhas Organ (Organ Islands)" },
+    modelPath: "/models/terrain-organ-island.glb",
+    position: [-896.4, 0, 92.8],
+    width: 151.2,
+    label: { x: -886, z: 148 },
+    places: ["orange-town"],
+  },
 ];
 
 /**
