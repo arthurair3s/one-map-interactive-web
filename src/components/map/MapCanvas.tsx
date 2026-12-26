@@ -162,7 +162,10 @@ export function MapCanvas() {
       {...handlers}
       className={`absolute inset-0 touch-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`}
     >
-      <Canvas camera={{ fov: FOV_DEG, near: 1, far: 6000 }} gl={{ antialias: true }}>
+      {/* near as far out as it can go (the camera never gets closer than ~80 units to anything):
+          roads and ground are layers a hair apart, and depth precision is what keeps them from
+          flickering into each other when zoomed out. */}
+      <Canvas camera={{ fov: FOV_DEG, near: 20, far: 6000 }} gl={{ antialias: true }}>
         <color attach="background" args={["#6db8d8"]} />
         <fog attach="fog" args={["#8ec8e0", 700, 2200]} />
 
@@ -182,6 +185,7 @@ export function MapCanvas() {
             rotationY={island.rotationY}
             scale={island.scale}
             selected={selectedId === island.id}
+            onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
             onSelect={() => selectIsland(island)}
           />
         ))}

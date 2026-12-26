@@ -96,6 +96,8 @@ export interface IslandNodeProps {
   rotationY: number;
   scale: number;
   selected: boolean;
+  /** Stands on a landmass shared with other places (TerrainLayer). */
+  onTerrain: boolean;
   onSelect: () => void;
 }
 
@@ -105,6 +107,7 @@ export function IslandNode({
   rotationY,
   scale,
   selected,
+  onTerrain,
   onSelect,
 }: IslandNodeProps) {
   const ringRadius = ISLAND_WORLD_RADIUS * scale;
@@ -116,12 +119,12 @@ export function IslandNode({
 
   return (
     <group position={position}>
-      {/* depthTest off, like the names (MapLabels): a place on a terrain stands above y=0, and the
-          ground would swallow the ring. */}
+      {/* On a terrain the ground would swallow the ring, so it's drawn over everything. An
+          island by itself sits in open sea: there the ring goes around it, behind the hills. */}
       {selected && (
         <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={998}>
           <ringGeometry args={[ringRadius * 1.08, ringRadius * 1.2, 64]} />
-          <meshBasicMaterial color="#eaf3fc" transparent opacity={0.9} side={THREE.DoubleSide} depthTest={false} />
+          <meshBasicMaterial color="#eaf3fc" transparent opacity={0.9} side={THREE.DoubleSide} depthTest={!onTerrain} />
         </mesh>
       )}
 

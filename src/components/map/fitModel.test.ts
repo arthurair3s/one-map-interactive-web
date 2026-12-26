@@ -23,4 +23,11 @@ describe("fitModel", () => {
     expect(center.z).toBeCloseTo(0);
     expect(box.min.y).toBeCloseTo(0);
   });
+
+  it("sizes a tall, narrow model by its height, so the top still fits", () => {
+    const size = boundsOf(fitModel(new THREE.Mesh(new THREE.BoxGeometry(10, 30, 10)), 60)).getSize(new THREE.Vector3());
+
+    expect(size.y).toBeLessThan(60 * 0.75);
+    expect(size.x).toBeCloseTo(size.y / 3);
+  });
 });
