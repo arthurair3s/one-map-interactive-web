@@ -8,6 +8,9 @@ import * as THREE from "three";
  *  Fixed, which is what keeps every island lit and read from the same angle. */
 const TILT = 0.75;
 
+/** Distance from the camera to the point it looks at, as a multiple of its height. */
+export const CAMERA_DISTANCE = Math.hypot(1, TILT);
+
 export interface CameraTarget {
   x: number;
   z: number;

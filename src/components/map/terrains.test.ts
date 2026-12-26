@@ -4,8 +4,11 @@ import { visibleTerrains, type Terrain } from "./terrains";
 
 const terrain: Terrain = {
   slug: "dawn-island",
+  name: { en: "Dawn Island", pt: "Ilha do Amanhecer" },
   modelPath: "/models/terrain-dawn-island.glb",
   position: [0, 0, 0],
+  width: 100,
+  label: { x: 0, z: 0 },
   places: ["foosha-village", "goa-kingdom"],
 };
 

@@ -7,14 +7,17 @@ import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
+import type { WikiMapItem } from "@/types/wiki";
 import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
-import { IslandNode } from "./IslandNode";
+import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
+import { MapLabels } from "./MapLabels";
 import { Ocean } from "./Ocean";
 import { TerrainLayer } from "./TerrainLayer";
+import { TERRAINS, visibleTerrains, type Terrain } from "./terrains";
 
 const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
 
@@ -74,6 +77,13 @@ export function MapCanvas() {
     );
   }, [map.data, effectiveArcOrder, search]);
 
+  // From every island, not the search-filtered ones: typing in the search box shouldn't
+  // make the ground disappear.
+  const terrains = useMemo(
+    () => visibleTerrains(TERRAINS, map.data ?? [], effectiveArcOrder),
+    [map.data, effectiveArcOrder],
+  );
+
   // Frame the whole route once, on first-ever load. Afterwards the view belongs to the
   // user — refitting on every timeline drag would yank the camera out from under them,
   // and a restored session (useMapCamera read a saved view from sessionStorage) means
@@ -87,6 +97,41 @@ export function MapCanvas() {
   }, [map.data, fitTo, hasRestoredTarget]);
 
   const modalOpen = pathname.includes("/islands/");
+
+  function selectIsland(island: WikiMapItem) {
+    // First click just marks the island (pin + camera pan) — a tap on the map
+    // shouldn't jump straight into a modal. Only a second click on the island
+    // that's already marked opens it; clicking a different island re-targets
+    // instead of opening, so the ritual is per-island, not a global toggle.
+    if (selectedId !== island.id) {
+      setSelectedId(island.id);
+      lookAt(island.coordinates.x, island.coordinates.z);
+      return;
+    }
+
+    // One island open at a time. The modal's scrim already blocks map clicks,
+    // so this normally can't fire while open — but a deep link or a
+    // programmatic jump could, and push would bury the map under two modals,
+    // making close take two presses. Same reasoning as the timeline in useMapState.
+    const href = `/${locale}/islands/${island.slug}?arc=${effectiveArcOrder}`;
+    if (modalOpen) {
+      router.replace(href);
+    } else {
+      router.push(href);
+    }
+  }
+
+  // Frames the places of a land, each with its own size around it, so their names fit.
+  function showPlaces(terrain: Terrain) {
+    fitTo(
+      visibleIslands
+        .filter((island) => terrain.places.includes(island.slug))
+        .flatMap(({ coordinates: { x, z }, scale }) => {
+          const r = ISLAND_WORLD_RADIUS * scale;
+          return [{ x: x - r, z: z - r }, { x: x + r, z: z + r }];
+        }),
+    );
+  }
 
   if (map.isPending || arcs.isPending) {
     return <Centered>{t.map.loading}</Centered>;
@@ -126,41 +171,30 @@ export function MapCanvas() {
 
         <IsometricCamera target={target} />
         <Ocean />
-        <TerrainLayer islands={map.data ?? []} activeArcOrder={effectiveArcOrder} />
+        <TerrainLayer terrains={terrains} />
 
         {visibleIslands.map((island) => (
           <IslandNode
             key={island.id}
             position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
-            name={island.name}
             modelUrl={island.modelUrl}
             rotationY={island.rotationY}
             scale={island.scale}
             selected={selectedId === island.id}
-            onSelect={() => {
-              // First click just marks the island (pin + camera pan) — a tap on the map
-              // shouldn't jump straight into a modal. Only a second click on the island
-              // that's already marked opens it; clicking a different island re-targets
-              // instead of opening, so the ritual is per-island, not a global toggle.
-              if (selectedId !== island.id) {
-                setSelectedId(island.id);
-                lookAt(island.coordinates.x, island.coordinates.z);
-                return;
-              }
-
-              // One island open at a time. The modal's scrim already blocks map clicks,
-              // so this normally can't fire while open — but a deep link or a
-              // programmatic jump could, and push would bury the map under two modals,
-              // making close take two presses. Same reasoning as the timeline in useMapState.
-              const href = `/${locale}/islands/${island.slug}?arc=${effectiveArcOrder}`;
-              if (modalOpen) {
-                router.replace(href);
-              } else {
-                router.push(href);
-              }
-            }}
+            onSelect={() => selectIsland(island)}
           />
         ))}
+
+        <MapLabels
+          islands={visibleIslands}
+          terrains={terrains}
+          locale={locale}
+          cameraHeight={target.height}
+          selectedId={selectedId}
+          searching={search.trim() !== ""}
+          onSelectIsland={selectIsland}
+          onSelectLand={showPlaces}
+        />
       </Canvas>
 
       <CloudsLayer />

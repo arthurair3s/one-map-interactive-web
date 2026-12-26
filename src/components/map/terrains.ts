@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import type { WikiMapItem } from "@/types/wiki";
 
 /**
@@ -8,8 +9,14 @@ import type { WikiMapItem } from "@/types/wiki";
  */
 export interface Terrain {
   slug: string;
+  /** The original goes in parentheses when the translation isn't the well-known name. */
+  name: Record<Locale, string>;
   modelPath: string;
   position: [number, number, number];
+  /** East-west size, in world units. */
+  width: number;
+  /** Where its name hangs from: open sea, just off the southern coast. */
+  label: { x: number; z: number };
   /** Slugs of the islands standing on it. */
   places: string[];
 }
@@ -17,8 +24,11 @@ export interface Terrain {
 export const TERRAINS: Terrain[] = [
   {
     slug: "dawn-island",
+    name: { en: "Dawn Island", pt: "Ilha do Amanhecer (Dawn Island)" },
     modelPath: "/models/terrain-dawn-island.glb",
     position: [-18.6, 0, -45],
+    width: 189.5,
+    label: { x: -46, z: 8 },
     places: ["foosha-village", "goa-kingdom", "mt-colubo"],
   },
 ];
