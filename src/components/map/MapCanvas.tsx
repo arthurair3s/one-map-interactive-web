@@ -12,6 +12,7 @@ import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
+import { FogLayer } from "./FogLayer";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { MapLabels } from "./MapLabels";
@@ -184,6 +185,8 @@ export function MapCanvas() {
             onSelect={() => selectIsland(island)}
           />
         ))}
+
+        <FogLayer islands={map.data ?? []} activeArcOrder={effectiveArcOrder} />
 
         <MapLabels
           islands={visibleIslands}
