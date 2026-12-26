@@ -44,7 +44,7 @@ export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
-        <IslandModel modelUrl={modelUrl} />
+        <IslandModel modelUrl={modelUrl} fit />
 
         <OrbitControls
           makeDefault

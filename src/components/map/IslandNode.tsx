@@ -1,11 +1,11 @@
 "use client";
 
-import { useGLTF } from "@react-three/drei";
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
+import { LayeredModel } from "./LayeredModel";
 
-/** Target radius in world units for an island at scale 1. Both the procedural
- *  geometry and the GLB auto-sizer are built against this number. */
+/** Radius in world units of an island at scale 1: the procedural geometry is drawn to it,
+ *  the modal preview fits models to it, and on the map it sizes ring, label and hit area. */
 export const ISLAND_WORLD_RADIUS = 30;
 
 // Scene colors are literal on purpose: they belong to the 3D world (sand, foliage,
@@ -18,23 +18,9 @@ const GRASS_DARK = "#4a7f44";
 const ROCK = "#2c5f86";
 const TRUNK = "#5c4a2a";
 
-class ModelErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-/** Stand-in island, drawn to ISLAND_WORLD_RADIUS. Used whenever a model is
- *  missing or fails to load, so the map is never empty. */
+/** Stand-in for an island nobody has modeled yet (empty modelUrl), drawn to
+ *  ISLAND_WORLD_RADIUS. Never a loading state: an island with a model shows its own basic
+ *  layer while the details download (LayeredModel). */
 function ProceduralIsland({ selected }: { selected: boolean }) {
   const r = ISLAND_WORLD_RADIUS;
 
@@ -75,29 +61,6 @@ function ProceduralIsland({ selected }: { selected: boolean }) {
       ))}
     </group>
   );
-}
-
-/** Loads a .glb and normalizes it: any source scale ends up at the same footprint,
- *  resting on y=0. Lets models from different authors drop in without hand-tuning. */
-function GLBIsland({ url, targetDiameter }: { url: string; targetDiameter: number }) {
-  const { scene } = useGLTF(url);
-
-  const normalized = useMemo(() => {
-    const clone = scene.clone();
-
-    const size = new THREE.Vector3();
-    new THREE.Box3().setFromObject(clone).getSize(size);
-    const footprint = Math.max(size.x, size.z, 0.001);
-
-    clone.scale.setScalar(targetDiameter / footprint);
-
-    const minY = new THREE.Box3().setFromObject(clone).min.y;
-    clone.position.y -= minY;
-
-    return clone;
-  }, [scene, targetDiameter]);
-
-  return <primitive object={normalized} />;
 }
 
 const LABEL_FONT_FAMILY = "Kauffer Hand";
@@ -213,18 +176,24 @@ function IslandLabel({ text, selected, position, onClick }: {
 export function IslandModel({
   modelUrl,
   selected = false,
+  fit = false,
+  scale = 1,
 }: {
   modelUrl?: string | null;
   selected?: boolean;
+  /** Resize and center the model to ISLAND_WORLD_RADIUS, to show it by itself. On the map
+   *  models are drawn as authored: they share one scale and one sea level
+   *  (docs/3d-pipeline.md §2), and resizing any of them would break their proportions. */
+  fit?: boolean;
+  /** Only for the stand-in: real models already come in their final size. */
+  scale?: number;
 }) {
   return modelUrl ? (
-    <ModelErrorBoundary fallback={<ProceduralIsland selected={selected} />}>
-      <Suspense fallback={<ProceduralIsland selected={selected} />}>
-        <GLBIsland url={modelUrl} targetDiameter={ISLAND_WORLD_RADIUS * 2} />
-      </Suspense>
-    </ModelErrorBoundary>
+    <LayeredModel path={modelUrl} fitTo={fit ? ISLAND_WORLD_RADIUS * 2 : undefined} />
   ) : (
-    <ProceduralIsland selected={selected} />
+    <group scale={scale}>
+      <ProceduralIsland selected={selected} />
+    </group>
   );
 }
 
@@ -256,10 +225,12 @@ export function IslandNode({
 
   return (
     <group position={position}>
+      {/* depthTest off, like the label: a place on a terrain stands above y=0, and the
+          ground would swallow the ring. */}
       {selected && (
-        <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={998}>
           <ringGeometry args={[ringRadius * 1.08, ringRadius * 1.2, 64]} />
-          <meshBasicMaterial color="#eaf3fc" transparent opacity={0.9} side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#eaf3fc" transparent opacity={0.9} side={THREE.DoubleSide} depthTest={false} />
         </mesh>
       )}
 
@@ -269,8 +240,8 @@ export function IslandNode({
         <cylinderGeometry args={[ringRadius, ringRadius, 55, 8]} />
       </mesh>
 
-      <group rotation={[0, (rotationY * Math.PI) / 180, 0]} scale={scale} onClick={select}>
-        <IslandModel modelUrl={modelUrl} selected={selected} />
+      <group rotation={[0, (rotationY * Math.PI) / 180, 0]} onClick={select}>
+        <IslandModel modelUrl={modelUrl} selected={selected} scale={scale} />
       </group>
 
       {/* Offset in Z, not Y: the ring above sits at the same near-zero Y as the

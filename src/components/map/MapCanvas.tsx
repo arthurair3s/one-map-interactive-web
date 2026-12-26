@@ -14,6 +14,7 @@ import { CloudsLayer } from "./CloudsLayer";
 import { IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { Ocean } from "./Ocean";
+import { TerrainLayer } from "./TerrainLayer";
 
 const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
 
@@ -125,6 +126,7 @@ export function MapCanvas() {
 
         <IsometricCamera target={target} />
         <Ocean />
+        <TerrainLayer islands={map.data ?? []} activeArcOrder={effectiveArcOrder} />
 
         {visibleIslands.map((island) => (
           <IslandNode
