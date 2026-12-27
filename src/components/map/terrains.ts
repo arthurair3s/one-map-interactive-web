@@ -37,7 +37,8 @@ export const TERRAINS: Terrain[] = [
     modelPath: "/models/terrain-organ-island.glb",
     position: [-896.4, 0, 92.8],
     width: 151.2,
-    label: { x: -886, z: 148 },
+    // East of centre: further west, zoomed out, it would cover the Island of Rare Animals.
+    label: { x: -805, z: 148 },
     places: ["orange-town"],
   },
 ];
