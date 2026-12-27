@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCENERY } from "./scenery";
+import { STAGE } from "./stage";
 import { BELOW, layoutLabels, type Footprint, type LabelBox, type LandLabel, type Placement } from "./labelLayout";
 
 const box = (id: string, x: number, z: number, width = 100, y = 0): LabelBox => ({ id, x, y, z, width, height: 24 });
@@ -208,6 +209,19 @@ describe("layoutLabels: the real map", () => {
     for (const pixelsPerUnit of zooms) {
       const layout = layoutLabels({ lands, islands, footprints, pinned: none, pixelsPerUnit });
       expect([layout.has("dawn"), layout.has("organ")]).toEqual([true, true]);
+    }
+  });
+});
+
+describe("names on the edges of the stage", () => {
+  it("always shows every one of them, at any zoom", () => {
+    const lands = STAGE.landmarks.map(({ slug, x, z, zAbove, width }) => ({
+      id: slug, x, y: 0, z, zAbove, width: 260, height: 40, landWidth: width, places: [],
+    }));
+
+    for (const pixelsPerUnit of [0.28, 0.35, 0.5, 1, 2, 5]) {
+      const layout = layoutLabels({ lands, islands: [], footprints: [], pinned: new Set(), pixelsPerUnit });
+      expect(layout.size, `at ${pixelsPerUnit}`).toBe(lands.length);
     }
   });
 });

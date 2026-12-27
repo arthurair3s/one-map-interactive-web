@@ -11,6 +11,7 @@ import { ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { layoutLabels, type Footprint, type Placement } from "./labelLayout";
 import { drawLabel, LABEL_FONT, measureLabel, type LabelKind } from "./labelTexture";
 import type { Scenery } from "./scenery";
+import { STAGE } from "./stage";
 import type { Terrain } from "./terrains";
 
 /** World units visible top to bottom at distance 1 from the camera. */
@@ -59,7 +60,8 @@ function MapLabel({ text, kind, selected, placement, fontReady, position, zAbove
   position: [number, number, number];
   /** Same as `position`'s z, for when the name goes above. */
   zAbove: number;
-  onClick: () => void;
+  /** Names without a page of their own take none. */
+  onClick?: () => void;
 }) {
   const viewHeight = useThree((state) => state.size.height);
   const resolution = useThree((state) => state.viewport.dpr) * 2;
@@ -102,7 +104,7 @@ function MapLabel({ text, kind, selected, placement, fontReady, position, zAbove
       renderOrder={999}
       // Raycasting ignores opacity: a hidden name must not take clicks meant for the map.
       onClick={
-        visible
+        visible && onClick
           ? (event) => {
               event.stopPropagation();
               onClick();
@@ -145,7 +147,7 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
   const viewHeight = useThree((state) => state.size.height);
   const pixelsPerUnit = viewHeight / (VIEW_HEIGHT_AT_1 * cameraHeight * CAMERA_DISTANCE);
 
-  const { places, lands, input } = useMemo(() => {
+  const { places, lands, landmarks, input } = useMemo(() => {
     const places = islands.map((island) => ({
       island,
       box: {
@@ -168,6 +170,10 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
         places: places.filter(({ island }) => terrain.places.includes(island.slug)).map(({ box }) => box),
       },
     }));
+    const landmarks = STAGE.landmarks.map(({ slug, name, width, ...at }) => ({
+      name,
+      box: { id: `landmark:${slug}`, ...at, y: 0, ...measureLabel(name, "land", fontReady), landWidth: width, places: [] },
+    }));
     const onLand = new Set(lands.flatMap(({ box }) => box.places));
     const alone = places.filter(({ box }) => !onLand.has(box));
     const footprints: Footprint[] = [
@@ -180,13 +186,15 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
         return { id: box.id, ...island.coordinates, width, depth: width * ISLAND_DEPTH };
       }),
       ...scenery.flatMap(({ slug, lands }) => lands.map((land, i) => ({ id: `scenery:${slug}:${i}`, y: 0, ...land, nameless: true }))),
+      ...STAGE.ground.map((land, i) => ({ id: `barrier:${i}`, y: 0, ...land })),
     ];
 
     return {
       places,
       lands,
+      landmarks,
       input: {
-        lands: lands.map(({ box }) => box),
+        lands: [...lands, ...landmarks].map(({ box }) => box),
         // Only these can change sides: a place on a land keeps to its spot, next to its neighbors.
         islands: alone.map(({ island, box }) => ({ ...box, zAbove: island.coordinates.z - anchorOffset(island) })),
         footprints,
@@ -219,6 +227,18 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
           position={[box.x, box.y + 0.5, box.z]}
           zAbove={box.zAbove}
           onClick={() => onSelectLand(terrain)}
+        />
+      ))}
+      {landmarks.map(({ name, box }) => (
+        <MapLabel
+          key={box.id}
+          text={name}
+          kind="land"
+          selected={false}
+          placement={placements.get(box.id)}
+          fontReady={fontReady}
+          position={[box.x, 0.5, box.z]}
+          zAbove={box.zAbove ?? box.z}
         />
       ))}
       {places.map(({ island, box }) => (

@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { clampToLimits, limitsAt } from "./stage";
+
+const limits = { west: -1000, east: 1000, north: -800, south: 800 };
+
+describe("clampToLimits", () => {
+  it("leaves a view well inside the stage alone", () => {
+    const target = { x: 120, z: -40, height: 400 };
+
+    expect(clampToLimits(target, 1.6, limits)).toEqual(target);
+  });
+
+  it("stops the edge of the view, not its center, at each barrier", () => {
+    const { x: west, z: south } = clampToLimits({ x: -5000, z: 5000, height: 400 }, 1.6, limits);
+    const { x: east, z: north } = clampToLimits({ x: 5000, z: -5000, height: 400 }, 1.6, limits);
+
+    expect(west).toBeCloseTo(-1000 + 400 * 0.455 * 1.6);
+    expect(east).toBeCloseTo(1000 - 400 * 0.455 * 1.6);
+    expect(south).toBeCloseTo(800 - 400 * 0.447);
+    expect(north).toBeCloseTo(-800 + 400 * 0.782);
+  });
+
+  it("lets a closer view get nearer to the barrier", () => {
+    const far = clampToLimits({ x: -5000, z: 0, height: 400 }, 1.6, limits);
+    const close = clampToLimits({ x: -5000, z: 0, height: 100 }, 1.6, limits);
+
+    expect(close.x).toBeLessThan(far.x);
+  });
+
+  it("centers the stage once the view is bigger than it", () => {
+    expect(clampToLimits({ x: 700, z: 0, height: 2400 }, 1.6, limits).x).toBe(0);
+  });
+
+  it("rests nearer the south when the view is deeper than the stage", () => {
+    const { z } = clampToLimits({ x: 0, z: 0, height: 2400 }, 1.6, limits);
+
+    expect(z).toBeGreaterThan(800 - 2400 * 0.447);
+    expect(z).toBeLessThan((800 - 2400 * 0.447 - 800 + 2400 * 0.782) / 2);
+  });
+
+  it("never touches the zoom", () => {
+    expect(clampToLimits({ x: 9999, z: 9999, height: 2400 }, 0.5, limits).height).toBe(2400);
+  });
+});
+
+describe("limitsAt", () => {
+  const view = { close: limits, wide: { ...limits, west: -3000 } };
+
+  it("keeps a low camera off the cliffs, and lets a high one see them", () => {
+    expect(limitsAt(200, view).west).toBe(-1000);
+    expect(limitsAt(3000, view).west).toBe(-3000);
+  });
+
+  it("opens up little by little while zooming out", () => {
+    const west = [500, 800, 1100, 1500].map((height) => limitsAt(height, view).west);
+
+    expect(west).toEqual([...west].sort((a, b) => b - a));
+    expect(new Set(west).size).toBe(4);
+  });
+});

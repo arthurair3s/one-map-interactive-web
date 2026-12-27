@@ -21,6 +21,8 @@ import { SCENERY } from "./scenery";
 import { SceneryLayer } from "./SceneryLayer";
 import { LivingSea } from "./sea/LivingSea";
 import { SeaClock } from "./sea/seaTime";
+import { clampToStage, STAGE } from "./stage";
+import { StageEdges } from "./StageEdges";
 import { TerrainLayer } from "./TerrainLayer";
 import { TERRAINS, visibleTerrains, type Terrain } from "./terrains";
 
@@ -56,10 +58,10 @@ export function MapCanvas() {
     }
   }, [selectedId]);
 
-  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, hasRestoredTarget, handlers } = useMapCamera({
-    x: 0,
-    z: 0,
-  });
+  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, hasRestoredTarget, handlers } = useMapCamera(
+    { x: 0, z: 0 },
+    clampToStage,
+  );
   const router = useRouter();
   const pathname = usePathname();
   const hasFramed = useRef(false);
@@ -98,7 +100,7 @@ export function MapCanvas() {
 
     hasFramed.current = true;
     if (hasRestoredTarget) return;
-    fitTo(map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z })));
+    fitTo([...STAGE.opening, ...map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z }))]);
   }, [map.data, fitTo, hasRestoredTarget]);
 
   const modalOpen = pathname.includes("/islands/");
@@ -169,7 +171,7 @@ export function MapCanvas() {
       {/* near as far out as it can go (the camera never gets closer than ~80 units to anything):
           roads and ground are layers a hair apart, and depth precision is what keeps them from
           flickering into each other when zoomed out. */}
-      <Canvas camera={{ fov: FOV_DEG, near: 20, far: 6000 }} gl={{ antialias: true }}>
+      <Canvas camera={{ fov: FOV_DEG, near: 20, far: 9000 }} gl={{ antialias: true }}>
         <color attach="background" args={["#6db8d8"]} />
         <fog attach="fog" args={["#8ec8e0"]} {...hazeRange(target.height)} />
 
@@ -180,6 +182,7 @@ export function MapCanvas() {
         <IsometricCamera target={target} />
         <SeaClock />
         <LivingSea />
+        <StageEdges stage={STAGE} />
         <TerrainLayer terrains={terrains} />
         <SceneryLayer
           scenery={SCENERY}

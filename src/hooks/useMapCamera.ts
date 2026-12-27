@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CameraTarget } from "@/components/map/IsometricCamera";
 
 export const FOV_DEG = 40;
 const MIN_HEIGHT = 90;
-const MAX_HEIGHT = 2400;
+/** Enough to fit the whole East Blue, from the Reverse Mountain to its last islet. */
+const MAX_HEIGHT = 3250;
 const DEFAULT_HEIGHT = 400;
 
 // sessionStorage, not the URL: pan/zoom changes continuously (every drag frame), and
@@ -36,14 +37,36 @@ function visibleWorldHeight(height: number) {
 
 const clampHeight = (h: number) => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, h));
 
-export function useMapCamera(initial: { x: number; z: number }) {
+/** Keeps a view inside whatever the map allows; `aspect` is the screen's width over its height. */
+export type ClampTarget = (target: CameraTarget, aspect: number) => CameraTarget;
+
+const anywhere: ClampTarget = (target) => target;
+
+export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarget = anywhere) {
   // Read once, synchronously, at mount: MapCanvas only ever renders client-side
   // (ssr:false — see MapCanvasLoader), so there's no server-render to mismatch.
   const [restored] = useState(() => readStoredTarget());
 
-  const [target, setTarget] = useState<CameraTarget>(
+  const [free, setFree] = useState<CameraTarget>(
     () => restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT },
   );
+  const [viewport, setViewport] = useState({ width: 1440, height: 900 });
+  const aspect = viewport.width / viewport.height;
+
+  // Clamped on the way out, so a resized window or a restored view obeys too…
+  const target = useMemo(() => clamp(free, aspect), [clamp, free, aspect]);
+  // …and before every change, so a drag that ran past the edge doesn't have to be undone
+  // before the map moves again.
+  const limit = useRef({ clamp, aspect });
+  useEffect(() => {
+    limit.current = { clamp, aspect };
+  }, [clamp, aspect]);
+  const setTarget = useCallback((next: CameraTarget | ((prev: CameraTarget) => CameraTarget)) => {
+    setFree((prev) => {
+      const { clamp, aspect } = limit.current;
+      return clamp(typeof next === "function" ? next(clamp(prev, aspect)) : next, aspect);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -53,7 +76,6 @@ export function useMapCamera(initial: { x: number; z: number }) {
     }
   }, [target]);
 
-  const [viewport, setViewport] = useState({ width: 1440, height: 900 });
   const [isPanning, setIsPanning] = useState(false);
 
   const panning = useRef(false);
@@ -97,7 +119,7 @@ export function useMapCamera(initial: { x: number; z: number }) {
       observer.disconnect();
       node.removeEventListener("wheel", onWheel);
     };
-  }, []);
+  }, [setTarget]);
 
   // Unmount-only cleanup — the attach callback above already handles detaching whenever
   // the node changes to a different element while mounted.
@@ -127,7 +149,7 @@ export function useMapCamera(initial: { x: number; z: number }) {
         return { ...prev, x: prev.x - dx * wpp, z: prev.z - dy * wpp };
       });
     },
-    [worldPerPixel],
+    [worldPerPixel, setTarget],
   );
 
   const endPan = useCallback(() => {
@@ -182,22 +204,22 @@ export function useMapCamera(initial: { x: number; z: number }) {
         setTarget((prev) => ({ ...prev, height: clampHeight(prev.height - delta * 0.6) }));
       }
     },
-    [movePan],
+    [movePan, setTarget],
   );
 
   const zoomIn = useCallback(
     () => setTarget((prev) => ({ ...prev, height: clampHeight(prev.height * 0.85) })),
-    [],
+    [setTarget],
   );
 
   const zoomOut = useCallback(
     () => setTarget((prev) => ({ ...prev, height: clampHeight(prev.height / 0.85) })),
-    [],
+    [setTarget],
   );
 
   const lookAt = useCallback(
     (x: number, z: number) => setTarget((prev) => ({ ...prev, x, z })),
-    [],
+    [setTarget],
   );
 
   /** Frames a set of world points, so the opening view always shows the whole
@@ -226,7 +248,7 @@ export function useMapCamera(initial: { x: number; z: number }) {
         height: clampHeight(Math.max(forWidth, forDepth, MIN_HEIGHT)),
       });
     },
-    [viewport],
+    [viewport, setTarget],
   );
 
   return {
