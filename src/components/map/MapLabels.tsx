@@ -10,6 +10,7 @@ import { CAMERA_DISTANCE } from "./IsometricCamera";
 import { ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { layoutLabels, type Footprint, type Placement } from "./labelLayout";
 import { drawLabel, LABEL_FONT, measureLabel, type LabelKind } from "./labelTexture";
+import type { Scenery } from "./scenery";
 import type { Terrain } from "./terrains";
 
 /** World units visible top to bottom at distance 1 from the camera. */
@@ -128,9 +129,10 @@ const anchorOffset = (island: WikiMapItem) => ISLAND_WORLD_RADIUS * island.scale
 
 /** Every name on the map, laid out together — one label can't know it's in the way of
  *  another. Which ones show at each zoom is decided in labelLayout.ts. */
-export function MapLabels({ islands, terrains, locale, cameraHeight, selectedId, searching, onSelectIsland, onSelectLand }: {
+export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, selectedId, searching, onSelectIsland, onSelectLand }: {
   islands: WikiMapItem[];
   terrains: Terrain[];
+  scenery: Scenery[];
   locale: Locale;
   cameraHeight: number;
   selectedId: number | null;
@@ -177,6 +179,7 @@ export function MapLabels({ islands, terrains, locale, cameraHeight, selectedId,
         const width = 2 * ISLAND_WORLD_RADIUS * island.scale;
         return { id: box.id, ...island.coordinates, width, depth: width * ISLAND_DEPTH };
       }),
+      ...scenery.flatMap(({ slug, lands }) => lands.map((land, i) => ({ id: `scenery:${slug}:${i}`, y: 0, ...land, nameless: true }))),
     ];
 
     return {
@@ -189,7 +192,7 @@ export function MapLabels({ islands, terrains, locale, cameraHeight, selectedId,
         footprints,
       },
     };
-  }, [islands, terrains, locale, fontReady]);
+  }, [islands, terrains, scenery, locale, fontReady]);
 
   const placements = useMemo(
     () =>

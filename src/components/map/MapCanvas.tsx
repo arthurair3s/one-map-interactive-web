@@ -17,6 +17,8 @@ import { hazeRange } from "./haze";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { MapLabels } from "./MapLabels";
+import { SCENERY } from "./scenery";
+import { SceneryLayer } from "./SceneryLayer";
 import { LivingSea } from "./sea/LivingSea";
 import { SeaClock } from "./sea/seaTime";
 import { TerrainLayer } from "./TerrainLayer";
@@ -179,6 +181,10 @@ export function MapCanvas() {
         <SeaClock />
         <LivingSea />
         <TerrainLayer terrains={terrains} />
+        <SceneryLayer
+          scenery={SCENERY}
+          after={[...terrains.map(({ modelPath }) => modelPath), ...visibleIslands.flatMap(({ modelUrl }) => modelUrl || [])]}
+        />
 
         {visibleIslands.map((island) => (
           <IslandNode
@@ -198,6 +204,7 @@ export function MapCanvas() {
         <MapLabels
           islands={visibleIslands}
           terrains={terrains}
+          scenery={SCENERY}
           locale={locale}
           cameraHeight={target.height}
           selectedId={selectedId}

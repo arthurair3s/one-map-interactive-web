@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SCENERY } from "./scenery";
 import { BELOW, layoutLabels, type Footprint, type LabelBox, type LandLabel, type Placement } from "./labelLayout";
 
 const box = (id: string, x: number, z: number, width = 100, y = 0): LabelBox => ({ id, x, y, z, width, height: 24 });
@@ -95,6 +96,26 @@ describe("layoutLabels: where names go", () => {
     expect(layout.get("land")?.above).toBe(true);
   });
 
+  it("hangs over open sea rather than over scenery, when it can", () => {
+    const south = { ...ground("scenery", 0, 45), nameless: true };
+
+    expect(place(island("goat", 0, 0), [ground("goat", 0, 0), south])).not.toEqual(BELOW);
+  });
+
+  it("doesn't move for scenery too small to make out at that zoom", () => {
+    const speck = { ...ground("scenery", 0, 45, 4), nameless: true };
+
+    expect(place(island("goat", 0, 0), [ground("goat", 0, 0), speck])).toEqual(BELOW);
+  });
+
+  it("never hides a name because of scenery, nor moves it onto somebody else's island", () => {
+    const around = [{ ...ground("scenery", 0, 0, 900), nameless: true }];
+    expect(place(island("goat", 0, 0), around)).toEqual(BELOW);
+
+    const south = [{ ...ground("scenery", 0, 45, 300), nameless: true }, { ...ground("north", 0, -60, 20), width: 300 }];
+    expect(place(island("goat", 0, 0), south)?.above).toBe(false);
+  });
+
   it("lets a place on a land slide off an islet, but never above it nor into its neighbors", () => {
     const land = ground("land:dawn", -18, -45, 190);
     const layout = (footprints: Footprint[]) =>
@@ -171,6 +192,15 @@ describe("layoutLabels: the real map", () => {
           expect(apart(name, area), `${name.id} over ${id} at ${pixelsPerUnit}`).toBe(true);
         }
       }
+    }
+  });
+
+  it("shows the same names with the scenery around them", () => {
+    const scenery = SCENERY.flatMap(({ slug, lands }) => lands.map((land, i) => ({ id: `${slug}:${i}`, y: 0, ...land, nameless: true })));
+
+    for (const pixelsPerUnit of zooms) {
+      const names = (ground: Footprint[]) => layoutLabels({ lands, islands, footprints: ground, pinned: none, pixelsPerUnit }).size;
+      expect(names([...footprints, ...scenery]), `at ${pixelsPerUnit}`).toBeGreaterThanOrEqual(names(footprints));
     }
   });
 

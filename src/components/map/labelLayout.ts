@@ -33,6 +33,8 @@ export interface Footprint {
   z: number;
   width: number;
   depth: number;
+  /** Scenery, with no name of its own: a name goes elsewhere if it can, but never hides for it. */
+  nameless?: boolean;
 }
 
 export interface Placement {
@@ -45,7 +47,7 @@ interface LayoutInput {
   lands: LandLabel[];
   /** Islands that are their own land: always named, there's no bigger name to fall back to. */
   islands: LabelBox[];
-  /** What a name shouldn't cover: every land, and every island that is its own land. */
+  /** What a name shouldn't cover: every land, every island that is its own land, and scenery. */
   footprints: Footprint[];
   /** Names the reader asked for (marked island, search results): never traded for a land name. */
   pinned: ReadonlySet<string>;
@@ -71,6 +73,9 @@ const MIN_LAND_WIDTH_FOR_PLACES = 640;
 /** Breathing room around every name, in pixels: from other names, and from islands. */
 const NAME_GAP = { x: 10, y: 3 };
 const GROUND_GAP = { x: 10, y: 1 };
+
+/** Scenery smaller than this on screen, in pixels, is a speck: no name goes out of its way for it. */
+const SPECK = 18;
 
 /** Things further up the screen are further from the camera, so they sit closer together than
  *  `pixelsPerUnit` says; further down, the opposite. A spot only counts as free if it's free
@@ -108,8 +113,10 @@ function groundRect({ x, y, z, width, depth }: Footprint, pixelsPerUnit: number)
 
 /** Shared area, in pixels, once `a` has its breathing room. 0 when they're apart. */
 function overlap(a: Rect, b: Rect, gap: { x: number; y: number }) {
-  const x = (a.width + b.width) / 2 + gap.x - Math.abs(a.x - b.x);
-  const y = (a.height + b.height) / 2 + gap.y - Math.abs(a.y - b.y);
+  // Never more than the smaller of the two: a name well inside a big land covers the same
+  // ground wherever it goes.
+  const x = Math.min((a.width + b.width) / 2 + gap.x - Math.abs(a.x - b.x), a.width + 2 * gap.x, b.width + 2 * gap.x);
+  const y = Math.min((a.height + b.height) / 2 + gap.y - Math.abs(a.y - b.y), a.height + 2 * gap.y, b.height + 2 * gap.y);
 
   return x > 0 && y > 0 ? x * y : 0;
 }
@@ -127,8 +134,19 @@ function apart(a: LabelBox, atA: Placement, b: LabelBox, atB: Placement, pixelsP
  * way to the places on it, all of them at once and only when they fit side by side. No two
  * visible names ever overlap — when they would, the less important one waits for more zoom.
  * And no name covers somebody else's island while there's a free side of its own to go to.
+ * Scenery only settles ties: between two free sides, the one over open sea. If that would cost
+ * another name its spot, scenery is ignored altogether.
  */
-export function layoutLabels({ lands, islands, footprints, pinned, pixelsPerUnit }: LayoutInput): Map<string, Placement> {
+export function layoutLabels(input: LayoutInput): Map<string, Placement> {
+  const layout = arrange(input);
+  const footprints = input.footprints.filter(({ nameless }) => !nameless);
+  if (footprints.length === input.footprints.length) return layout;
+
+  const plain = arrange({ ...input, footprints });
+  return plain.size > layout.size ? plain : layout;
+}
+
+function arrange({ lands, islands, footprints, pinned, pixelsPerUnit }: LayoutInput): Map<string, Placement> {
   const ownLand = new Map(lands.flatMap((land) => land.places.map((place) => [place.id, land])));
   const isLand = new Set(lands.map((land) => land.id));
 
@@ -151,16 +169,22 @@ export function layoutLabels({ lands, islands, footprints, pinned, pixelsPerUnit
   const shown = new Map<string, { label: LabelBox; placement: Placement }>();
 
 
+  /** Pixels of ground under a name there: somebody else's, and nobody's. */
   function covered(label: LabelBox, placement: Placement) {
     let area = 0;
+    let scenery = 0;
     for (const scale of PERSPECTIVE) {
       const rect = labelRect(label, placement, pixelsPerUnit * scale);
       for (const ground of footprints) {
         if (ground.id === label.id || ground.id === ownLand.get(label.id)?.id) continue;
-        area += overlap(rect, groundRect(ground, pixelsPerUnit * scale), GROUND_GAP);
+        const taken = groundRect(ground, pixelsPerUnit * scale);
+        if (ground.nameless && Math.max(taken.width, taken.height) < SPECK) continue;
+        const shared = overlap(rect, taken, GROUND_GAP);
+        if (ground.nameless) scenery += shared;
+        else area += shared;
       }
     }
-    return area;
+    return { area, scenery };
   }
 
   for (const label of byPriority) {
@@ -176,14 +200,14 @@ export function layoutLabels({ lands, islands, footprints, pinned, pixelsPerUnit
       .filter(
         (placement) => placement.shift === 0 || waiting.every((other) => apart(label, placement, other, BELOW, pixelsPerUnit)),
       )
-      .map((placement) => ({ placement, area: covered(label, placement) }));
+      .map((placement) => ({ placement, ...covered(label, placement) }))
+      .sort((a, b) => a.area - b.area || a.scenery - b.scenery);
 
     // A name with nowhere free to go waits for more zoom. The exceptions are the ones the map
     // can't do without: they settle for the spot that hides the least.
-    const free = options.find(({ area }) => area === 0);
     const needed = isLand.has(label.id) || pinned.has(label.id) || label.zAbove === undefined;
-    const best = free ?? (needed ? options.sort((a, b) => a.area - b.area)[0] : undefined);
-    if (best) shown.set(label.id, { label, placement: best.placement });
+    const best = options.at(0);
+    if (best && (best.area === 0 || needed)) shown.set(label.id, { label, placement: best.placement });
   }
 
   return new Map([...shown].map(([id, { placement }]) => [id, placement]));
