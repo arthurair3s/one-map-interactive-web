@@ -8,9 +8,11 @@ const files = vi.hoisted(() => new Map<string, { promise: Promise<void>; settle:
 vi.mock("@react-three/drei", async () => {
   const three = await import("three");
   const scene = new three.Group();
-  const shore = new three.Mesh();
-  shore.name = "shore";
-  scene.add(shore);
+  for (const name of ["shore", "flow"]) {
+    const piece = new three.Mesh();
+    piece.name = name;
+    scene.add(piece);
+  }
 
   const useGLTF = (url: string) => {
     let file = files.get(url);
@@ -74,11 +76,11 @@ describe("LayeredModel", () => {
     expect(container.querySelectorAll("primitive")).toHaveLength(1);
   });
 
-  it("draws the waves of the basic layer on the map, and none in the preview", async () => {
+  it("draws the waves and the running water of the basic layer on the map, and none in the preview", async () => {
     const onMap = render(<LayeredModel path={DETAILED} />);
     await settle(BASIC, true);
     await settle(DETAILED, true);
-    expect(onMap.container.querySelectorAll("mesh")).toHaveLength(1);
+    expect(onMap.container.querySelectorAll("mesh")).toHaveLength(2);
     onMap.unmount();
 
     const alone = render(<LayeredModel path={DETAILED} fitTo={60} />);
