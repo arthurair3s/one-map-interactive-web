@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WikiMapItem } from "@/types/wiki";
-import { visibleTerrains, type Terrain } from "./terrains";
+import { drawnTerrains, isLandKnown, type Terrain } from "./terrains";
 
 const terrain: Terrain = {
   slug: "dawn-island",
@@ -27,20 +27,23 @@ function island(slug: string, firstAppearanceGlobalOrder: number, modelUrl = `/m
   };
 }
 
-describe("visibleTerrains", () => {
-  it("stays hidden until the first of its places is reached", () => {
-    const islands = [island("foosha-village", 3), island("goa-kingdom", 9)];
-
-    expect(visibleTerrains([terrain], islands, 2)).toEqual([]);
-    expect(visibleTerrains([terrain], islands, 3)).toEqual([terrain]);
-    expect(visibleTerrains([terrain], islands, 9)).toEqual([terrain]);
+describe("drawnTerrains", () => {
+  it("draws a land from the first arc on, whether or not the story has been there", () => {
+    expect(drawnTerrains([terrain], [island("foosha-village", 99)])).toEqual([terrain]);
   });
 
-  it("ignores islands that don't stand on it", () => {
-    expect(visibleTerrains([terrain], [island("shells-town", 1)], 5)).toEqual([]);
+  it("leaves out a land whose places have no model yet, or aren't on the map", () => {
+    expect(drawnTerrains([terrain], [island("foosha-village", 1, "")])).toEqual([]);
+    expect(drawnTerrains([terrain], [island("shells-town", 1)])).toEqual([]);
   });
+});
 
-  it("stays hidden while its places have no model yet", () => {
-    expect(visibleTerrains([terrain], [island("foosha-village", 1, "")], 5)).toEqual([]);
+describe("isLandKnown", () => {
+  const islands = [island("foosha-village", 3), island("goa-kingdom", 9), island("shells-town", 1)];
+
+  it("becomes known with the first of its places", () => {
+    expect(isLandKnown(terrain, islands, 2)).toBe(false);
+    expect(isLandKnown(terrain, islands, 3)).toBe(true);
+    expect(isLandKnown(terrain, islands, 9)).toBe(true);
   });
 });

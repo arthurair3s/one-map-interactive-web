@@ -98,7 +98,8 @@ export interface IslandNodeProps {
   selected: boolean;
   /** Stands on a landmass shared with other places (TerrainLayer). */
   onTerrain: boolean;
-  onSelect: () => void;
+  /** Left out while the reader doesn't know the island: there's nothing to click under the clouds. */
+  onSelect?: () => void;
 }
 
 export function IslandNode({
@@ -112,10 +113,12 @@ export function IslandNode({
 }: IslandNodeProps) {
   const ringRadius = ISLAND_WORLD_RADIUS * scale;
 
-  const select = (event: { stopPropagation: () => void }) => {
-    event.stopPropagation();
-    onSelect();
-  };
+  const select =
+    onSelect &&
+    ((event: { stopPropagation: () => void }) => {
+      event.stopPropagation();
+      onSelect();
+    });
 
   return (
     <group position={position}>

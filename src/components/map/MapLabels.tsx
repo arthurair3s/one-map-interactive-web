@@ -131,10 +131,12 @@ const anchorOffset = (island: WikiMapItem) => ISLAND_WORLD_RADIUS * island.scale
 
 /** Every name on the map, laid out together — one label can't know it's in the way of
  *  another. Which ones show at each zoom is decided in labelLayout.ts. */
-export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, selectedId, searching, onSelectIsland, onSelectLand }: {
+export function MapLabels({ islands, terrains, everything, locale, cameraHeight, selectedId, searching, onSelectIsland, onSelectLand }: {
+  /** What has a name right now: known, and matching the search if there's one. */
   islands: WikiMapItem[];
   terrains: Terrain[];
-  scenery: Scenery[];
+  /** What takes up room on the map, named or not: names keep off it. Must be stable. */
+  everything: { islands: WikiMapItem[]; terrains: Terrain[]; scenery: Scenery[] };
   locale: Locale;
   cameraHeight: number;
   selectedId: number | null;
@@ -177,15 +179,17 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
     const onLand = new Set(lands.flatMap(({ box }) => box.places));
     const alone = places.filter(({ box }) => !onLand.has(box));
     const footprints: Footprint[] = [
-      ...terrains.map(({ slug, position: [x, y, z], width, depth }) => ({ id: `land:${slug}`, x, y, z, width, depth })),
-      ...terrains.flatMap(({ slug, islets = [] }) =>
+      ...everything.terrains.map(({ slug, position: [x, y, z], width, depth }) => ({ id: `land:${slug}`, x, y, z, width, depth })),
+      ...everything.terrains.flatMap(({ slug, islets = [] }) =>
         islets.map((islet, i) => ({ id: `islet:${slug}:${i}`, y: 0, ...islet })),
       ),
-      ...alone.map(({ island, box }) => {
-        const width = 2 * ISLAND_WORLD_RADIUS * island.scale;
-        return { id: box.id, ...island.coordinates, width, depth: width * ISLAND_DEPTH };
-      }),
-      ...scenery.flatMap(({ slug, lands }) => lands.map((land, i) => ({ id: `scenery:${slug}:${i}`, y: 0, ...land, nameless: true }))),
+      ...everything.islands
+        .filter(({ slug }) => !everything.terrains.some(({ places }) => places.includes(slug)))
+        .map((island) => {
+          const width = 2 * ISLAND_WORLD_RADIUS * island.scale;
+          return { id: `island:${island.id}`, ...island.coordinates, width, depth: width * ISLAND_DEPTH };
+        }),
+      ...everything.scenery.flatMap(({ slug, lands }) => lands.map((land, i) => ({ id: `scenery:${slug}:${i}`, y: 0, ...land, nameless: true }))),
       ...STAGE.ground.map((land, i) => ({ id: `barrier:${i}`, y: 0, ...land })),
     ];
 
@@ -200,7 +204,7 @@ export function MapLabels({ islands, terrains, scenery, locale, cameraHeight, se
         footprints,
       },
     };
-  }, [islands, terrains, scenery, locale, fontReady]);
+  }, [islands, terrains, everything, locale, fontReady]);
 
   const placements = useMemo(
     () =>

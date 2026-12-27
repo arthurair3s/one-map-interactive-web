@@ -12,7 +12,6 @@ import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
-import { FogLayer } from "./FogLayer";
 import { hazeRange } from "./haze";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
@@ -21,10 +20,12 @@ import { SCENERY } from "./scenery";
 import { SceneryLayer } from "./SceneryLayer";
 import { LivingSea } from "./sea/LivingSea";
 import { SeaClock } from "./sea/seaTime";
+import { SpoilerClouds } from "./SpoilerClouds";
+import { cloudPatches } from "./spoilers";
 import { clampToStage, STAGE } from "./stage";
 import { StageEdges } from "./StageEdges";
 import { TerrainLayer } from "./TerrainLayer";
-import { TERRAINS, visibleTerrains, type Terrain } from "./terrains";
+import { drawnTerrains, isLandKnown, TERRAINS, type Terrain } from "./terrains";
 
 const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
 
@@ -72,24 +73,29 @@ export function MapCanvas() {
   const effectiveArcOrder =
     resolveArcOrder(activeArcOrder, arcList) ?? (arcList.length > 0 ? arcList[arcList.length - 1].globalOrder : 0);
 
-  // RN11: an island shows once the journey reaches its first appearance, and
-  // stays from then on. Filtering happens here, in memory — never over the wire.
-  const visibleIslands = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return (map.data ?? []).filter(
-      (island) =>
-        island.firstAppearanceGlobalOrder <= effectiveArcOrder &&
-        (query === "" || island.name.toLowerCase().includes(query)),
-    );
-  }, [map.data, effectiveArcOrder, search]);
-
-  // From every island, not the search-filtered ones: typing in the search box shouldn't
-  // make the ground disappear.
-  const terrains = useMemo(
-    () => visibleTerrains(TERRAINS, map.data ?? [], effectiveArcOrder),
-    [map.data, effectiveArcOrder],
+  // Everything is on the map from the first arc on. What changes along the timeline is what the
+  // reader knows (RN11): the rest lies under clouds, with no name and nothing to click. Worked out
+  // here, in memory — never over the wire.
+  const islands = useMemo(() => map.data ?? [], [map.data]);
+  const terrains = useMemo(() => drawnTerrains(TERRAINS, islands), [islands]);
+  const everything = useMemo(() => ({ islands, terrains, scenery: SCENERY }), [islands, terrains]);
+  const knownIslands = useMemo(
+    () => islands.filter((island) => island.firstAppearanceGlobalOrder <= effectiveArcOrder),
+    [islands, effectiveArcOrder],
   );
+  const knownTerrains = useMemo(
+    () => terrains.filter((terrain) => isLandKnown(terrain, islands, effectiveArcOrder)),
+    [terrains, islands, effectiveArcOrder],
+  );
+  const patches = useMemo(
+    () => cloudPatches(islands, terrains, effectiveArcOrder, ISLAND_WORLD_RADIUS),
+    [islands, terrains, effectiveArcOrder],
+  );
+  // The search picks names, not islands: typing shouldn't make anything disappear.
+  const namedIslands = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query === "" ? knownIslands : knownIslands.filter((island) => island.name.toLowerCase().includes(query));
+  }, [knownIslands, search]);
 
   // Frame the whole route once, on first-ever load. Afterwards the view belongs to the
   // user — refitting on every timeline drag would yank the camera out from under them,
@@ -131,7 +137,7 @@ export function MapCanvas() {
   // Frames the places of a land, each with its own size around it, so their names fit.
   function showPlaces(terrain: Terrain) {
     fitTo(
-      visibleIslands
+      knownIslands
         .filter((island) => terrain.places.includes(island.slug))
         .flatMap(({ coordinates: { x, z }, scale }) => {
           const r = ISLAND_WORLD_RADIUS * scale;
@@ -186,28 +192,32 @@ export function MapCanvas() {
         <TerrainLayer terrains={terrains} />
         <SceneryLayer
           scenery={SCENERY}
-          after={[...terrains.map(({ modelPath }) => modelPath), ...visibleIslands.flatMap(({ modelUrl }) => modelUrl || [])]}
+          after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
         />
 
-        {visibleIslands.map((island) => (
-          <IslandNode
-            key={island.id}
-            position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
-            modelUrl={island.modelUrl}
-            rotationY={island.rotationY}
-            scale={island.scale}
-            selected={selectedId === island.id}
-            onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
-            onSelect={() => selectIsland(island)}
-          />
-        ))}
+        {islands.map((island) => {
+          const known = island.firstAppearanceGlobalOrder <= effectiveArcOrder;
 
-        <FogLayer islands={map.data ?? []} activeArcOrder={effectiveArcOrder} />
+          return (
+            <IslandNode
+              key={island.id}
+              position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
+              modelUrl={island.modelUrl}
+              rotationY={island.rotationY}
+              scale={island.scale}
+              selected={known && selectedId === island.id}
+              onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
+              onSelect={known ? () => selectIsland(island) : undefined}
+            />
+          );
+        })}
+
+        <SpoilerClouds patches={patches} />
 
         <MapLabels
-          islands={visibleIslands}
-          terrains={terrains}
-          scenery={SCENERY}
+          islands={namedIslands}
+          terrains={knownTerrains}
+          everything={everything}
           locale={locale}
           cameraHeight={target.height}
           selectedId={selectedId}

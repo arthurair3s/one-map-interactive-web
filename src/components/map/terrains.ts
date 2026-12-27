@@ -60,17 +60,19 @@ export const TERRAINS: Terrain[] = [
 ];
 
 /**
- * A terrain shows from the moment the journey reaches the first of its places, same rule
- * as the islands themselves (RN11). A place without a model doesn't count: it's drawn as
- * the procedural stand-in, a whole island on its own, which would clash with the terrain.
+ * The lands to draw: all of them, from the first arc on — what the reader doesn't know yet lies under
+ * clouds (spoilers.ts), it isn't missing. The exception is a land none of whose places has a model:
+ * those are drawn as the procedural stand-in, a whole island each, which would clash with it.
  */
-export function visibleTerrains(terrains: Terrain[], islands: WikiMapItem[], activeArcOrder: number) {
+export function drawnTerrains(terrains: Terrain[], islands: WikiMapItem[]) {
   return terrains.filter((terrain) =>
-    islands.some(
-      (island) =>
-        terrain.places.includes(island.slug) &&
-        island.modelUrl !== "" &&
-        island.firstAppearanceGlobalOrder <= activeArcOrder,
-    ),
+    islands.some((island) => terrain.places.includes(island.slug) && island.modelUrl !== ""),
+  );
+}
+
+/** Whether the journey has been to a land: to any of its places (RN11). Until then, it has no name. */
+export function isLandKnown(terrain: Terrain, islands: WikiMapItem[], activeArcOrder: number) {
+  return islands.some(
+    (island) => terrain.places.includes(island.slug) && island.firstAppearanceGlobalOrder <= activeArcOrder,
   );
 }
