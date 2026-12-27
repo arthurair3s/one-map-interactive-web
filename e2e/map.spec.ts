@@ -15,3 +15,8 @@ test("the map boots, renders the WebGL canvas, and throws no console errors", as
 
   expect(errors).toEqual([]);
 });
+
+test("the map opens on the first arc when the URL names none", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.getByRole("slider")).toHaveValue("0");
+});

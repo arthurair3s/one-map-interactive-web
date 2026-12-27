@@ -68,10 +68,10 @@ export function MapCanvas() {
   const hasFramed = useRef(false);
 
   // No arc in the URL — or one that doesn't match anything anymore, e.g. a stale link
-  // from before a reseed — means "the whole story so far": the last arc.
+  // from before a reseed — means the start of the journey: the first arc. Starting any later
+  // would lift the clouds off places the reader never asked to see.
   const arcList = useMemo(() => arcs.data ?? [], [arcs.data]);
-  const effectiveArcOrder =
-    resolveArcOrder(activeArcOrder, arcList) ?? (arcList.length > 0 ? arcList[arcList.length - 1].globalOrder : 0);
+  const effectiveArcOrder = resolveArcOrder(activeArcOrder, arcList) ?? arcList[0]?.globalOrder ?? 0;
 
   // Everything is on the map from the first arc on. What changes along the timeline is what the
   // reader knows (RN11): the rest lies under clouds, with no name and nothing to click. Worked out
