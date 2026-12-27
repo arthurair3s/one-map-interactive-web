@@ -13,10 +13,14 @@ export interface Terrain {
   name: Record<Locale, string>;
   modelPath: string;
   position: [number, number, number];
-  /** East-west size, in world units. */
+  /** East-west and north-south size, in world units. */
   width: number;
-  /** Where its name hangs from: open sea, just off the southern coast. */
+  depth: number;
+  /** Where its name hangs from: open sea, just off the southern coast. When another island is
+   *  in the way, labelLayout.ts finds it another side. */
   label: { x: number; z: number };
+  /** Its own little islands lying where names go: names have to keep off those too. */
+  islets?: { x: number; z: number; width: number; depth: number }[];
   /** Slugs of the islands standing on it. */
   places: string[];
 }
@@ -28,7 +32,9 @@ export const TERRAINS: Terrain[] = [
     modelPath: "/models/terrain-dawn-island.glb",
     position: [-18.6, 0, -45],
     width: 189.5,
-    label: { x: -46, z: 8 },
+    depth: 149.2,
+    label: { x: -30, z: 34 },
+    islets: [{ x: 24.6, z: 19.8, width: 25.8, depth: 17.5 }],
     places: ["foosha-village", "goa-kingdom", "mt-colubo"],
   },
   {
@@ -37,8 +43,8 @@ export const TERRAINS: Terrain[] = [
     modelPath: "/models/terrain-organ-island.glb",
     position: [-896.4, 0, 92.8],
     width: 151.2,
-    // East of centre: further west, zoomed out, it would cover the Island of Rare Animals.
-    label: { x: -805, z: 148 },
+    depth: 99.3,
+    label: { x: -886, z: 148 },
     places: ["orange-town"],
   },
 ];

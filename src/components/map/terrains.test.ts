@@ -8,6 +8,7 @@ const terrain: Terrain = {
   modelPath: "/models/terrain-dawn-island.glb",
   position: [0, 0, 0],
   width: 100,
+  depth: 80,
   label: { x: 0, z: 0 },
   places: ["foosha-village", "goa-kingdom"],
 };
