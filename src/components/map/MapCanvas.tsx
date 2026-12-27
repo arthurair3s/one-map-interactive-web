@@ -17,7 +17,8 @@ import { hazeRange } from "./haze";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { MapLabels } from "./MapLabels";
-import { Ocean } from "./Ocean";
+import { LivingSea } from "./sea/LivingSea";
+import { SeaClock } from "./sea/seaTime";
 import { TerrainLayer } from "./TerrainLayer";
 import { TERRAINS, visibleTerrains, type Terrain } from "./terrains";
 
@@ -175,7 +176,8 @@ export function MapCanvas() {
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
         <IsometricCamera target={target} />
-        <Ocean />
+        <SeaClock />
+        <LivingSea />
         <TerrainLayer terrains={terrains} />
 
         {visibleIslands.map((island) => (

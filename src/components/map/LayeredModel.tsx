@@ -3,13 +3,15 @@
 import { useGLTF } from "@react-three/drei";
 import React, { Suspense, useMemo } from "react";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
+import type * as THREE from "three";
 import { fitModel } from "./fitModel";
+import { Shoreline } from "./sea/Shoreline";
 
 // Served from our own public/ instead of drei's default (a Google CDN): one less host to
 // reach before the detailed models can show up. Basic models don't need it at all.
 useGLTF.setDecoderPath("/draco/");
 
-class ModelErrorBoundary extends React.Component<
+export class ModelErrorBoundary extends React.Component<
   { fallback: React.ReactNode; children: React.ReactNode },
   { failed: boolean }
 > {
@@ -34,24 +36,34 @@ function useModel({ path, fitTo }: LayerProps) {
   const { scene } = useGLTF(getAssetUrl(path));
 
   return useMemo(() => {
-    const clone = scene.clone();
-    return fitTo === undefined ? clone : fitModel(clone, fitTo);
+    const model = scene.clone();
+    // The strip of sea around it isn't part of the model: on the map it's drawn as waves, and
+    // by itself in the modal there's no sea at all.
+    const shore = (model.getObjectByName("shore") as THREE.Mesh | undefined) ?? null;
+    shore?.removeFromParent();
+
+    return { model: fitTo === undefined ? model : fitModel(model, fitTo), shore: fitTo === undefined ? shore : null };
   }, [scene, fitTo]);
 }
 
 function Detailed(props: LayerProps) {
-  return <primitive object={useModel(props)} />;
+  return <primitive object={useModel(props).model} />;
 }
 
 function BasicThenDetailed({ path, fitTo }: LayerProps) {
-  const basic = <primitive object={useModel({ path: getBasicModelPath(path), fitTo })} />;
+  const { model, shore } = useModel({ path: getBasicModelPath(path), fitTo });
+  const basic = <primitive object={model} />;
 
   return (
-    <ModelErrorBoundary fallback={basic}>
-      <Suspense fallback={basic}>
-        <Detailed path={path} fitTo={fitTo} />
-      </Suspense>
-    </ModelErrorBoundary>
+    <>
+      {/* Only the basic layer carries it, and it stays when the detailed one takes over. */}
+      {shore && <Shoreline strip={shore} />}
+      <ModelErrorBoundary fallback={basic}>
+        <Suspense fallback={basic}>
+          <Detailed path={path} fitTo={fitTo} />
+        </Suspense>
+      </ModelErrorBoundary>
+    </>
   );
 }
 
