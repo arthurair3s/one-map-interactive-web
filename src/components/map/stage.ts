@@ -73,7 +73,7 @@ export const EAST_BLUE: Stage = {
   calmBelts: [{ west: -2960, east: 1700, north: 1000, south: 1260 }],
   // Past the mountain there are other seas, and south of the belt a first glimpse of the Grand Line.
   // Clouds hide the rest of both, and opens around the mountain so it can be seen whole.
-  cover: { clear: { west: -4200, south: 1480 }, bay: { x: -3500, z: 1860, radius: 740, push: 620 } },
+  cover: { clear: { west: -4200, south: 1480 }, bay: { x: -3300, z: 1860, radius: 1000, push: 720 } },
   cloudRings: [{ center: [-3500, 760, 1860], radius: 330, count: 10, size: 270 }],
   landmarks: [
     { slug: "reverse-mountain", name: "Reverse Mountain", x: -2480, z: 1310, width: 1240 },

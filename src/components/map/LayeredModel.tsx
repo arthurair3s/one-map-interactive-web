@@ -5,6 +5,7 @@ import React, { Suspense, useMemo } from "react";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
 import type * as THREE from "three";
 import { fitModel } from "./fitModel";
+import { Rapids } from "./sea/Rapids";
 import { Shoreline } from "./sea/Shoreline";
 
 // Served from our own public/ instead of drei's default (a Google CDN): one less host to
@@ -41,8 +42,11 @@ function useModel({ path, fitTo }: LayerProps) {
     // by itself in the modal there's no sea at all.
     const shore = (model.getObjectByName("shore") as THREE.Mesh | undefined) ?? null;
     shore?.removeFromParent();
+    // Neither is its running water: the shader that moves it knows nothing about being resized.
+    const flow = (model.getObjectByName("flow") as THREE.Mesh | undefined) ?? null;
+    flow?.removeFromParent();
 
-    return { model: fitTo === undefined ? model : fitModel(model, fitTo), shore: fitTo === undefined ? shore : null };
+    return fitTo === undefined ? { model, shore, flow } : { model: fitModel(model, fitTo), shore: null, flow: null };
   }, [scene, fitTo]);
 }
 
@@ -51,13 +55,14 @@ function Detailed(props: LayerProps) {
 }
 
 function BasicThenDetailed({ path, fitTo }: LayerProps) {
-  const { model, shore } = useModel({ path: getBasicModelPath(path), fitTo });
+  const { model, shore, flow } = useModel({ path: getBasicModelPath(path), fitTo });
   const basic = <primitive object={model} />;
 
   return (
     <>
-      {/* Only the basic layer carries it, and it stays when the detailed one takes over. */}
+      {/* Only the basic layer carries them, and they stay when the detailed one takes over. */}
       {shore && <Shoreline strip={shore} />}
+      {flow && <Rapids stream={flow} />}
       <ModelErrorBoundary fallback={basic}>
         <Suspense fallback={basic}>
           <Detailed path={path} fitTo={fitTo} />

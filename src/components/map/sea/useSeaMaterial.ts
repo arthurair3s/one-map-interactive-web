@@ -22,6 +22,8 @@ type Values = Record<string, number | THREE.Color | THREE.Vector2 | THREE.Vector
 
 interface SeaMaterialOptions {
   fragment: string;
+  /** For a shape that isn't a flat sheet over the map. */
+  vertex?: string;
   /** Extra uniforms. Must be stable (module constant or useMemo): a new object rebuilds the shader. */
   values: Values;
   /** Fades with the horizon, like the models do. */
@@ -32,7 +34,7 @@ interface SeaMaterialOptions {
   overEverything?: boolean;
 }
 
-export function createSeaMaterial({ fragment, values, haze = false, solid = false, overEverything = false }: SeaMaterialOptions) {
+export function createSeaMaterial({ fragment, vertex = WORLD_VERTEX, values, haze = false, solid = false, overEverything = false }: SeaMaterialOptions) {
   const uniforms: Record<string, THREE.IUniform> = {
     ...(haze ? THREE.UniformsUtils.clone(THREE.UniformsLib.fog) : {}),
     ...Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { value }])),
@@ -42,7 +44,7 @@ export function createSeaMaterial({ fragment, values, haze = false, solid = fals
 
   return new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: WORLD_VERTEX,
+    vertexShader: vertex,
     fragmentShader: fragment,
     fog: haze,
     transparent: !solid,
