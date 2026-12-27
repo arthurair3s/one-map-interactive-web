@@ -28,7 +28,7 @@ export default async function globalSetup() {
 }
 
 // Same source the browser bundle gets its URL from; shell variables win, as they do in Next.
-function readApiUrl(): string | undefined {
+export function readApiUrl(): string | undefined {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
   const envFile = resolve(__dirname, "../.env.local");
   return existsSync(envFile) ? parseEnv(readFileSync(envFile, "utf8")).NEXT_PUBLIC_API_URL : undefined;
