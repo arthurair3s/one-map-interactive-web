@@ -47,6 +47,16 @@ export const TERRAINS: Terrain[] = [
     label: { x: -886, z: 148 },
     places: ["orange-town"],
   },
+  {
+    slug: "conomi-islands",
+    name: { en: "Conomi Islands", pt: "Ilhas Conomi (Conomi Islands)" },
+    modelPath: "/models/terrain-conomi-islands.glb",
+    position: [-2027.2, 0, 114.8],
+    width: 266.3,
+    depth: 144.3,
+    label: { x: -2027.2, z: 195 },
+    places: ["cocoyasi-village", "arlong-park"],
+  },
 ];
 
 /**
