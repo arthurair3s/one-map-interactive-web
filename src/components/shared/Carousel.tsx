@@ -12,6 +12,10 @@ const DEPTH_FACTOR_BASE = 0.1;
 const MIN_SCALE = 0.85;
 const MIN_OPACITY = 0.45;
 
+/** Sideways movement, in px, from which a press is a drag and not a click. Same as Embla's own
+ *  dragThreshold: past it, Embla throws away the click that comes with letting go. */
+const DRAG_THRESHOLD = 10;
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -68,22 +72,22 @@ interface CarouselProps<T> {
 /** One card centred per view, a peek of its neighbours on each side, real drag/swipe with
  *  momentum (Embla) — used identically by the island's character list and a character's
  *  version list (design-system.md §3.3/§3.4), not styled after either screen specifically.
- *  Loops infinitely both ways (user's explicit call) — prev/next never disable except with
- *  a single item, where there's nowhere to go either direction. */
+ *  Goes around both ways (user's explicit call) — prev/next never disable except with a
+ *  single item, where there's nowhere to go either direction.
+ *
+ *  Embla can only loop when the cards overflow the view with one to spare; with fewer (three
+ *  or less, at this card width) it quietly turns `loop` off. Two things keep those short lists
+ *  working: `containScroll: false`, or it would merge every stop into one and the other cards
+ *  could never be focused, and `step`, which wraps around by itself. */
 export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLabel, t }: CarouselProps<T>) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", startIndex });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", containScroll: false, startIndex });
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
+  const pressedAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (!emblaApi) return;
 
-    const onSelect = () => {
-      setSelectedIndex(emblaApi.selectedScrollSnap());
-      setCanPrev(emblaApi.canScrollPrev());
-      setCanNext(emblaApi.canScrollNext());
-    };
+    const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap());
     const onScroll = () => applyDepthEffect(emblaApi);
 
     onSelect();
@@ -121,33 +125,47 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
     emblaApi.scrollTo(0, true);
   }, [itemsKey, emblaApi]);
 
+  const canStep = items.length > 1;
+  const last = items.length - 1;
+  const step = useCallback(
+    (direction: -1 | 1) => {
+      if (!emblaApi) return;
+      if (direction > 0) {
+        if (emblaApi.canScrollNext()) emblaApi.scrollNext();
+        else emblaApi.scrollTo(0);
+      } else {
+        if (emblaApi.canScrollPrev()) emblaApi.scrollPrev();
+        else emblaApi.scrollTo(last);
+      }
+    },
+    [emblaApi, last],
+  );
+
   // Arrow keys, same spirit as Esc-closes-modal elsewhere in this app — a carousel is
   // navigable content, not just a drag surface.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") emblaApi?.scrollPrev();
-      if (event.key === "ArrowRight") emblaApi?.scrollNext();
+      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "ArrowRight") step(1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [emblaApi]);
-
-  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+  }, [step]);
 
   return (
     <div role="region" aria-label={ariaLabel} className="flex items-center gap-1">
       <button
         type="button"
-        onClick={scrollPrev}
-        disabled={!canPrev}
+        onClick={() => step(-1)}
+        disabled={!canStep}
         aria-label={t.carousel.previous}
         className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-text-mute transition-colors duration-[120ms] hover:text-text disabled:pointer-events-none disabled:opacity-30"
       >
         <ChevronIcon direction="left" />
       </button>
 
-      <div className="min-w-0 flex-1 overflow-hidden" ref={emblaRef}>
+      {/* The padding keeps the focused card's border and focus ring from being clipped. */}
+      <div className="min-w-0 flex-1 overflow-hidden py-1" ref={emblaRef}>
         <div className="flex touch-pan-y">
           {items.map((item, index) => (
             <div
@@ -158,7 +176,17 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
               // defaultPrevented before routing) — a not-yet-focused card gets scrolled
               // into focus first, the same "select before you commit" gesture the old
               // hand-rolled version carousel already had for its side cards.
+              onPointerDownCapture={(event) => {
+                pressedAt.current = event.clientX;
+              }}
               onClickCapture={(event) => {
+                // Letting go of a drag also clicks, on the card that was just dragged away.
+                // Embla discards that click, but only after this handler has seen it: taken
+                // for a real one, it would bring the old card straight back. (detail is 0 when
+                // the click came from the keyboard.)
+                const from = pressedAt.current;
+                if (event.detail > 0 && from !== null && Math.abs(event.clientX - from) > DRAG_THRESHOLD) return;
+
                 if (index !== selectedIndex) {
                   event.preventDefault();
                   emblaApi?.scrollTo(index);
@@ -176,8 +204,8 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
 
       <button
         type="button"
-        onClick={scrollNext}
-        disabled={!canNext}
+        onClick={() => step(1)}
+        disabled={!canStep}
         aria-label={t.carousel.next}
         className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-text-mute transition-colors duration-[120ms] hover:text-text disabled:pointer-events-none disabled:opacity-30"
       >

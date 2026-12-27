@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionary";
@@ -78,6 +78,28 @@ describe("Carousel", () => {
     expect(screen.getByTestId("item-Alpha")).toHaveTextContent("focused");
   });
 
+  it.each([2, 3, 5])("goes around with %i items, whether or not Embla can loop them", async (count) => {
+    const user = userEvent.setup();
+    const some = ["A", "B", "C", "D", "E"].slice(0, count);
+    __setEmblaSlideCount(count);
+    render(
+      <Carousel
+        items={some}
+        getKey={(item) => item}
+        ariaLabel="Test carousel"
+        t={t}
+        renderItem={(item, isFocused) => <div data-testid={`item-${item}`}>{isFocused ? "focused" : "aside"}</div>}
+      />,
+    );
+
+    for (const item of [...some.slice(1), some[0]]) {
+      await user.click(screen.getByLabelText(t.carousel.next));
+      expect(screen.getByTestId(`item-${item}`)).toHaveTextContent("focused");
+    }
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByTestId(`item-${some[count - 1]}`)).toHaveTextContent("focused");
+  });
+
   it("clicking a non-focused item brings it into focus", async () => {
     const user = userEvent.setup();
     renderCarousel(0);
@@ -86,6 +108,19 @@ describe("Carousel", () => {
 
     expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");
     expect(screen.getByTestId("item-Alpha")).toHaveTextContent("unfocused");
+  });
+
+  it("doesn't take letting go of a drag for a click on the card dragged away", () => {
+    renderCarousel(0);
+    const charlie = screen.getByTestId("item-Charlie");
+
+    fireEvent.pointerDown(charlie, { clientX: 300 });
+    fireEvent.click(charlie, { clientX: 120, detail: 1 });
+    expect(charlie).toHaveTextContent("unfocused");
+
+    fireEvent.pointerDown(charlie, { clientX: 300 });
+    fireEvent.click(charlie, { clientX: 304, detail: 1 });
+    expect(charlie).toHaveTextContent("Charlie — focused");
   });
 
   it("recomposes when the item list changes (e.g. a search filter), resetting to the first item", () => {

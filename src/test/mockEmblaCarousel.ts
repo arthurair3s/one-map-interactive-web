@@ -16,13 +16,20 @@ import { vi } from "vitest";
  * otherwise need to fake too — the depth effect itself is a visual concern, verified
  * manually, not through this fake.
  *
- * Loops, matching the real Carousel's loop:true: prev at index 0 wraps to the last item,
- * next at the last item wraps to 0 — canScrollPrev/canScrollNext stay true with 2+ items.
+ * Loops only when the real one does. Embla needs the cards to overflow the view with one to
+ * spare, so at the Carousel's card width (48%) `loop: true` is ignored with three or fewer:
+ * there, prev at the first and next at the last do nothing, and canScrollPrev/canScrollNext
+ * say so. This fake used to loop always, and hid a carousel that was stuck with two cards.
  */
+
+/** Cards it takes for the real Embla to loop, at the Carousel's card width. */
+const LOOPS_FROM = 4;
 
 let index = 0;
 let maxIndex = 0;
 const selectListeners = new Set<() => void>();
+
+const loops = () => maxIndex + 1 >= LOOPS_FROM;
 
 function notify() {
   selectListeners.forEach((cb) => cb());
@@ -33,15 +40,15 @@ const api = {
   scrollSnapList: () => [] as number[],
   slideNodes: () => [] as HTMLElement[],
   selectedScrollSnap: () => index,
-  canScrollPrev: () => maxIndex > 0,
-  canScrollNext: () => maxIndex > 0,
+  canScrollPrev: () => loops() || index > 0,
+  canScrollNext: () => loops() || index < maxIndex,
   scrollPrev: () => {
-    if (maxIndex === 0) return;
+    if (!api.canScrollPrev()) return;
     index = index === 0 ? maxIndex : index - 1;
     notify();
   },
   scrollNext: () => {
-    if (maxIndex === 0) return;
+    if (!api.canScrollNext()) return;
     index = index === maxIndex ? 0 : index + 1;
     notify();
   },
