@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Full checkouts of this repo, .next and node_modules included.
+    ".claude/worktrees/**",
   ]),
 ]);
 

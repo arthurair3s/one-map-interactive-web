@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    exclude: ["node_modules", "e2e"],
+    // .claude/worktrees holds full checkouts of this repo, node_modules included.
+    exclude: ["node_modules", "e2e", ".claude/**"],
   },
 });
