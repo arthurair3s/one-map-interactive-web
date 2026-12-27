@@ -1,0 +1,17 @@
+{
+  "dawn-island": {"side": "below", "shift": 0.2, "size": 36, "from": {"en": 0.18, "pt": 0.18}, "box": [-93.4, 93.6, -58, 59]},
+  "organ-island": {"side": "right", "shift": 0, "size": 27.9, "from": {"en": 0.23, "pt": 0.23}, "box": [-74.6, 74.4, -38.2, 38.8]},
+  "conomi-islands": {"side": "left", "shift": 0, "size": 36, "from": {"en": 0.18, "pt": 0.18}, "box": [-131.8, 130.2, -55.8, 54.2]},
+  "foosha-village": {"side": "right", "shift": 0, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-13.6, 15.4, -9.8, 6.2]},
+  "shells-town": {"side": "below", "shift": 0, "size": 13, "from": {"en": 0.79, "pt": 1.38}, "box": [-25.5, 23.5, -23.1, 15.9]},
+  "goat-island": {"side": "right", "shift": 0, "size": 13, "from": {"en": 0.79, "pt": 1.38}, "box": [-16.6, 16.4, -14, 13]},
+  "orange-town": {"side": "below", "shift": 0, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-17.5, 17.5, -14.5, 14.5]},
+  "island-of-rare-animals": {"side": "below", "shift": 0, "size": 13, "from": {"en": 0.4, "pt": 0.36}, "box": [-22, 22, -17.2, 12.8]},
+  "syrup-village": {"side": "below", "shift": 0, "size": 15.6, "from": {"en": 0.18, "pt": 0.18}, "box": [-48.1, 48.9, -32.5, 28.5]},
+  "baratie": {"side": "below", "shift": 0, "size": 13, "from": {"en": 0.18, "pt": 0.18}, "box": [-11.7, 12.3, -12.2, 6.8]},
+  "cocoyasi-village": {"side": "below", "shift": 0, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-20.9, 21.1, -10.6, 10.4]},
+  "arlong-park": {"side": "right", "shift": 0, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-19.9, 19.1, -17.6, 17.4]},
+  "loguetown": {"side": "below", "shift": 0, "size": 22.5, "from": {"en": 0.18, "pt": 0.18}, "box": [-56.9, 56.1, -35.2, 32.8]},
+  "mt-colubo": {"side": "above", "shift": 0.38, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-9.6, 9.4, -14.8, 4.2]},
+  "goa-kingdom": {"side": "below", "shift": 0, "size": 8.3, "from": {"en": 1.02, "pt": 1.02}, "box": [-23.8, 24.2, -20.8, 18.2]}
+}

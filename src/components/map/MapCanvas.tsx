@@ -78,7 +78,6 @@ export function MapCanvas() {
   // here, in memory — never over the wire.
   const islands = useMemo(() => map.data ?? [], [map.data]);
   const terrains = useMemo(() => drawnTerrains(TERRAINS, islands), [islands]);
-  const everything = useMemo(() => ({ islands, terrains, scenery: SCENERY }), [islands, terrains]);
   const knownIslands = useMemo(
     () => islands.filter((island) => island.firstAppearanceGlobalOrder <= effectiveArcOrder),
     [islands, effectiveArcOrder],
@@ -215,11 +214,12 @@ export function MapCanvas() {
         <SpoilerClouds patches={patches} />
 
         <MapLabels
-          islands={namedIslands}
-          terrains={knownTerrains}
-          everything={everything}
+          islands={islands}
+          terrains={terrains}
+          landmarks={STAGE.landmarks}
+          namedIslands={namedIslands}
+          namedTerrains={knownTerrains}
           locale={locale}
-          cameraHeight={target.height}
           selectedId={selectedId}
           searching={search.trim() !== ""}
           onSelectIsland={selectIsland}

@@ -3,25 +3,15 @@ import type { CloudRingProps } from "./CloudRing";
 import type { CloudBay } from "./sea/CloudCover";
 import type { SeaArea } from "./sea/StillWater";
 
-/** Ground a model takes up, as a box: names would rather hang elsewhere. */
-export interface Ground {
-  x: number;
-  z: number;
-  width: number;
-  depth: number;
-}
-
 /** A name on the map with no page behind it. */
 export interface Landmark {
   slug: string;
   /** Not translated: it's what everyone calls it. */
   name: string;
-  x: number;
-  z: number;
-  /** Where it stands when there's no room below. */
-  zAbove?: number;
-  /** How wide the thing it names is. */
-  width: number;
+  /** Center of the name, over the thing itself. */
+  position: [number, number, number];
+  /** Height of the letters, in world units (labelPlacement.ts). */
+  size: number;
 }
 
 /** Where the edges of the view stop, up close and from afar. In between, one turns into the other. */
@@ -50,8 +40,6 @@ export interface Stage {
   /** Around the peaks that are taller than the weather. */
   cloudRings: CloudRingProps[];
   landmarks: Landmark[];
-  /** Where the names of the islands may not go: the barriers, and beyond the open sides. */
-  ground: Ground[];
 }
 
 /**
@@ -76,14 +64,8 @@ export const EAST_BLUE: Stage = {
   cover: { clear: { west: -4200, south: 1480 }, bay: { x: -3500, z: 1860, radius: 740, push: 620 } },
   cloudRings: [{ center: [-3500, 760, 1860], radius: 330, count: 10, size: 270 }],
   landmarks: [
-    { slug: "reverse-mountain", name: "Reverse Mountain", x: -2480, z: 1310, width: 1240 },
-    { slug: "calm-belt", name: "Calm Belt", x: -900, z: 1085, width: 4000 },
-  ],
-  ground: [
-    { x: -3500, z: -600, width: 1160, depth: 2200 },
-    { x: -3500, z: 1400, width: 1240, depth: 1800 },
-    // Past the last islands: a name out there would run off the opening view.
-    { x: 1600, z: 300, width: 2080, depth: 3000 },
+    { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3240, 500, 1180], size: 90 },
+    { slug: "calm-belt", name: "Calm Belt", position: [-900, 0, 1130], size: 110 },
   ],
 };
 

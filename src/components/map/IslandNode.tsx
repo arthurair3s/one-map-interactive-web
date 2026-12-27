@@ -1,5 +1,6 @@
 "use client";
 
+import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { LayeredModel } from "./LayeredModel";
 
@@ -115,7 +116,9 @@ export function IslandNode({
 
   const select =
     onSelect &&
-    ((event: { stopPropagation: () => void }) => {
+    ((event: ThreeEvent<MouseEvent>) => {
+      // The hit area below is tall enough to stand in front of a neighbor's name.
+      if (event.intersections.some(({ eventObject }) => eventObject.userData.label)) return;
       event.stopPropagation();
       onSelect();
     });

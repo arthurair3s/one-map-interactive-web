@@ -16,11 +16,6 @@ export interface Terrain {
   /** East-west and north-south size, in world units. */
   width: number;
   depth: number;
-  /** Where its name hangs from: open sea, just off the southern coast. When another island is
-   *  in the way, labelLayout.ts finds it another side. */
-  label: { x: number; z: number };
-  /** Its own little islands lying where names go: names have to keep off those too. */
-  islets?: { x: number; z: number; width: number; depth: number }[];
   /** Slugs of the islands standing on it. */
   places: string[];
 }
@@ -33,8 +28,6 @@ export const TERRAINS: Terrain[] = [
     position: [-18.6, 0, -45],
     width: 189.5,
     depth: 149.2,
-    label: { x: -30, z: 34 },
-    islets: [{ x: 24.6, z: 19.8, width: 25.8, depth: 17.5 }],
     places: ["foosha-village", "goa-kingdom", "mt-colubo"],
   },
   {
@@ -44,7 +37,6 @@ export const TERRAINS: Terrain[] = [
     position: [-896.4, 0, 92.8],
     width: 151.2,
     depth: 99.3,
-    label: { x: -886, z: 148 },
     places: ["orange-town"],
   },
   {
@@ -54,7 +46,6 @@ export const TERRAINS: Terrain[] = [
     position: [-2027.2, 0, 114.8],
     width: 266.3,
     depth: 144.3,
-    label: { x: -2027.2, z: 195 },
     places: ["cocoyasi-village", "arlong-park"],
   },
 ];

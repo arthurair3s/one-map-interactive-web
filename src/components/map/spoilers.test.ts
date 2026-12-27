@@ -24,7 +24,6 @@ const dawn: Terrain = {
   position: [10, 0, 20],
   width: 190,
   depth: 150,
-  label: { x: 0, z: 0 },
   places: ["foosha-village", "goa-kingdom"],
 };
 const islands = [island(1, "foosha-village", 3), island(2, "goa-kingdom", 23), island(3, "baratie", 4)];
