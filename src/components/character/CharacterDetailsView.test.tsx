@@ -19,12 +19,12 @@ const character: CharacterDetails = {
   versions: [
     {
       id: 1, alias: "Miss All Sunday", epithet: "Devil Child", bounty: 79_000_000, status: "Alive",
-      faction: "Baroque Works", imageUrl: "/robin-1.png", description: "Working for Crocodile.",
+      faction: "Baroque Works", imageUrl: "/robin-1.png", imageCredit: null, description: "Working for Crocodile.",
       arcId: 1, arcName: "Alabasta", arcGlobalOrder: 3,
     },
     {
       id: 2, alias: "Nico Robin", epithet: "Devil Child", bounty: 80_000_000, status: "Alive",
-      faction: "Straw Hat Pirates", imageUrl: "/robin-2.png", description: "A Straw Hat now.",
+      faction: "Straw Hat Pirates", imageUrl: "/robin-2.png", imageCredit: null, description: "A Straw Hat now.",
       arcId: 2, arcName: "Loguetown", arcGlobalOrder: 9,
     },
   ],

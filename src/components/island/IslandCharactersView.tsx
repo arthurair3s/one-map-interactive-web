@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Carousel } from "@/components/shared/Carousel";
+import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -61,14 +62,7 @@ export function IslandCharactersView({
                 href={href}
                 className="flex h-full flex-col items-center gap-2 rounded-lg border border-border bg-surface p-4 text-center transition-colors duration-[120ms] hover:border-primary-300"
               >
-                {character.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- placeholder portrait path from the seed, not a configured next/image domain yet.
-                  <img
-                    src={character.imageUrl}
-                    alt=""
-                    className="aspect-square w-full rounded-md object-cover"
-                  />
-                )}
+                <Portrait src={character.imageUrl} credit={character.imageCredit} t={t} />
 
                 <p className="text-[13px] font-medium text-text">{character.name}</p>
                 {character.epithet && (
