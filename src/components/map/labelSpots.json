@@ -2,6 +2,7 @@
   "dawn-island": {"side": "below", "shift": 0.2, "size": 36, "from": {"en": 0.18, "pt": 0.18}, "box": [-93.4, 93.6, -58, 59]},
   "organ-island": {"side": "right", "shift": 0, "size": 27.9, "from": {"en": 0.23, "pt": 0.23}, "box": [-74.6, 74.4, -38.2, 38.8]},
   "conomi-islands": {"side": "left", "shift": 0, "size": 36, "from": {"en": 0.18, "pt": 0.18}, "box": [-131.8, 130.2, -55.8, 54.2]},
+  "twin-capes": {"side": "below", "shift": 0, "size": 24, "from": {"en": 0.32, "pt": 0.36}, "box": [-174.2, 175.8, -136.8, 101.2]},
   "foosha-village": {"side": "right", "shift": 0, "size": 8, "from": {"en": 1.06, "pt": 1.06}, "box": [-13.6, 15.4, -9.8, 6.2]},
   "shells-town": {"side": "below", "shift": 0, "size": 13, "from": {"en": 0.79, "pt": 1.38}, "box": [-25.5, 23.5, -23.1, 15.9]},
   "goat-island": {"side": "right", "shift": 0, "size": 13, "from": {"en": 0.79, "pt": 1.38}, "box": [-16.6, 16.4, -14, 13]},

@@ -3,6 +3,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { ISLAND_WORLD_RADIUS, IslandModel } from "@/components/map/IslandNode";
+import { StoryArc } from "@/components/map/storyArc";
 
 // Closer than the map's distant isometric camera, but the default still has to fit the
 // *whole* island in frame — the user's explicit call, after the first version's default
@@ -28,7 +29,7 @@ const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
  * orbit target — never lower than that, which is what keeps a reader from dragging
  * underneath and finding the flat, unmodeled underside of the island.
  */
-export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
+export function IslandModelPreview({ modelUrl, activeArcOrder }: { modelUrl?: string | null; activeArcOrder: number | null }) {
   return (
     <div className="h-80 w-full touch-none">
       <Canvas
@@ -44,7 +45,10 @@ export function IslandModelPreview({ modelUrl }: { modelUrl?: string | null }) {
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
-        <IslandModel modelUrl={modelUrl} fit />
+        {/* No arc in the URL is the start of the journey, like on the map. */}
+        <StoryArc value={activeArcOrder ?? 0}>
+          <IslandModel modelUrl={modelUrl} fit />
+        </StoryArc>
 
         <OrbitControls
           makeDefault

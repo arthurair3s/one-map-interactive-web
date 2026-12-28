@@ -21,6 +21,12 @@ export interface HiddenPart extends CloudPatch {
 /** Add an entry to hide anything else — nothing more is needed. */
 export const HIDDEN_PARTS: HiddenPart[] = [];
 
+/** Places whose clouds don't cover everything in the model. Laboon stays out in the open: the reader sees
+ *  the scars from the start, and only later the mark Luffy paints on them. By slug, in world units. */
+export const COVERED_PARTS: Record<string, Omit<CloudPatch, "id">> = {
+  "twin-capes": { x: -2862, z: 2160, width: 105, depth: 215 },
+};
+
 /** Depth of an island, as a fraction of its width: the API only knows its overall size. */
 const ISLAND_DEPTH = 0.9;
 
@@ -56,10 +62,12 @@ export function cloudPatches(
 
       return {
         id: `island:${island.id}`,
-        x: island.coordinates.x,
-        z: island.coordinates.z,
-        width,
-        depth: width * ISLAND_DEPTH,
+        ...(COVERED_PARTS[island.slug] ?? {
+          x: island.coordinates.x,
+          z: island.coordinates.z,
+          width,
+          depth: width * ISLAND_DEPTH,
+        }),
         // Under the clouds of its land it doesn't need its own.
         covering: island.firstAppearanceGlobalOrder > activeArcOrder && !covered.has(island.slug),
       };

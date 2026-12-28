@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToLimits, limitsAt } from "./stage";
+import { clampToLimits, cliffsAt } from "./stage";
 
 const limits = { west: -1000, east: 1000, north: -800, south: 800 };
 
@@ -46,16 +46,19 @@ describe("clampToLimits", () => {
   });
 });
 
-describe("limitsAt", () => {
-  const view = { close: limits, wide: { ...limits, west: -3000 } };
+describe("cliffsAt", () => {
+  const view = { edges: { ...limits, west: -3000 }, cliffs: -900 };
 
-  it("keeps a low camera off the cliffs, and lets a high one see them", () => {
-    expect(limitsAt(200, view).west).toBe(-1000);
-    expect(limitsAt(3000, view).west).toBe(-3000);
+  it("keeps a low camera off the cliffs, and lets a high one pass over them", () => {
+    const at = (height: number) => clampToLimits({ x: -9000, z: 0, height }, 1.6, view.edges, cliffsAt(height, view)).x;
+
+    expect(at(100)).toBe(-900);
+    expect(at(900)).toBe(-900);
+    expect(at(1700)).toBeCloseTo(-3000 + 1700 * 0.455 * 1.6);
   });
 
   it("opens up little by little while zooming out", () => {
-    const west = [500, 800, 1100, 1500].map((height) => limitsAt(height, view).west);
+    const west = [900, 1100, 1300, 1700].map((height) => cliffsAt(height, view));
 
     expect(west).toEqual([...west].sort((a, b) => b - a));
     expect(new Set(west).size).toBe(4);

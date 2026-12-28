@@ -32,7 +32,7 @@ export function IslandDetailsView({
   }`;
   return (
     <div className="flex flex-col gap-6">
-      <IslandModelPreview modelUrl={modelUrl} />
+      <IslandModelPreview modelUrl={modelUrl} activeArcOrder={activeArcOrder} />
 
       <p className="text-[13px] leading-relaxed text-text-soft">{island.description}</p>
 

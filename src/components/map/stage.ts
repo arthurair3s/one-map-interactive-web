@@ -14,12 +14,12 @@ export interface Landmark {
   size: number;
 }
 
-/** Where the edges of the view stop, up close and from afar. In between, one turns into the other. */
 export interface ViewLimits {
-  /** Up to CLOSE_HEIGHT: the camera is lower than the cliffs, so it stays off them. */
-  close: SeaArea;
-  /** From WIDE_HEIGHT on: high enough to look at the whole stage, its edges included. */
-  wide: SeaArea;
+  /** Where the edges of the view stop. */
+  edges: SeaArea;
+  /** How far west the camera itself goes while it's lower than the cliffs there: right off them, close
+   *  enough for a place at their foot to be in the middle of the screen. Higher up, it passes over them. */
+  cliffs: number;
 }
 
 /**
@@ -51,8 +51,8 @@ export interface Stage {
  */
 export const EAST_BLUE: Stage = {
   limits: {
-    close: { west: -2880, east: 640, north: -900, south: 3320 },
-    wide: { west: -4660, east: 640, north: -900, south: 3320 },
+    edges: { west: -4660, east: 640, north: -900, south: 3320 },
+    cliffs: -2850,
   },
   // Further south than the stage goes: the limits stop the view right at the second belt.
   opening: [{ x: -4640, z: 4100 }, { x: 400, z: 0 }],
@@ -80,7 +80,8 @@ export const EAST_BLUE: Stage = {
 /** The stage the map is on. */
 export const STAGE = EAST_BLUE;
 
-const CLOSE_HEIGHT = 500;
+/** Up to here the camera stays off the cliffs, and from WIDE_HEIGHT on they don't hold it back at all. */
+const CLIFF_HEIGHT = 950;
 const WIDE_HEIGHT = 1700;
 
 /** Ground covered at sea level by a view from height 1, looking at 0: the camera's fixed tilt and
@@ -93,20 +94,20 @@ const REACH = { side: 0.455, far: 0.782, near: 0.447 };
 const between = (value: number, min: number, max: number, rest: number) =>
   min > max ? max + (min - max) * rest : Math.min(max, Math.max(min, value));
 
-/** The limits for a camera at a given height. */
-export function limitsAt(height: number, { close, wide }: ViewLimits): SeaArea {
-  const t = Math.min(1, Math.max(0, (height - CLOSE_HEIGHT) / (WIDE_HEIGHT - CLOSE_HEIGHT)));
-  const mix = (side: keyof SeaArea) => close[side] + (wide[side] - close[side]) * t;
+/** How far west a camera at a given height goes, wherever the edge of its view is. */
+export function cliffsAt(height: number, { cliffs, edges }: ViewLimits): number {
+  const t = Math.min(1, Math.max(0, (height - CLIFF_HEIGHT) / (WIDE_HEIGHT - CLIFF_HEIGHT)));
 
-  return { west: mix("west"), east: mix("east"), north: mix("north"), south: mix("south") };
+  return cliffs + (edges.west - cliffs) * t;
 }
 
-/** Keeps the edges of the view inside the limits. `aspect` is the screen's width over its height. */
-export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, limits: SeaArea): CameraTarget {
+/** Keeps the edges of the view inside the limits, and the camera itself east of `cliffs`. `aspect` is
+ *  the screen's width over its height. */
+export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, limits: SeaArea, cliffs = -Infinity): CameraTarget {
   const side = height * REACH.side * aspect;
 
   return {
-    x: between(x, limits.west + side, limits.east - side, 0.5),
+    x: between(x, Math.max(limits.west + side, cliffs), limits.east - side, 0.5),
     // Never past the southern limit, where the next sea begins: what's left over goes to the north.
     z: between(z, limits.north + height * REACH.far, limits.south - height * REACH.near, 0),
     height,
@@ -114,4 +115,4 @@ export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, li
 }
 
 export const clampToStage = (target: CameraTarget, aspect: number) =>
-  clampToLimits(target, aspect, limitsAt(target.height, STAGE.limits));
+  clampToLimits(target, aspect, STAGE.limits.edges, cliffsAt(target.height, STAGE.limits));

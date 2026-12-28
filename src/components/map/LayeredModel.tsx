@@ -1,12 +1,13 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import React, { Suspense, useMemo } from "react";
+import React, { Suspense, useContext, useLayoutEffect, useMemo } from "react";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
 import type * as THREE from "three";
 import { fitModel } from "./fitModel";
 import { Rapids } from "./sea/Rapids";
 import { Shoreline } from "./sea/Shoreline";
+import { setArc, StoryArc } from "./storyArc";
 
 // Served from our own public/ instead of drei's default (a Google CDN): one less host to
 // reach before the detailed models can show up. Basic models don't need it at all.
@@ -35,8 +36,9 @@ interface LayerProps {
 
 function useModel({ path, fitTo }: LayerProps) {
   const { scene } = useGLTF(getAssetUrl(path));
+  const arc = useContext(StoryArc);
 
-  return useMemo(() => {
+  const layer = useMemo(() => {
     const model = scene.clone();
     // The strip of sea around it isn't part of the model: on the map it's drawn as waves, and
     // by itself in the modal there's no sea at all.
@@ -48,6 +50,11 @@ function useModel({ path, fitTo }: LayerProps) {
 
     return fitTo === undefined ? { model, shore, flow } : { model: fitModel(model, fitTo), shore: null, flow: null };
   }, [scene, fitTo]);
+
+  // Before the first frame, so a piece from later on never flashes by.
+  useLayoutEffect(() => setArc(layer.model, arc), [layer, arc]);
+
+  return layer;
 }
 
 function Detailed(props: LayerProps) {

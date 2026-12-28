@@ -23,6 +23,7 @@ import { SeaClock } from "./sea/seaTime";
 import { SpoilerClouds } from "./SpoilerClouds";
 import { cloudPatches } from "./spoilers";
 import { clampToStage, STAGE } from "./stage";
+import { StoryArc } from "./storyArc";
 import { StageEdges } from "./StageEdges";
 import { TerrainLayer } from "./TerrainLayer";
 import { drawnTerrains, isLandKnown, TERRAINS, type Terrain } from "./terrains";
@@ -181,29 +182,31 @@ export function MapCanvas() {
         <HorizonHaze />
         <SeaClock />
         <LivingSea />
-        <StageEdges stage={STAGE} />
-        <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={showLand} />
-        <SceneryLayer
-          scenery={SCENERY}
-          after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
-        />
+        <StoryArc value={effectiveArcOrder}>
+          <StageEdges stage={STAGE} />
+          <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={showLand} />
+          <SceneryLayer
+            scenery={SCENERY}
+            after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
+          />
 
-        {islands.map((island) => {
-          const known = island.firstAppearanceGlobalOrder <= effectiveArcOrder;
+          {islands.map((island) => {
+            const known = island.firstAppearanceGlobalOrder <= effectiveArcOrder;
 
-          return (
-            <IslandNode
-              key={island.id}
-              position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
-              modelUrl={island.modelUrl}
-              rotationY={island.rotationY}
-              scale={island.scale}
-              selected={known && selectedId === island.id}
-              onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
-              onSelect={known ? () => selectIsland(island) : undefined}
-            />
-          );
-        })}
+            return (
+              <IslandNode
+                key={island.id}
+                position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
+                modelUrl={island.modelUrl}
+                rotationY={island.rotationY}
+                scale={island.scale}
+                selected={known && selectedId === island.id}
+                onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
+                onSelect={known ? () => selectIsland(island) : undefined}
+              />
+            );
+          })}
+        </StoryArc>
 
         <SpoilerClouds patches={patches} />
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WikiMapItem } from "@/types/wiki";
-import { cloudPatches, type HiddenPart } from "./spoilers";
+import { cloudPatches, COVERED_PARTS, type HiddenPart } from "./spoilers";
 import type { Terrain } from "./terrains";
 
 function island(id: number, slug: string, firstAppearanceGlobalOrder: number, scale = 1): WikiMapItem {
@@ -56,6 +56,12 @@ describe("cloudPatches", () => {
     expect(covering(23, [{ id: "forever", ...part }])).toEqual(["forever"]);
     expect(covering(22, [{ id: "ruins", until: 23, ...part }])).toContain("ruins");
     expect(covering(23, [{ id: "ruins", until: 23, ...part }])).toEqual([]);
+  });
+
+  it("covers only a part of the places that ask for it", () => {
+    const patches = cloudPatches([island(9, "twin-capes", 7, 5.8)], [], 6, 30, []);
+
+    expect(patches).toEqual([{ id: "island:9", covering: true, ...COVERED_PARTS["twin-capes"] }]);
   });
 
   it("is as big as what it hides", () => {

@@ -1,10 +1,13 @@
 import * as THREE from "three";
+import { drawAccents } from "./accents";
 import { LETTERS, LINE_HEIGHT, STROKE_WIDTH, textShape, type LabelKind } from "./labelPlacement";
 
 const FONT_FAMILY = "Kauffer Hand";
 const FILL = "#f4ecd8";
 const FILL_SELECTED = "#eaf3fc";
 const STROKE = "#0b2a47";
+/** How thick the pen of an accent is, next to the height of the letters: like the thin parts of them. */
+const PEN = 0.085;
 
 export const LABEL_FONT = `16px "${FONT_FAMILY}"`;
 
@@ -34,8 +37,11 @@ export function drawLabel(name: string, kind: LabelKind, selected: boolean, font
     const height = size * LINE_HEIGHT * letters;
     ctx.font = fontAt(size * letters, fontReady);
     ctx.lineWidth = size * STROKE_WIDTH * letters;
-    ctx.strokeText(text, canvas.width / 2, top + height / 2);
-    ctx.fillText(text, canvas.width / 2, top + height / 2);
+    const [x, y, letter] = [canvas.width / 2, top + height / 2, size * letters];
+    ctx.strokeText(text, x, y);
+    drawAccents(ctx, text, x, y, letter, (PEN + STROKE_WIDTH) * letter, STROKE);
+    ctx.fillText(text, x, y);
+    drawAccents(ctx, text, x, y, letter, PEN * letter, FILL);
     top += height;
   }
 
