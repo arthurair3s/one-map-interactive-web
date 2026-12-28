@@ -2,11 +2,10 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let search = "";
-const replace = vi.fn();
+const replace = vi.spyOn(window.history, "replaceState");
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/en",
-  useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
 
@@ -36,15 +35,13 @@ describe("useMapState", () => {
     expect(result.current.activeArcOrder).toBeNull();
   });
 
-  it("setActiveArcOrder replaces the URL (not push), so scrubbing doesn't pile up history", () => {
+  it("setActiveArcOrder replaces the URL in place: no history piling up, and no request to the server", () => {
     const { result } = renderHook(() => useMapState());
 
     result.current.setActiveArcOrder(9);
 
     expect(replace).toHaveBeenCalledTimes(1);
-    const [url, options] = replace.mock.calls[0];
-    expect(url).toBe("/en?arc=9");
-    expect(options).toEqual({ scroll: false });
+    expect(replace.mock.calls[0][2]).toBe("/en?arc=9");
   });
 });
 

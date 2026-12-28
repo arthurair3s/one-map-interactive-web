@@ -2,7 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
@@ -13,20 +13,18 @@ import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
 import { HorizonHaze } from "./HorizonHaze";
-import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
+import { ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { islandSpot, landSpot, MapLabels } from "./MapLabels";
-import { SCENERY } from "./scenery";
-import { SceneryLayer } from "./SceneryLayer";
-import { LivingSea } from "./sea/LivingSea";
+import { MapScene } from "./MapScene";
 import { SeaClock } from "./sea/seaTime";
-import { SpoilerClouds } from "./SpoilerClouds";
+import { SlowFrames } from "./SlowFrames";
 import { cloudPatches } from "./spoilers";
 import { clampToStage, STAGE } from "./stage";
-import { StoryArc } from "./storyArc";
-import { StageEdges } from "./StageEdges";
-import { TerrainLayer } from "./TerrainLayer";
 import { drawnTerrains, isLandKnown, TERRAINS, type Terrain } from "./terrains";
+
+const CAMERA = { fov: FOV_DEG, near: 20, far: 9000 };
+const GL = { antialias: true };
 
 const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
 
@@ -60,7 +58,7 @@ export function MapCanvas() {
     }
   }, [selectedId]);
 
-  const { target, attach, isPanning, zoomIn, zoomOut, flyTo, fitTo, flying, seenRef, hasRestoredTarget, handlers } = useMapCamera(
+  const { attach, zoomIn, zoomOut, flyTo, fitTo, headingRef, seenRef, hasRestoredTarget, handlers } = useMapCamera(
     { x: 0, z: 0 },
     clampToStage,
   );
@@ -111,7 +109,8 @@ export function MapCanvas() {
 
   const modalOpen = pathname.includes("/islands/");
 
-  function selectIsland(island: WikiMapItem) {
+  // Both keep their identity while nothing they depend on changes: MapScene goes by it to stay put.
+  const selectIsland = useCallback((island: WikiMapItem) => {
     flyTo(island.coordinates, islandSpot(island).box);
 
     // First click just marks the island (pin + camera pan) — a tap on the map
@@ -133,12 +132,12 @@ export function MapCanvas() {
     } else {
       router.push(href);
     }
-  }
+  }, [flyTo, selectedId, locale, effectiveArcOrder, modalOpen, router]);
 
-  function showLand(terrain: Terrain) {
+  const showLand = useCallback((terrain: Terrain) => {
     const [x, , z] = terrain.position;
     flyTo({ x, z }, landSpot(terrain).box);
-  }
+  }, [flyTo]);
 
   if (map.isPending || arcs.isPending) {
     return <Centered>{t.map.loading}</Centered>;
@@ -166,47 +165,30 @@ export function MapCanvas() {
     <div
       ref={attach}
       {...handlers}
-      className={`absolute inset-0 touch-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`}
+      className="absolute inset-0 cursor-grab touch-none data-panning:cursor-grabbing"
     >
       {/* near and far follow the height of the camera (depthRange, IsometricCamera). */}
-      <Canvas camera={{ fov: FOV_DEG, near: 20, far: 9000 }} gl={{ antialias: true }}>
+      <Canvas camera={CAMERA} gl={GL} frameloop={modalOpen ? "demand" : "always"}>
         <color attach="background" args={["#6db8d8"]} />
 
         <ambientLight intensity={1.5} color="#fff8e7" />
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
-        <IsometricCamera target={target} flying={flying} seenRef={seenRef} />
+        {modalOpen && <SlowFrames />}
+        <IsometricCamera headingRef={headingRef} seenRef={seenRef} />
         <HorizonHaze />
         <SeaClock />
-        <LivingSea />
-        <StoryArc value={effectiveArcOrder}>
-          <StageEdges stage={STAGE} />
-          <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={showLand} />
-          <SceneryLayer
-            scenery={SCENERY}
-            after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
-          />
-
-          {islands.map((island) => {
-            const known = island.firstAppearanceGlobalOrder <= effectiveArcOrder;
-
-            return (
-              <IslandNode
-                key={island.id}
-                position={[island.coordinates.x, island.coordinates.y, island.coordinates.z]}
-                modelUrl={island.modelUrl}
-                rotationY={island.rotationY}
-                scale={island.scale}
-                selected={known && selectedId === island.id}
-                onTerrain={terrains.some((terrain) => terrain.places.includes(island.slug))}
-                onSelect={known ? () => selectIsland(island) : undefined}
-              />
-            );
-          })}
-        </StoryArc>
-
-        <SpoilerClouds patches={patches} />
+        <MapScene
+          islands={islands}
+          terrains={terrains}
+          knownTerrains={knownTerrains}
+          patches={patches}
+          arcOrder={effectiveArcOrder}
+          selectedId={selectedId}
+          onSelectIsland={selectIsland}
+          onSelectLand={showLand}
+        />
 
         <MapLabels
           islands={islands}

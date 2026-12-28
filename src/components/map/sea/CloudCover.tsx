@@ -53,6 +53,13 @@ const fragment = /* glsl */ `
     vec2 heap = heapAt(vWorld, 330.0, ragged, drift);
     float body = heap.x;
 
+    // Under a solid cloud there's nothing to see, so nothing to work out.
+    if (body >= 1.0) {
+      gl_FragColor = vec4(mix(uShade, uLight, heap.y), 1.0);
+      #include <colorspace_fragment>
+      return;
+    }
+
     // What's left between the clouds: their shadow on the water, and a veil that thickens outwards.
     float shadow = smoothstep(0.0, 0.7, puffs(vWorld - vec2(46.0, 62.0), 330.0, 1.3, ragged, drift).x) * 0.24;
     float veil = 0.82 * smoothstep(60.0, 620.0, out_ + ragged * 160.0);

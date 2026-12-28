@@ -25,7 +25,11 @@ export const PUFFS_GLSL = /* glsl */ `
       for (int j = -1; j <= 1; j++) {
         vec2 id = cell + vec2(float(i), float(j));
         vec2 at = id + 0.5 + (vec2(hash(id + seed), hash(id + seed + 7.7)) - 0.5) * 0.8;
-        float radius = mix(0.5, 0.92, hash(id + seed + 3.1)) * cover(at * size + drift);
+        // As big as it could get. Most of the nine cells don't reach this point, or not above what's already
+        // there, and 'cover' is by far the dearest thing here: it's only asked about the ones that may.
+        float most = mix(0.5, 0.92, hash(id + seed + 3.1));
+        if (most <= best.x || length(q - at) >= min(1.1, most * (1.0 + ragged))) continue;
+        float radius = most * cover(at * size + drift);
         if (radius < 0.06) continue;
 
         vec2 away = (q - at) / radius;

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
 const ARC_PARAM = "arc";
@@ -10,7 +10,6 @@ const ARC_PARAM = "arc";
  * shareable and the back button steps through the journey.
  */
 export function useMapState() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -24,10 +23,12 @@ export function useMapState() {
       next.set(ARC_PARAM, String(globalOrder));
 
       // replace, not push: dragging the timeline would otherwise bury the
-      // previous page under dozens of history entries.
-      router.replace(`${pathname}?${next}`, { scroll: false });
+      // previous page under dozens of history entries. And the browser's own, not the router's: the
+      // arc only filters what's already here (RN11), so there's nothing to ask the server for. Next
+      // keeps useSearchParams in step with it.
+      window.history.replaceState(null, "", `${pathname}?${next}`);
     },
-    [router, pathname, searchParams],
+    [pathname, searchParams],
   );
 
   return { activeArcOrder, setActiveArcOrder };

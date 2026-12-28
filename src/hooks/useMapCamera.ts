@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CAMERA_DISTANCE, type CameraTarget } from "@/components/map/IsometricCamera";
 import { DEPTH, type LabelSpot } from "@/components/map/labelPlacement";
 
@@ -48,47 +48,66 @@ export type ClampTarget = (target: CameraTarget, aspect: number) => CameraTarget
 
 const anywhere: ClampTarget = (target) => target;
 
+/** Where the camera is going. A new object on every change, so a frame can tell by identity. */
+export interface CameraHeading {
+  target: CameraTarget;
+  /** Going to a place the reader picked, instead of following their hand. */
+  flying: boolean;
+}
+
+/**
+ * Pan, zoom and flights. None of it is React state, on purpose: a drag changes the view on every mouse
+ * move, and as state each one of them rendered the whole map again (docs/performance.md, in the docs repo).
+ * It lives in refs that IsometricCamera reads frame by frame, so moving the map renders nothing.
+ */
 export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarget = anywhere) {
   // Read once, synchronously, at mount: MapCanvas only ever renders client-side
   // (ssr:false — see MapCanvasLoader), so there's no server-render to mismatch.
   const [restored] = useState(() => readStoredTarget());
+  const [start] = useState<CameraTarget>(() => restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT });
 
-  const [{ free, flying }, setFree] = useState<{ free: CameraTarget; flying: boolean }>(() => ({
-    free: restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT },
-    flying: false,
-  }));
-  const [viewport, setViewport] = useState({ width: 1440, height: 900 });
-  const aspect = viewport.width / viewport.height;
+  const viewport = useRef({ width: 1440, height: 900 });
+  /** What was asked for, before fitting it to the window: a window that grows back shows it again. */
+  const free = useRef(start);
+  const headingRef = useRef<CameraHeading>({ target: start, flying: false });
+  /** Where the camera really is: on its way to the target, until it gets there. */
+  const seenRef = useRef(start);
 
-  // Clamped on the way out, so a resized window or a restored view obeys too…
-  const target = useMemo(() => clamp(free, aspect), [clamp, free, aspect]);
-  // …and before every change, so a drag that ran past the edge doesn't have to be undone
-  // before the map moves again.
-  const limit = useRef({ clamp, aspect });
-  useEffect(() => {
-    limit.current = { clamp, aspect };
-  }, [clamp, aspect]);
-  /** Where the camera really is: on its way to `target`, until it gets there. */
-  const seenRef = useRef<CameraTarget>(free);
-  const setTarget = useCallback((next: CameraTarget | ((prev: CameraTarget) => CameraTarget)) => {
-    const { clamp, aspect } = limit.current;
-    // Taking hold of the map mid-flight stops it right there, not at the end of the trip.
-    const here = seenRef.current;
-    setFree((prev) => ({
-      free: clamp(typeof next === "function" ? next(prev.flying ? here : clamp(prev.free, aspect)) : next, aspect),
-      flying: false,
-    }));
-  }, []);
+  const aspect = () => viewport.current.width / viewport.current.height;
 
-  useEffect(() => {
+  const head = useCallback(
+    (next: CameraTarget, flying = false) => {
+      free.current = clamp(next, aspect());
+      headingRef.current = { target: free.current, flying };
+    },
+    [clamp],
+  );
+
+  const save = useCallback(() => {
     try {
-      sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(target));
+      sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(headingRef.current.target));
     } catch {
       // Storage unavailable — the view just won't survive a refresh this time.
     }
-  }, [target]);
+  }, []);
 
-  const [isPanning, setIsPanning] = useState(false);
+  /** Changes the view from what it is now. Taking hold of the map mid-flight stops it right there, not at
+   *  the end of the trip. */
+  const move = useCallback(
+    (change: (prev: CameraTarget) => CameraTarget) => {
+      const { target, flying } = headingRef.current;
+      head(change(flying ? seenRef.current : target));
+    },
+    [head],
+  );
+
+  const resize = useCallback(
+    (node: HTMLElement) => {
+      viewport.current = { width: node.clientWidth, height: node.clientHeight };
+      headingRef.current = { ...headingRef.current, target: clamp(free.current, aspect()) };
+    },
+    [clamp],
+  );
 
   const panning = useRef(false);
   const lastPointer = useRef({ x: 0, y: 0 });
@@ -111,19 +130,18 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
     elementRef.current = node;
     if (!node) return;
 
-    const observer = new ResizeObserver(() =>
-      setViewport({ width: node.clientWidth, height: node.clientHeight }),
-    );
+    const observer = new ResizeObserver(() => resize(node));
     observer.observe(node);
-    setViewport({ width: node.clientWidth, height: node.clientHeight });
+    resize(node);
 
     // Non-passive so the page doesn't scroll while zooming the map.
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      setTarget((prev) => ({
+      move((prev) => ({
         ...prev,
         height: clampHeight(prev.height + (event.deltaY > 0 ? 1 : -1) * prev.height * 0.08),
       }));
+      save();
     };
 
     node.addEventListener("wheel", onWheel, { passive: false });
@@ -131,20 +149,18 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
       observer.disconnect();
       node.removeEventListener("wheel", onWheel);
     };
-  }, [setTarget]);
+  }, [move, resize, save]);
 
   // Unmount-only cleanup — the attach callback above already handles detaching whenever
   // the node changes to a different element while mounted.
   useEffect(() => () => detachRef.current?.(), []);
 
-  const worldPerPixel = useCallback(
-    (height: number) => (visibleWorldHeight(height) * (viewport.width / viewport.height)) / viewport.width,
-    [viewport],
-  );
+  const worldPerPixel = useCallback((height: number) => visibleWorldHeight(height) / viewport.current.height, []);
 
   const startPan = useCallback((x: number, y: number) => {
     panning.current = true;
-    setIsPanning(true);
+    // The cursor is all that changes, so it's an attribute and not a render.
+    elementRef.current?.setAttribute("data-panning", "");
     lastPointer.current = { x, y };
   }, []);
 
@@ -156,19 +172,21 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
       const dy = y - lastPointer.current.y;
       lastPointer.current = { x, y };
 
-      setTarget((prev) => {
+      move((prev) => {
         const wpp = worldPerPixel(prev.height);
         return { ...prev, x: prev.x - dx * wpp, z: prev.z - dy * wpp };
       });
     },
-    [worldPerPixel, setTarget],
+    [worldPerPixel, move],
   );
 
+  /** A drag or a pinch is saved once, when it ends. */
   const endPan = useCallback(() => {
+    if (panning.current || pinchDistance.current !== null) save();
     panning.current = false;
     pinchDistance.current = null;
-    setIsPanning(false);
-  }, []);
+    elementRef.current?.removeAttribute("data-panning");
+  }, [save]);
 
   const onMouseDown = useCallback(
     (event: React.MouseEvent) => {
@@ -213,34 +231,34 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
         const gap = touchGap(event.touches);
         const delta = gap - pinchDistance.current;
         pinchDistance.current = gap;
-        setTarget((prev) => ({ ...prev, height: clampHeight(prev.height - delta * 0.6) }));
+        move((prev) => ({ ...prev, height: clampHeight(prev.height - delta * 0.6) }));
       }
     },
-    [movePan, setTarget],
+    [movePan, move],
   );
 
-  const zoomIn = useCallback(
-    () => setTarget((prev) => ({ ...prev, height: clampHeight(prev.height * 0.85) })),
-    [setTarget],
+  const zoomBy = useCallback(
+    (factor: number) => {
+      move((prev) => ({ ...prev, height: clampHeight(prev.height * factor) }));
+      save();
+    },
+    [move, save],
   );
-
-  const zoomOut = useCallback(
-    () => setTarget((prev) => ({ ...prev, height: clampHeight(prev.height / 0.85) })),
-    [setTarget],
-  );
+  const zoomIn = useCallback(() => zoomBy(0.85), [zoomBy]);
+  const zoomOut = useCallback(() => zoomBy(1 / 0.85), [zoomBy]);
 
   /** Flies to a place and stops with all of it on screen, in the middle. `box` is the place as the
    *  camera sees it, around its position (LabelSpot): west, east, top and bottom. */
   const flyTo = useCallback((place: { x: number; z: number }, [west, east, top, bottom]: LabelSpot["box"]) => {
-    const { clamp, aspect } = limit.current;
-    const view = Math.max((bottom - top) / FOCUS.tall, (east - west) / FOCUS.wide / aspect);
+    const view = Math.max((bottom - top) / FOCUS.tall, (east - west) / FOCUS.wide / aspect());
     const target = {
       x: place.x + (west + east) / 2,
       z: place.z + (top + bottom) / 2 / DEPTH,
       height: clampHeight(view / (visibleWorldHeight(1) * CAMERA_DISTANCE)),
     };
-    setFree({ free: clamp(target, aspect), flying: true });
-  }, []);
+    head(target, true);
+    save();
+  }, [head, save]);
 
   /** Frames a set of world points, so the opening view always shows the whole
    *  journey instead of whatever happens to sit near the origin. */
@@ -256,30 +274,28 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
       const maxZ = Math.max(...zs);
 
       const unitHeight = visibleWorldHeight(1);
-      const aspect = viewport.width / viewport.height;
 
       // Height needed for each axis; the larger one wins so nothing is cropped.
-      const forWidth = ((maxX - minX) * padding) / (unitHeight * aspect);
+      const forWidth = ((maxX - minX) * padding) / (unitHeight * aspect());
       const forDepth = ((maxZ - minZ) * padding) / unitHeight;
 
-      setTarget({
+      head({
         x: (minX + maxX) / 2,
         z: (minZ + maxZ) / 2,
         height: clampHeight(Math.max(forWidth, forDepth, MIN_HEIGHT)),
       });
+      save();
     },
-    [viewport, setTarget],
+    [head, save],
   );
 
   return {
-    target,
     attach,
-    isPanning,
     zoomIn,
     zoomOut,
     flyTo,
     fitTo,
-    flying,
+    headingRef,
     seenRef,
     worldPerPixel,
     // Lets the caller skip its own initial framing (fitTo) when a session already

@@ -76,6 +76,8 @@ const fragment = /* glsl */ `
     for (int i = 0; i < MAX_CLOUDS; i++) {
       if (i >= uCount) break;
       vec4 cloud = uClouds[i];
+      // Hovering, neither it nor its shadow gets further than this, sway included.
+      if (uPhase == 0.0 && distance(vWorld, cloud.xy) > 2.0 * max(cloud.z, cloud.w)) continue;
       float own = float(i) + 1.0;
       float size = min(cloud.z, cloud.w);
 

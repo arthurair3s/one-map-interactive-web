@@ -38,7 +38,9 @@ const fragment = /* glsl */ `
     float size = exp2(level);
     float next = smoothstep(0.15, 0.85, zoom - level);
 
-    float roll = mix(rollers(vWorld, 13.0 * size), rollers(vWorld, 26.0 * size), next);
+    // One of them alone for a third of the zooms, and then the other isn't worked out.
+    float roll = next < 1.0 ? rollers(vWorld, 13.0 * size) : 0.0;
+    if (next > 0.0) roll = mix(roll, rollers(vWorld, 26.0 * size), next);
 
     float drift = 0.5 + 0.5 * sin(vWorld.x * 0.0021 + sin(vWorld.y * 0.0034 + uTime * 0.03) * 1.7 + uTime * 0.04);
     vec3 color = mix(uWater, uSwell, 0.22 * drift + 0.6 * roll);

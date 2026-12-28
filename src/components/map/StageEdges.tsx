@@ -2,11 +2,11 @@
 
 import { CloudRing } from "./CloudRing";
 import { CalmBelt } from "./sea/CalmBelt";
-import { CloudCover } from "./sea/CloudCover";
 import type { Stage } from "./stage";
 import { TerrainLayer } from "./TerrainLayer";
 
-/** What closes a stage in, put together from its description (stage.ts). No clicks. */
+/** What closes a stage in, put together from its description (stage.ts). No clicks. The clouds over the
+ *  seas next to it are drawn apart, with the rest of the weather (MapScene). */
 export function StageEdges({ stage }: { stage: Stage }) {
   return (
     <>
@@ -17,7 +17,6 @@ export function StageEdges({ stage }: { stage: Stage }) {
       {stage.cloudRings.map((ring, i) => (
         <CloudRing key={i} {...ring} />
       ))}
-      <CloudCover {...stage.cover} />
     </>
   );
 }

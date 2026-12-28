@@ -23,10 +23,10 @@ describe("useMapCamera", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
     act(() => result.current.zoomIn());
-    expect(result.current.target.height).toBeCloseTo(DEFAULT_HEIGHT * 0.85, 5);
+    expect(result.current.headingRef.current.target.height).toBeCloseTo(DEFAULT_HEIGHT * 0.85, 5);
 
     act(() => result.current.zoomOut());
-    expect(result.current.target.height).toBeCloseTo(DEFAULT_HEIGHT, 5);
+    expect(result.current.headingRef.current.target.height).toBeCloseTo(DEFAULT_HEIGHT, 5);
   });
 
   it("zoomIn never crosses MIN_HEIGHT, even from repeated calls", () => {
@@ -36,7 +36,7 @@ describe("useMapCamera", () => {
       act(() => result.current.zoomIn());
     }
 
-    expect(result.current.target.height).toBeGreaterThanOrEqual(MIN_HEIGHT);
+    expect(result.current.headingRef.current.target.height).toBeGreaterThanOrEqual(MIN_HEIGHT);
   });
 
   // 40 wide and 30 tall as the camera sees it, and 5 above its own position.
@@ -48,8 +48,8 @@ describe("useMapCamera", () => {
 
     act(() => result.current.flyTo(PLACE, BOX));
 
-    expect(result.current.flying).toBe(true);
-    const { x, z, height } = result.current.target;
+    expect(result.current.headingRef.current.flying).toBe(true);
+    const { x, z, height } = result.current.headingRef.current.target;
     expect(x).toBeCloseTo(120, 5);
     expect(z).toBeCloseTo(-40 - 5 / 0.8, 5);
     const visible = 2 * Math.tan((FOV_DEG * Math.PI) / 180 / 2) * height * 1.25;
@@ -61,11 +61,11 @@ describe("useMapCamera", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
     act(() => result.current.flyTo(PLACE, [-100, 100, -60, 60]));
-    const big = result.current.target.height;
+    const big = result.current.headingRef.current.target.height;
     act(() => result.current.flyTo(PLACE, [-2, 2, -2, 2]));
 
     expect(big).toBeGreaterThan(MIN_HEIGHT);
-    expect(result.current.target.height).toBe(MIN_HEIGHT);
+    expect(result.current.headingRef.current.target.height).toBe(MIN_HEIGHT);
   });
 
   it("taking hold of the map mid-flight stops it where it is, not at the end of the trip", () => {
@@ -77,8 +77,44 @@ describe("useMapCamera", () => {
       result.current.zoomIn();
     });
 
-    expect(result.current.flying).toBe(false);
-    expect(result.current.target).toEqual({ x: 30, z: -10, height: 300 * 0.85 });
+    expect(result.current.headingRef.current.flying).toBe(false);
+    expect(result.current.headingRef.current.target).toEqual({ x: 30, z: -10, height: 300 * 0.85 });
+  });
+
+  it("moving the map renders nothing", () => {
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders++;
+      return useMapCamera({ x: 0, z: 0 });
+    });
+    const before = renders;
+    const at = (clientX: number, clientY: number) => ({ clientX, clientY, target: document.body }) as unknown as React.MouseEvent;
+
+    act(() => {
+      result.current.handlers.onMouseDown(at(0, 0));
+      for (let i = 1; i <= 50; i++) result.current.handlers.onMouseMove(at(i, i));
+      result.current.handlers.onMouseUp();
+      result.current.zoomIn();
+      result.current.flyTo(PLACE, BOX);
+    });
+
+    expect(renders).toBe(before);
+  });
+
+  it("a drag moves the map by what's under the cursor, and is saved when it ends", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+    const at = (clientX: number, clientY: number) => ({ clientX, clientY, target: document.body }) as unknown as React.MouseEvent;
+    const unit = result.current.worldPerPixel(DEFAULT_HEIGHT);
+
+    result.current.handlers.onMouseDown(at(100, 100));
+    result.current.handlers.onMouseMove(at(110, 80));
+    result.current.handlers.onMouseUp();
+    result.current.handlers.onMouseMove(at(500, 500));
+
+    const { target } = result.current.headingRef.current;
+    expect(target.x).toBeCloseTo(-10 * unit, 5);
+    expect(target.z).toBeCloseTo(20 * unit, 5);
+    expect(JSON.parse(sessionStorage.getItem("one-map:camera")!)).toEqual(target);
   });
 
   it("fitTo centres the target on the bounding box of the given points", () => {
@@ -91,8 +127,8 @@ describe("useMapCamera", () => {
       ]),
     );
 
-    expect(result.current.target.x).toBeCloseTo(0, 5);
-    expect(result.current.target.z).toBeCloseTo(100, 5);
+    expect(result.current.headingRef.current.target.x).toBeCloseTo(0, 5);
+    expect(result.current.headingRef.current.target.z).toBeCloseTo(100, 5);
   });
 
   it("fitTo does nothing for an empty point list", () => {
@@ -100,14 +136,14 @@ describe("useMapCamera", () => {
 
     act(() => result.current.fitTo([]));
 
-    expect(result.current.target).toEqual({ x: 5, z: 5, height: DEFAULT_HEIGHT });
+    expect(result.current.headingRef.current.target).toEqual({ x: 5, z: 5, height: DEFAULT_HEIGHT });
   });
 
   it("has no restored target and starts at the default on a fresh session", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
     expect(result.current.hasRestoredTarget).toBe(false);
-    expect(result.current.target).toEqual({ x: 0, z: 0, height: DEFAULT_HEIGHT });
+    expect(result.current.headingRef.current.target).toEqual({ x: 0, z: 0, height: DEFAULT_HEIGHT });
   });
 
   it("persists every target change to sessionStorage, and a later mount restores it", () => {
@@ -119,6 +155,6 @@ describe("useMapCamera", () => {
     const restored = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
     expect(restored.result.current.hasRestoredTarget).toBe(true);
-    expect(restored.result.current.target).toEqual(result.current.target);
+    expect(restored.result.current.headingRef.current.target).toEqual(result.current.headingRef.current.target);
   });
 });

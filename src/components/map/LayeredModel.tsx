@@ -10,7 +10,8 @@ import { Shoreline } from "./sea/Shoreline";
 import { setArc, StoryArc } from "./storyArc";
 
 // Served from our own public/ instead of drei's default (a Google CDN): one less host to
-// reach before the detailed models can show up. Basic models don't need it at all.
+// reach before the detailed models can show up. Basic models don't need it at all: they're packed
+// with meshopt, whose decoder is already part of our own code.
 useGLTF.setDecoderPath("/draco/");
 
 export class ModelErrorBoundary extends React.Component<

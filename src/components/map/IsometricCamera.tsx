@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef, type RefObject } from "react";
 import * as THREE from "three";
+import type { CameraHeading } from "@/hooks/useMapCamera";
 import { planFlight, type Flight } from "./flight";
 
 /** How far behind the target the camera sits, as a fraction of its height.
@@ -33,10 +34,9 @@ export interface CameraTarget {
  * Locked isometric rig: the camera pans and zooms but never orbits, so the map
  * always reads the same way and nobody can get lost pointing at empty sky.
  */
-export function IsometricCamera({ target, flying, seenRef }: {
-  target: CameraTarget;
-  /** Going to a place the reader picked, instead of following their hand. */
-  flying: boolean;
+export function IsometricCamera({ headingRef, seenRef }: {
+  /** Where to go: written by useMapCamera, read here. */
+  headingRef: RefObject<CameraHeading>;
   /** Where the camera really is, frame by frame: written here, read by useMapCamera. */
   seenRef: RefObject<CameraTarget>;
 }) {
@@ -45,6 +45,7 @@ export function IsometricCamera({ target, flying, seenRef }: {
   const elapsed = useRef(0);
 
   useFrame(({ camera }, delta) => {
+    const { target, flying } = headingRef.current;
     const first = heading.current === null;
     if (heading.current !== target) {
       heading.current = target;
