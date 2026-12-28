@@ -18,7 +18,7 @@ export const WORLD_VERTEX = /* glsl */ `
   }
 `;
 
-type Values = Record<string, number | THREE.Color | THREE.Vector2 | THREE.Vector4 | THREE.Vector4[] | number[]>;
+type Values = Record<string, number | THREE.Color | THREE.Vector2 | THREE.Vector4 | THREE.Vector3[] | THREE.Vector4[] | number[]>;
 
 interface SeaMaterialOptions {
   fragment: string;
