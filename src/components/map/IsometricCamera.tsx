@@ -12,6 +12,17 @@ const TILT = 0.75;
 /** Distance from the camera to the point it looks at, as a multiple of its height. */
 export const CAMERA_DISTANCE = Math.hypot(1, TILT);
 
+/** The tallest thing on the map, with some air: the camera flies over the Reverse Mountain. */
+const TALLEST = 1300;
+
+/**
+ * What the camera can see, from its height. Roads and ground are layers a hair apart, and depth precision is
+ * what keeps them from flickering into each other: from afar nothing is close, so nothing close is looked for.
+ */
+export function depthRange(height: number) {
+  return { near: Math.max(20, (height - TALLEST) * 0.8), far: Math.max(9000, height * 2.6) };
+}
+
 export interface CameraTarget {
   x: number;
   z: number;
@@ -61,6 +72,12 @@ export function IsometricCamera({ target, flying, seenRef }: {
     const { x, z, height } = seenRef.current;
     camera.position.set(x, height, z + height * TILT);
     camera.lookAt(x, 0, z);
+
+    const { near, far } = depthRange(height);
+    if (camera instanceof THREE.PerspectiveCamera && (camera.near !== near || camera.far !== far)) {
+      Object.assign(camera, { near, far });
+      camera.updateProjectionMatrix();
+    }
   });
 
   return null;

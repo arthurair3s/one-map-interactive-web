@@ -6,8 +6,8 @@ import { DEPTH, type LabelSpot } from "@/components/map/labelPlacement";
 
 export const FOV_DEG = 40;
 const MIN_HEIGHT = 90;
-/** Enough to fit the whole East Blue, from the Reverse Mountain to its last islet. */
-const MAX_HEIGHT = 3250;
+/** Enough to fit the whole East Blue and the Grand Line under it, from the Reverse Mountain to the last islet. */
+const MAX_HEIGHT = 8300;
 const DEFAULT_HEIGHT = 400;
 
 /** How much of the screen a place takes, at most, when the camera stops at it. The rest is for its

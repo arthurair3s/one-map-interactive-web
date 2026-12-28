@@ -4,7 +4,8 @@
  * labelSpots.json, so what it checked is what the map draws.
  */
 
-export type LabelKind = "land" | "place";
+/** "scenery": a place that's only on the map, with no page to open. */
+export type LabelKind = "land" | "place" | "scenery";
 /** Which side of the island the name lies on. "on": over the thing it names. */
 export type LabelSide = "below" | "above" | "left" | "right" | "on";
 
@@ -34,10 +35,11 @@ export const toMapY = (y: number, z: number) => z * DEPTH - y * HEIGHT;
 export const LETTERS: Record<LabelKind, { min: number; max: number }> = {
   land: { min: 17, max: 46 },
   place: { min: 13, max: 34 },
+  scenery: { min: 12, max: 30 },
 };
 
 /** Between the island and its name, in map units. */
-const GAP = 3;
+const GAP = 6;
 
 /** The original name in parentheses — "Cidade das Conchas (Shells Town)" — goes on a second,
  *  smaller line, so a translated name isn't twice as wide as the others. */

@@ -51,7 +51,7 @@ const fragment = /* glsl */ `
 
 /** Open sea with a bit of wind: soft bands of light rolling by, and nothing drawn on top of the
  *  water. It sits just below y=0, so the base of an island can overlap it without z-fighting. */
-export function LivingSea({ colors = BLUE_SEA, size = 14000 }: { colors?: SeaColors; size?: number }) {
+export function LivingSea({ colors = BLUE_SEA, size = 48000 }: { colors?: SeaColors; size?: number }) {
   const values = useMemo(
     () => ({
       uWater: new THREE.Color(colors.water),

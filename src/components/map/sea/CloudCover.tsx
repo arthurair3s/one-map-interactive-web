@@ -17,7 +17,7 @@ export interface CloudBay {
 
 /** "Never", for a side left open. */
 const OPEN = 1e6;
-const SIZE = 14000;
+const SIZE = 48000;
 
 const fragment = /* glsl */ `
   uniform float uTime;

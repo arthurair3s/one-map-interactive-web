@@ -30,9 +30,9 @@ test("clicking a name twice opens its island", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const islands: { slug: string; coordinates: { x: number; z: number } }[] = await (await request.get(`${readApiUrl()}/wiki/map`)).json();
   const { x, z } = islands.find(({ slug }) => slug === "shells-town")!.coordinates;
-  // Close enough for the letters to have the size of the world, 13 units, with Shells Town in the
+  // Close enough for the letters to have the size of the world, 26 units, with Shells Town in the
   // middle of the screen.
-  const height = 560;
+  const height = 1120;
   await page.addInitScript((view) => sessionStorage.setItem("one-map:camera", view), JSON.stringify({ x, z, height }));
   await page.goto("/en");
   await expect(page.locator("canvas")).toBeVisible();
@@ -46,7 +46,7 @@ test("clicking a name twice opens its island", async ({ page, request }) => {
   // The first click counts only once the name has faded in.
   const marked = () => page.evaluate(() => sessionStorage.getItem("one-map:selected-island"));
   await expect(async () => {
-    await clickBelow(bottom + 10, height);
+    await clickBelow(bottom + 20, height);
     await expect.poll(marked, { timeout: 2000 }).not.toBeNull();
   }).toPass();
   await expect(page).toHaveURL(/\/en$/);
@@ -55,6 +55,6 @@ test("clicking a name twice opens its island", async ({ page, request }) => {
   const focused: number = await page.evaluate(() => JSON.parse(sessionStorage.getItem("one-map:camera")!).height);
   expect(focused).toBeLessThan(height / 2);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await clickBelow((bottom - top) / 2 + 7, focused);
+  await clickBelow((bottom - top) / 2 + 14, focused);
   await expect(page).toHaveURL(/\/islands\/shells-town/);
 });

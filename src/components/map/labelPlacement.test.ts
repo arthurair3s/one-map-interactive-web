@@ -44,10 +44,10 @@ describe("letterSize", () => {
 describe("placeLabel", () => {
   it("keeps the same distance to the island at any zoom, on the side it was given", () => {
     for (const zoom of [0.2, 1, 6]) {
-      expect(edges(place("below", zoom))[2]).toBeCloseTo(13);
-      expect(edges(place("above", zoom))[3]).toBeCloseTo(-18);
-      expect(edges(place("right", zoom))[0]).toBeCloseTo(33);
-      expect(edges(place("left", zoom))[1]).toBeCloseTo(-23);
+      expect(edges(place("below", zoom))[2]).toBeCloseTo(16);
+      expect(edges(place("above", zoom))[3]).toBeCloseTo(-21);
+      expect(edges(place("right", zoom))[0]).toBeCloseTo(36);
+      expect(edges(place("left", zoom))[1]).toBeCloseTo(-26);
     }
   });
 

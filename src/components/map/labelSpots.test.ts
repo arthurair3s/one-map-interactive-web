@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LabelSpot } from "./labelPlacement";
 import data from "./labelSpots.json";
+import { SCENERY } from "./scenery";
 import { TERRAINS } from "./terrains";
 
 const SPOTS = data as unknown as Record<string, LabelSpot>;
@@ -9,6 +10,7 @@ const SPOTS = data as unknown as Record<string, LabelSpot>;
 describe("labelSpots.json", () => {
   it("has every land and every place on one", () => {
     for (const { slug, places } of TERRAINS) expect(Object.keys(SPOTS)).toEqual(expect.arrayContaining([slug, ...places]));
+    for (const { slug } of SCENERY.flatMap(({ names }) => names)) expect(Object.keys(SPOTS)).toContain(slug);
   });
 
   it("says from which zoom each name fits, in both languages", () => {

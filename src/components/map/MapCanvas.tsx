@@ -168,9 +168,7 @@ export function MapCanvas() {
       {...handlers}
       className={`absolute inset-0 touch-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`}
     >
-      {/* near as far out as it can go (the camera never gets closer than ~80 units to anything):
-          roads and ground are layers a hair apart, and depth precision is what keeps them from
-          flickering into each other when zoomed out. */}
+      {/* near and far follow the height of the camera (depthRange, IsometricCamera). */}
       <Canvas camera={{ fov: FOV_DEG, near: 20, far: 9000 }} gl={{ antialias: true }}>
         <color attach="background" args={["#6db8d8"]} />
 
@@ -213,6 +211,7 @@ export function MapCanvas() {
         <MapLabels
           islands={islands}
           terrains={terrains}
+          scenery={SCENERY}
           landmarks={STAGE.landmarks}
           namedIslands={namedIslands}
           namedTerrains={knownTerrains}
