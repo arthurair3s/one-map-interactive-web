@@ -31,11 +31,14 @@ describe("clampToLimits", () => {
     expect(clampToLimits({ x: 700, z: 0, height: 2400 }, 1.6, limits).x).toBe(0);
   });
 
-  it("rests nearer the south when the view is deeper than the stage", () => {
-    const { z } = clampToLimits({ x: 0, z: 0, height: 2400 }, 1.6, limits);
+  it("never shows what's past the southern limit, however deep the view is", () => {
+    for (const height of [300, 1400, 2400, 6000]) {
+      for (const z of [-5000, 0, 5000]) {
+        const view = clampToLimits({ x: 0, z, height }, 1.6, limits);
 
-    expect(z).toBeGreaterThan(800 - 2400 * 0.447);
-    expect(z).toBeLessThan((800 - 2400 * 0.447 - 800 + 2400 * 0.782) / 2);
+        expect(view.z + height * 0.447).toBeLessThanOrEqual(800.001);
+      }
+    }
   });
 
   it("never touches the zoom", () => {

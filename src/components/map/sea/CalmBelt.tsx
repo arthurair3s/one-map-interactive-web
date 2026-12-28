@@ -7,9 +7,9 @@ import { StillWater, type SeaArea } from "./StillWater";
 /** Places for a Sea King to come up at, per million square units. */
 const DENSITY = 11;
 
-/** Chance of each place having one, every half a minute or so. The belt is meant to be empty: about
- *  one sighting a minute in all of it, and most of the time nothing. */
-const ODDS = 0.05;
+/** Chance of each place having one, every half a minute or so. The belts are meant to be empty: about
+ *  one sighting a minute in the two of them together, and most of the time nothing. */
+const ODDS = 0.025;
 
 /** How far the Sea Kings keep from where the still water starts to fade into the waves. */
 const SHY = 45;

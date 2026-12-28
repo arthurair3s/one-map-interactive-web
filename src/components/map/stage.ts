@@ -43,29 +43,37 @@ export interface Stage {
 }
 
 /**
- * From the Red Line, in the west, to the Calm Belt, in the south. North and east just end.
+ * From the Red Line, in the west, to the far side of the Grand Line, in the south: the second Calm Belt
+ * is the last thing to be seen, never the South Blue. North and east just end.
  *
- * The Grand Line decides the size of the Reverse Mountain, not the other way around: 1200 units
+ * The Grand Line decides the size of the Reverse Mountain, not the other way around: 1800 units
  * from belt to belt, 260 for each Calm Belt, and the mountain spans all of it (docs/3d-pipeline.md §2).
  */
 export const EAST_BLUE: Stage = {
   limits: {
-    close: { west: -2880, east: 640, north: -900, south: 1420 },
-    wide: { west: -4660, east: 640, north: -900, south: 2130 },
+    close: { west: -2880, east: 640, north: -900, south: 3320 },
+    wide: { west: -4660, east: 640, north: -900, south: 3320 },
   },
-  opening: [{ x: -4640, z: 1860 }, { x: 400, z: 0 }],
+  // Further south than the stage goes: the limits stop the view right at the second belt.
+  opening: [{ x: -4640, z: 4100 }, { x: 400, z: 0 }],
   barriers: [
-    { slug: "red-line", modelPath: "/models/red-line.glb", position: [-3509.1, 0, 434.7] },
-    { slug: "reverse-mountain", modelPath: "/models/reverse-mountain.glb", position: [-3494.7, 0, 1906] },
+    { slug: "red-line", modelPath: "/models/red-line.glb", position: [-3509.1, 0, 734.7] },
+    { slug: "reverse-mountain", modelPath: "/models/reverse-mountain.glb", position: [-3494.7, 0, 2180.7] },
   ],
-  calmBelts: [{ west: -2960, east: 1700, north: 1000, south: 1260 }],
-  // Past the mountain there are other seas, and south of the belt a first glimpse of the Grand Line.
-  // Clouds hide the rest of both, and opens around the mountain so it can be seen whole.
-  cover: { clear: { west: -4200, south: 1480 }, bay: { x: -3300, z: 1860, radius: 1000, push: 720 } },
-  cloudRings: [{ center: [-3500, 760, 1860], radius: 330, count: 10, size: 270 }],
+  calmBelts: [
+    { west: -2960, east: 2600, north: 1000, south: 1260 },
+    // It ends at 3320 like the view does. Drawn a little further, or its soft edge would show the South Blue.
+    { west: -2960, east: 2600, north: 3060, south: 3420 },
+  ],
+  // Past the mountain and past the second belt there are other seas. Clouds hide both, and stay further
+  // back beside the mountain so it can be seen whole. In the south they start over the belt itself.
+  cover: { clear: { west: -4200, south: 3200 }, bay: { x: -4300, z: 1900, radius: 800, push: 350 } },
+  cloudRings: [{ center: [-3500, 760, 2160], radius: 330, count: 10, size: 270 }],
   landmarks: [
-    { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3240, 500, 1180], size: 90 },
+    { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3270, 500, 1190], size: 90 },
     { slug: "calm-belt", name: "Calm Belt", position: [-900, 0, 1130], size: 110 },
+    // Between where the islands of the first arcs will be, not on them (docs/3d-pipeline.md §2).
+    { slug: "grand-line", name: "Grand Line", position: [-1250, 0, 2450], size: 110 },
   ],
 };
 
@@ -99,8 +107,8 @@ export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, li
 
   return {
     x: between(x, limits.west + side, limits.east - side, 0.5),
-    // Closer to the southern limit: past the north there's more sea, past the south only clouds.
-    z: between(z, limits.north + height * REACH.far, limits.south - height * REACH.near, 0.2),
+    // Never past the southern limit, where the next sea begins: what's left over goes to the north.
+    z: between(z, limits.north + height * REACH.far, limits.south - height * REACH.near, 0),
     height,
   };
 }
