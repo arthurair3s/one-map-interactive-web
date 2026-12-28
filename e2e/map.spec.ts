@@ -23,33 +23,38 @@ test("the map opens on the first arc when the URL names none", async ({ page }) 
   await expect(page.getByRole("slider")).toHaveValue("0");
 });
 
-// Marking an island used to rearrange the names: the one just clicked ran from the cursor, a
-// neighbor slid under it, and clicking again marked that one instead of opening the first.
-test("clicking a name twice in the same spot opens its island", async ({ page, request }) => {
-  // Close enough for the letters to have the size of the world, 13 units, with Shells Town in
-  // the middle of the screen: marking it doesn't move the camera.
-  const height = 560;
+// The first click takes the camera to the island and marks it, the second opens it. Marking used to
+// rearrange the names, so that the second click hit a neighbor and marked that one instead.
+test("clicking a name twice opens its island", async ({ page, request }) => {
+  // The trip is instant: rendered on the CPU, this view runs at a couple of frames per second.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const islands: { slug: string; coordinates: { x: number; z: number } }[] = await (await request.get(`${readApiUrl()}/wiki/map`)).json();
   const { x, z } = islands.find(({ slug }) => slug === "shells-town")!.coordinates;
+  // Close enough for the letters to have the size of the world, 13 units, with Shells Town in the
+  // middle of the screen.
+  const height = 560;
   await page.addInitScript((view) => sessionStorage.setItem("one-map:camera", view), JSON.stringify({ x, z, height }));
   await page.goto("/en");
   await expect(page.locator("canvas")).toBeVisible();
   await page.waitForLoadState("networkidle");
 
   const screen = page.viewportSize()!;
-  const pixelsPerUnit = screen.height / (2 * Math.tan((20 * Math.PI) / 180) * height * 1.25);
-  const [, , , bottom] = spots["shells-town"].box;
-  const name = { x: screen.width / 2, y: screen.height / 2 + (bottom + 10) * pixelsPerUnit };
+  const pixelsPerUnit = (height: number) => screen.height / (2 * Math.tan((20 * Math.PI) / 180) * height * 1.25);
+  const [, , top, bottom] = spots["shells-town"].box;
+  const clickBelow = (units: number, height: number) => page.mouse.click(screen.width / 2, screen.height / 2 + units * pixelsPerUnit(height));
 
-  // Rendered on the CPU this view runs at a couple of frames per second: the first click counts only
-  // once the name has faded in, and the page takes a while to open after the second.
+  // The first click counts only once the name has faded in.
   const marked = () => page.evaluate(() => sessionStorage.getItem("one-map:selected-island"));
   await expect(async () => {
-    await page.mouse.click(name.x, name.y);
+    await clickBelow(bottom + 10, height);
     await expect.poll(marked, { timeout: 2000 }).not.toBeNull();
   }).toPass();
   await expect(page).toHaveURL(/\/en$/);
 
-  await page.mouse.click(name.x, name.y);
+  // Now the island itself is in the middle, closer, with its name right under it.
+  const focused: number = await page.evaluate(() => JSON.parse(sessionStorage.getItem("one-map:camera")!).height);
+  expect(focused).toBeLessThan(height / 2);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await clickBelow((bottom - top) / 2 + 7, focused);
   await expect(page).toHaveURL(/\/islands\/shells-town/);
 });

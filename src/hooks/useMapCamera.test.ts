@@ -39,12 +39,46 @@ describe("useMapCamera", () => {
     expect(result.current.target.height).toBeGreaterThanOrEqual(MIN_HEIGHT);
   });
 
-  it("lookAt moves x/z without touching height", () => {
+  // 40 wide and 30 tall as the camera sees it, and 5 above its own position.
+  const PLACE = { x: 120, z: -40 };
+  const BOX: [number, number, number, number] = [-20, 20, -20, 10];
+
+  it("flyTo stops with the whole place in the middle of the screen, and room around it", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
-    act(() => result.current.lookAt(120, -40));
+    act(() => result.current.flyTo(PLACE, BOX));
 
-    expect(result.current.target).toEqual({ x: 120, z: -40, height: DEFAULT_HEIGHT });
+    expect(result.current.flying).toBe(true);
+    const { x, z, height } = result.current.target;
+    expect(x).toBeCloseTo(120, 5);
+    expect(z).toBeCloseTo(-40 - 5 / 0.8, 5);
+    const visible = 2 * Math.tan((FOV_DEG * Math.PI) / 180 / 2) * height * 1.25;
+    expect(30 / visible).toBeGreaterThan(0.15);
+    expect(30 / visible).toBeLessThan(0.35);
+  });
+
+  it("flyTo goes closer to a small place than to a big one, but never past MIN_HEIGHT", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+
+    act(() => result.current.flyTo(PLACE, [-100, 100, -60, 60]));
+    const big = result.current.target.height;
+    act(() => result.current.flyTo(PLACE, [-2, 2, -2, 2]));
+
+    expect(big).toBeGreaterThan(MIN_HEIGHT);
+    expect(result.current.target.height).toBe(MIN_HEIGHT);
+  });
+
+  it("taking hold of the map mid-flight stops it where it is, not at the end of the trip", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+
+    act(() => result.current.flyTo(PLACE, BOX));
+    act(() => {
+      result.current.seenRef.current = { x: 30, z: -10, height: 300 };
+      result.current.zoomIn();
+    });
+
+    expect(result.current.flying).toBe(false);
+    expect(result.current.target).toEqual({ x: 30, z: -10, height: 300 * 0.85 });
   });
 
   it("fitTo centres the target on the bounding box of the given points", () => {
@@ -79,7 +113,7 @@ describe("useMapCamera", () => {
   it("persists every target change to sessionStorage, and a later mount restores it", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 
-    act(() => result.current.lookAt(120, -40));
+    act(() => result.current.flyTo(PLACE, BOX));
     act(() => result.current.zoomIn());
 
     const restored = renderHook(() => useMapCamera({ x: 0, z: 0 }));

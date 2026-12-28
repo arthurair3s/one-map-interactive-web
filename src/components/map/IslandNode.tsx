@@ -1,12 +1,26 @@
 "use client";
 
+import { Line } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
-import * as THREE from "three";
 import { LayeredModel } from "./LayeredModel";
 
 /** Radius in world units of an island at scale 1: the procedural geometry is drawn to it,
  *  the modal preview fits models to it, and on the map it sizes ring, name offset and hit area. */
 export const ISLAND_WORLD_RADIUS = 30;
+
+/** The browser also calls it a click when the map is dragged by an island: the island follows the
+ *  cursor, so it's still under it at the end. In pixels, with some slack for fingers. */
+export const isDrag = (event: ThreeEvent<MouseEvent>) => event.delta > 8;
+
+/** The selection ring, at radius 1. A line, not a flat ring: it's as thin on screen up close, where
+ *  the camera now stops, as from afar. */
+const RING = Array.from({ length: 97 }, (_, i): [number, number, number] => {
+  const angle = (i / 96) * Math.PI * 2;
+  return [Math.cos(angle), 0, Math.sin(angle)];
+});
+
+/** Marks what an island is clicked on, for TerrainLayer: a village wins over the land it stands on. */
+const PLACE_MARK = { place: true };
 
 // Scene colors are literal on purpose: they belong to the 3D world (sand, foliage,
 // rock), not to the interface. UI chrome always goes through design tokens.
@@ -120,7 +134,7 @@ export function IslandNode({
       // The hit area below is tall enough to stand in front of a neighbor's name.
       if (event.intersections.some(({ eventObject }) => eventObject.userData.label)) return;
       event.stopPropagation();
-      onSelect();
+      if (!isDrag(event)) onSelect();
     });
 
   return (
@@ -128,19 +142,26 @@ export function IslandNode({
       {/* On a terrain the ground would swallow the ring, so it's drawn over everything. An
           island by itself sits in open sea: there the ring goes around it, behind the hills. */}
       {selected && (
-        <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={998}>
-          <ringGeometry args={[ringRadius * 1.08, ringRadius * 1.2, 64]} />
-          <meshBasicMaterial color="#eaf3fc" transparent opacity={0.9} side={THREE.DoubleSide} depthTest={!onTerrain} />
-        </mesh>
+        <Line
+          points={RING}
+          scale={ringRadius * 1.12}
+          position={[0, 0.5, 0]}
+          lineWidth={2.5}
+          color="#eaf3fc"
+          transparent
+          opacity={0.9}
+          depthTest={!onTerrain}
+          renderOrder={998}
+        />
       )}
 
       {/* Invisible cylinder: gives the island a forgiving hit area instead of
           requiring a click on the exact geometry. */}
-      <mesh position={[0, 20, 0]} visible={false} onClick={select}>
+      <mesh position={[0, 20, 0]} visible={false} userData={PLACE_MARK} onClick={select}>
         <cylinderGeometry args={[ringRadius, ringRadius, 55, 8]} />
       </mesh>
 
-      <group rotation={[0, (rotationY * Math.PI) / 180, 0]} onClick={select}>
+      <group rotation={[0, (rotationY * Math.PI) / 180, 0]} userData={PLACE_MARK} onClick={select}>
         <IslandModel modelUrl={modelUrl} selected={selected} scale={scale} />
       </group>
     </group>

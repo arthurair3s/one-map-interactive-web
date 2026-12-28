@@ -1,8 +1,9 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { planFlight, type Flight } from "./flight";
 
 /** How far behind the target the camera sits, as a fraction of its height.
  *  Fixed, which is what keeps every island lit and read from the same angle. */
@@ -21,33 +22,45 @@ export interface CameraTarget {
  * Locked isometric rig: the camera pans and zooms but never orbits, so the map
  * always reads the same way and nobody can get lost pointing at empty sky.
  */
-export function IsometricCamera({ target }: { target: CameraTarget }) {
-  const { camera } = useThree();
+export function IsometricCamera({ target, flying, seenRef }: {
+  target: CameraTarget;
+  /** Going to a place the reader picked, instead of following their hand. */
+  flying: boolean;
+  /** Where the camera really is, frame by frame: written here, read by useMapCamera. */
+  seenRef: RefObject<CameraTarget>;
+}) {
+  const heading = useRef<CameraTarget | null>(null);
+  const flight = useRef<Flight | null>(null);
+  const elapsed = useRef(0);
 
-  const currentLook = useRef(new THREE.Vector3(target.x, 0, target.z));
-  const currentPos = useRef(
-    new THREE.Vector3(target.x, target.height, target.z + target.height * TILT),
-  );
-  const settled = useRef(false);
+  useFrame(({ camera }, delta) => {
+    const first = heading.current === null;
+    if (heading.current !== target) {
+      heading.current = target;
+      elapsed.current = 0;
+      flight.current = flying && !first ? planFlight(seenRef.current, target) : null;
+      if (flight.current && window.matchMedia("(prefers-reduced-motion: reduce)").matches) elapsed.current = Infinity;
+    }
 
-  useFrame(() => {
-    const destLook = new THREE.Vector3(target.x, 0, target.z);
-    const destPos = new THREE.Vector3(
-      target.x,
-      target.height,
-      target.z + target.height * TILT,
-    );
+    const now = seenRef.current;
+    if (flight.current) {
+      // A slow frame shouldn't make it jump ahead. The limits of the stage hold for both ends of the
+      // trip, not for what's in between: they'd push the camera sideways and back.
+      elapsed.current += Math.min(delta, 0.1);
+      seenRef.current = flight.current.at(elapsed.current / flight.current.duration);
+    } else {
+      // First frame snaps; afterwards it eases, so zooming glides instead of cutting.
+      const alpha = first ? 1 : 0.12;
+      seenRef.current = {
+        x: THREE.MathUtils.lerp(now.x, target.x, alpha),
+        z: THREE.MathUtils.lerp(now.z, target.z, alpha),
+        height: THREE.MathUtils.lerp(now.height, target.height, alpha),
+      };
+    }
 
-    // First frame snaps; afterwards it eases, so programmatic moves (selecting an
-    // island, scrubbing the timeline) glide instead of cutting.
-    const alpha = settled.current ? 0.12 : 1;
-    settled.current = true;
-
-    currentLook.current.lerp(destLook, alpha);
-    currentPos.current.lerp(destPos, alpha);
-
-    camera.position.copy(currentPos.current);
-    camera.lookAt(currentLook.current);
+    const { x, z, height } = seenRef.current;
+    camera.position.set(x, height, z + height * TILT);
+    camera.lookAt(x, 0, z);
   });
 
   return null;

@@ -7,7 +7,7 @@ import { FOV_DEG } from "@/hooks/useMapCamera";
 import type { Locale } from "@/i18n/config";
 import type { WikiMapItem } from "@/types/wiki";
 import { CAMERA_DISTANCE } from "./IsometricCamera";
-import { ISLAND_WORLD_RADIUS } from "./IslandNode";
+import { isDrag, ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { hasRoom, placeLabel, roundIslandSpot, type LabelKind, type LabelSpot } from "./labelPlacement";
 import spots from "./labelSpots.json";
 import { drawLabel, LABEL_FONT } from "./labelTexture";
@@ -16,6 +16,11 @@ import type { Terrain } from "./terrains";
 
 /** One per land and per island, by slug. Written by 3d/pipeline.py names, in the docs repo; don't edit it by hand. */
 const SPOTS = spots as unknown as Record<string, LabelSpot>;
+
+/** Where an island's name lies, and the island's own outline with it. */
+export const islandSpot = ({ slug, modelUrl, scale }: WikiMapItem): LabelSpot =>
+  (modelUrl && SPOTS[slug]) || roundIslandSpot(ISLAND_WORLD_RADIUS * scale);
+export const landSpot = ({ slug }: Terrain) => SPOTS[slug];
 
 /** World units visible top to bottom at distance 1 from the camera. */
 const VIEW_HEIGHT_AT_1 = 2 * Math.tan(((FOV_DEG * Math.PI) / 180) / 2);
@@ -112,7 +117,7 @@ function MapLabel({ text, kind, spot, position, locale, fontReady, named, pinned
       }}
       onClick={(event) => {
         event.stopPropagation();
-        onClick?.();
+        if (!isDrag(event)) onClick?.();
       }}
     >
       {/* No depth: it shouldn't sink into a hill or a wave. No fog nor tone mapping: it's ink, and
@@ -169,7 +174,7 @@ export function MapLabels({ islands, terrains, landmarks, namedIslands, namedTer
           {...shared}
           text={terrain.name[locale]}
           kind="land"
-          spot={SPOTS[terrain.slug]}
+          spot={landSpot(terrain)}
           position={terrain.position}
           named={namedTerrains.includes(terrain)}
           onClick={() => onSelectLand(terrain)}
@@ -181,7 +186,7 @@ export function MapLabels({ islands, terrains, landmarks, namedIslands, namedTer
           {...shared}
           text={island.name}
           kind="place"
-          spot={(island.modelUrl && SPOTS[island.slug]) || roundIslandSpot(ISLAND_WORLD_RADIUS * island.scale)}
+          spot={islandSpot(island)}
           position={[island.coordinates.x, 0, island.coordinates.z]}
           named={namedIslands.includes(island)}
           selected={island.id === selectedId}

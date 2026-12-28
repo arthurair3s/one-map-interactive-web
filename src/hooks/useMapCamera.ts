@@ -1,13 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CameraTarget } from "@/components/map/IsometricCamera";
+import { CAMERA_DISTANCE, type CameraTarget } from "@/components/map/IsometricCamera";
+import { DEPTH, type LabelSpot } from "@/components/map/labelPlacement";
 
 export const FOV_DEG = 40;
 const MIN_HEIGHT = 90;
 /** Enough to fit the whole East Blue, from the Reverse Mountain to its last islet. */
 const MAX_HEIGHT = 3250;
 const DEFAULT_HEIGHT = 400;
+
+/** How much of the screen a place takes, at most, when the camera stops at it. The rest is for its
+ *  name and its neighbors, which stay within reach of the next click. The height decides, except on
+ *  a phone, too narrow to have neighbors on the sides. */
+const FOCUS = { tall: 0.26, wide: 0.55 };
 
 // sessionStorage, not the URL: pan/zoom changes continuously (every drag frame), and
 // unlike the active arc (useMapState) it isn't something worth sharing as a link — it's
@@ -47,9 +53,10 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
   // (ssr:false — see MapCanvasLoader), so there's no server-render to mismatch.
   const [restored] = useState(() => readStoredTarget());
 
-  const [free, setFree] = useState<CameraTarget>(
-    () => restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT },
-  );
+  const [{ free, flying }, setFree] = useState<{ free: CameraTarget; flying: boolean }>(() => ({
+    free: restored ?? { x: initial.x, z: initial.z, height: DEFAULT_HEIGHT },
+    flying: false,
+  }));
   const [viewport, setViewport] = useState({ width: 1440, height: 900 });
   const aspect = viewport.width / viewport.height;
 
@@ -61,11 +68,16 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
   useEffect(() => {
     limit.current = { clamp, aspect };
   }, [clamp, aspect]);
+  /** Where the camera really is: on its way to `target`, until it gets there. */
+  const seenRef = useRef<CameraTarget>(free);
   const setTarget = useCallback((next: CameraTarget | ((prev: CameraTarget) => CameraTarget)) => {
-    setFree((prev) => {
-      const { clamp, aspect } = limit.current;
-      return clamp(typeof next === "function" ? next(clamp(prev, aspect)) : next, aspect);
-    });
+    const { clamp, aspect } = limit.current;
+    // Taking hold of the map mid-flight stops it right there, not at the end of the trip.
+    const here = seenRef.current;
+    setFree((prev) => ({
+      free: clamp(typeof next === "function" ? next(prev.flying ? here : clamp(prev.free, aspect)) : next, aspect),
+      flying: false,
+    }));
   }, []);
 
   useEffect(() => {
@@ -217,10 +229,18 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
     [setTarget],
   );
 
-  const lookAt = useCallback(
-    (x: number, z: number) => setTarget((prev) => ({ ...prev, x, z })),
-    [setTarget],
-  );
+  /** Flies to a place and stops with all of it on screen, in the middle. `box` is the place as the
+   *  camera sees it, around its position (LabelSpot): west, east, top and bottom. */
+  const flyTo = useCallback((place: { x: number; z: number }, [west, east, top, bottom]: LabelSpot["box"]) => {
+    const { clamp, aspect } = limit.current;
+    const view = Math.max((bottom - top) / FOCUS.tall, (east - west) / FOCUS.wide / aspect);
+    const target = {
+      x: place.x + (west + east) / 2,
+      z: place.z + (top + bottom) / 2 / DEPTH,
+      height: clampHeight(view / (visibleWorldHeight(1) * CAMERA_DISTANCE)),
+    };
+    setFree({ free: clamp(target, aspect), flying: true });
+  }, []);
 
   /** Frames a set of world points, so the opening view always shows the whole
    *  journey instead of whatever happens to sit near the origin. */
@@ -257,8 +277,10 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
     isPanning,
     zoomIn,
     zoomOut,
-    lookAt,
+    flyTo,
     fitTo,
+    flying,
+    seenRef,
     worldPerPixel,
     // Lets the caller skip its own initial framing (fitTo) when a session already
     // had a view saved — restoring should win over re-fitting to the whole map.

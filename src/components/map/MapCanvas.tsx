@@ -12,10 +12,10 @@ import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
-import { hazeRange } from "./haze";
+import { HorizonHaze } from "./HorizonHaze";
 import { ISLAND_WORLD_RADIUS, IslandNode } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
-import { MapLabels } from "./MapLabels";
+import { islandSpot, landSpot, MapLabels } from "./MapLabels";
 import { SCENERY } from "./scenery";
 import { SceneryLayer } from "./SceneryLayer";
 import { LivingSea } from "./sea/LivingSea";
@@ -59,7 +59,7 @@ export function MapCanvas() {
     }
   }, [selectedId]);
 
-  const { target, attach, isPanning, zoomIn, zoomOut, lookAt, fitTo, hasRestoredTarget, handlers } = useMapCamera(
+  const { target, attach, isPanning, zoomIn, zoomOut, flyTo, fitTo, flying, seenRef, hasRestoredTarget, handlers } = useMapCamera(
     { x: 0, z: 0 },
     clampToStage,
   );
@@ -111,13 +111,14 @@ export function MapCanvas() {
   const modalOpen = pathname.includes("/islands/");
 
   function selectIsland(island: WikiMapItem) {
+    flyTo(island.coordinates, islandSpot(island).box);
+
     // First click just marks the island (pin + camera pan) — a tap on the map
     // shouldn't jump straight into a modal. Only a second click on the island
     // that's already marked opens it; clicking a different island re-targets
     // instead of opening, so the ritual is per-island, not a global toggle.
     if (selectedId !== island.id) {
       setSelectedId(island.id);
-      lookAt(island.coordinates.x, island.coordinates.z);
       return;
     }
 
@@ -133,16 +134,9 @@ export function MapCanvas() {
     }
   }
 
-  // Frames the places of a land, each with its own size around it, so their names fit.
-  function showPlaces(terrain: Terrain) {
-    fitTo(
-      knownIslands
-        .filter((island) => terrain.places.includes(island.slug))
-        .flatMap(({ coordinates: { x, z }, scale }) => {
-          const r = ISLAND_WORLD_RADIUS * scale;
-          return [{ x: x - r, z: z - r }, { x: x + r, z: z + r }];
-        }),
-    );
+  function showLand(terrain: Terrain) {
+    const [x, , z] = terrain.position;
+    flyTo({ x, z }, landSpot(terrain).box);
   }
 
   if (map.isPending || arcs.isPending) {
@@ -178,17 +172,17 @@ export function MapCanvas() {
           flickering into each other when zoomed out. */}
       <Canvas camera={{ fov: FOV_DEG, near: 20, far: 9000 }} gl={{ antialias: true }}>
         <color attach="background" args={["#6db8d8"]} />
-        <fog attach="fog" args={["#8ec8e0"]} {...hazeRange(target.height)} />
 
         <ambientLight intensity={1.5} color="#fff8e7" />
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />
         <directionalLight position={[-200, 300, -150]} intensity={0.5} color="#a0d8f0" />
 
-        <IsometricCamera target={target} />
+        <IsometricCamera target={target} flying={flying} seenRef={seenRef} />
+        <HorizonHaze />
         <SeaClock />
         <LivingSea />
         <StageEdges stage={STAGE} />
-        <TerrainLayer terrains={terrains} />
+        <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={showLand} />
         <SceneryLayer
           scenery={SCENERY}
           after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
@@ -223,7 +217,7 @@ export function MapCanvas() {
           selectedId={selectedId}
           searching={search.trim() !== ""}
           onSelectIsland={selectIsland}
-          onSelectLand={showPlaces}
+          onSelectLand={showLand}
         />
       </Canvas>
 

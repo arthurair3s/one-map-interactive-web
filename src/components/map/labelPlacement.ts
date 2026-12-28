@@ -24,7 +24,7 @@ export interface LabelSpot {
 
 /** The camera looks down at a fixed angle (IsometricCamera's TILT): a distance along z shrinks to
  *  DEPTH of itself on screen, and something y units tall climbs the screen by HEIGHT of that. */
-const DEPTH = 0.8;
+export const DEPTH = 0.8;
 const HEIGHT = 0.6;
 /** A point of the world on the plane of the screen, still in world units. */
 export const toMapY = (y: number, z: number) => z * DEPTH - y * HEIGHT;
