@@ -4,6 +4,14 @@
 
 Next.js + React Three Fiber frontend do projeto One Piece Interactive Map. Ver `README.md` para stack e como rodar.
 
+## Desempenho do mapa
+
+`npm run check:performance` roda antes de todo build e o interrompe se uma destas regras for quebrada. Não afrouxe a trava sem o usuário decidir. Motivos e medições: `../docs/performance.md`.
+
+- O que muda a cada quadro ou a cada movimento do mouse mora numa `ref`, lida no `useFrame`, nunca em estado do React. Arrastar e dar zoom renderizam zero componentes.
+- Nuvem, névoa e outro efeito macio e caro ficam dentro do `<LowRes>`, no `MapScene.tsx`.
+- Os `.glb` vêm sempre do `3d/pipeline.py`, no repo de docs, que os compacta.
+
 ## Documentação viva
 
 A documentação canônica do projeto (escopo do frontend, arquitetura de rotas, design system, contrato de API do backend) vive no repo irmão `one-map-interactive`, pasta `docs/`, esperado no caminho relativo `../docs/` a partir da raiz deste repo (assumindo os repos clonados lado a lado — ver `CLAUDE.md` daquele repo).

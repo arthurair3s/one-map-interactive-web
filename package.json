@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:performance",
     "build": "next build",
+    "check:performance": "eslint src/components/map src/hooks && vitest run src/components/map/performance.test.ts src/hooks/useMapCamera.test.ts",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
