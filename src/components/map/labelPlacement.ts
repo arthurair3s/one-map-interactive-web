@@ -4,8 +4,8 @@
  * labelSpots.json, so what it checked is what the map draws.
  */
 
-/** "scenery": a place that's only on the map, with no page to open. */
-export type LabelKind = "land" | "place" | "scenery";
+/** "aside": a place off the route, one the story only talks about. */
+export type LabelKind = "land" | "place" | "aside";
 /** Which side of the island the name lies on. "on": over the thing it names. */
 export type LabelSide = "below" | "above" | "left" | "right" | "on";
 
@@ -35,7 +35,7 @@ export const toMapY = (y: number, z: number) => z * DEPTH - y * HEIGHT;
 export const LETTERS: Record<LabelKind, { min: number; max: number }> = {
   land: { min: 17, max: 46 },
   place: { min: 13, max: 34 },
-  scenery: { min: 12, max: 30 },
+  aside: { min: 12, max: 30 },
 };
 
 /** Between the island and its name, in map units. */

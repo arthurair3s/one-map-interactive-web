@@ -34,7 +34,7 @@ vi.mock("@react-three/drei", async () => {
   return { useGLTF };
 });
 
-const yotsuba: Scenery = { slug: "yotsuba", modelPath: "/models/yotsuba.glb", position: [0, 0, 0], lands: [], names: [] };
+const yotsuba: Scenery = { slug: "yotsuba", modelPath: "/models/yotsuba.glb", position: [0, 0, 0], lands: [] };
 const STORY = ["/models/goa.glb", "/models/foosha.glb"];
 
 async function settle(url: string, ok: boolean) {

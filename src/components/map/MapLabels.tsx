@@ -11,7 +11,6 @@ import { isDrag, ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { hasRoom, placeLabel, roundIslandSpot, type LabelKind, type LabelSpot } from "./labelPlacement";
 import spots from "./labelSpots.json";
 import { drawLabel, LABEL_FONT } from "./labelTexture";
-import type { Scenery } from "./scenery";
 import type { Landmark } from "./stage";
 import type { Terrain } from "./terrains";
 
@@ -21,7 +20,7 @@ const SPOTS = spots as unknown as Record<string, LabelSpot>;
 /** Where an island's name lies, and the island's own outline with it. */
 export const islandSpot = ({ slug, modelUrl, scale }: WikiMapItem): LabelSpot =>
   (modelUrl && SPOTS[slug]) || roundIslandSpot(ISLAND_WORLD_RADIUS * scale);
-export const landSpot = ({ slug }: { slug: string }) => SPOTS[slug];
+export const landSpot = ({ slug }: Terrain) => SPOTS[slug];
 
 /** World units visible top to bottom at distance 1 from the camera. */
 const VIEW_HEIGHT_AT_1 = 2 * Math.tan(((FOV_DEG * Math.PI) / 180) / 2);
@@ -139,10 +138,9 @@ function MapLabel({ text, kind, spot, position, locale, fontReady, named, pinned
 
 /** Every name on the map. Where each one lies, and from which zoom there's room for it, was worked
  *  out beforehand (labelSpots.json): here they only show or hide, and never trade places. */
-export function MapLabels({ islands, terrains, scenery, landmarks, namedIslands, namedTerrains, locale, selectedId, searching, onSelectIsland, onSelectLand }: {
+export function MapLabels({ islands, terrains, landmarks, namedIslands, namedTerrains, locale, selectedId, searching, onSelectIsland, onSelectLand }: {
   islands: WikiMapItem[];
   terrains: Terrain[];
-  scenery: Scenery[];
   landmarks: Landmark[];
   /** What has a name right now: known, and matching the search if there's one. */
   namedIslands: WikiMapItem[];
@@ -170,17 +168,6 @@ export function MapLabels({ islands, terrains, scenery, landmarks, namedIslands,
           named
         />
       ))}
-      {scenery.flatMap(({ names }) => names).map(({ slug, name, x, z }) => (
-        <MapLabel
-          key={slug}
-          {...shared}
-          text={name[locale]}
-          kind="scenery"
-          spot={landSpot({ slug })}
-          position={[x, 0, z]}
-          named={!searching}
-        />
-      ))}
       {terrains.map((terrain) => (
         <MapLabel
           key={terrain.slug}
@@ -198,7 +185,7 @@ export function MapLabels({ islands, terrains, scenery, landmarks, namedIslands,
           key={island.id}
           {...shared}
           text={island.name}
-          kind="place"
+          kind={island.onRoute ? "place" : "aside"}
           spot={islandSpot(island)}
           position={[island.coordinates.x, 0, island.coordinates.z]}
           named={namedIslands.includes(island)}

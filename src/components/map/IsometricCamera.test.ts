@@ -9,7 +9,7 @@ const PEAK = 984;
 
 describe("depthRange", () => {
   it("cuts nothing off, from the closest view to the whole map, peak included", () => {
-    for (const height of [90, 400, 1200, 1500, 2600, 5000, 8300]) {
+    for (const height of [90, 400, 1200, 1500, 2600, 5000, 9300]) {
       const { near, far } = depthRange(height);
 
       if (height > PEAK) expect(near).toBeLessThanOrEqual(Math.max(20, (height - PEAK) * CLOSEST));
@@ -18,7 +18,7 @@ describe("depthRange", () => {
   });
 
   it("looks for nothing close from afar, so thin layers don't flicker", () => {
-    const { near, far } = depthRange(8300);
+    const { near, far } = depthRange(9300);
 
     expect(far / near).toBeLessThan(5);
   });

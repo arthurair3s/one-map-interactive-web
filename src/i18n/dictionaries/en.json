@@ -33,6 +33,7 @@
   "island": {
     "overview": "Overview",
     "events": "Events",
+    "told": "What people tell",
     "characters": "Characters",
     "noEvents": "Nothing happens here at this point in the story.",
     "noCharacters": "Nobody is on this island yet.",

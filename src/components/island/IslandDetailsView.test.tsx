@@ -19,6 +19,7 @@ const baseIsland: IslandDetails = {
   description: "A Marine base town.",
   events: [],
   characters: [],
+  onRoute: true,
 };
 
 describe("IslandDetailsView", () => {
@@ -35,6 +36,27 @@ describe("IslandDetailsView", () => {
 
     expect(screen.getByText(t.island.noEvents)).toBeInTheDocument();
     expect(screen.getByText(t.island.noCharacters)).toBeInTheDocument();
+  });
+
+  it("has nothing to apologize for at a place the journey never sails to", () => {
+    render(
+      <IslandDetailsView island={{ ...baseIsland, name: "Yotsuba Island", onRoute: false }} t={t} islandSlug="yotsuba" locale="en" activeArcOrder={1} />,
+    );
+
+    expect(screen.getByText(baseIsland.description)).toBeInTheDocument();
+    expect(screen.queryByText(t.island.noEvents)).not.toBeInTheDocument();
+    expect(screen.queryByText(t.island.noCharacters)).not.toBeInTheDocument();
+  });
+
+  it("says that what it knows about such a place is hearsay, not events", () => {
+    const told = { id: 1, title: "Two Girls on the Battlefield", description: "...", type: "Lore", order: 1, arcId: 5, arcName: "Arlong Park", arcGlobalOrder: 5 };
+    render(
+      <IslandDetailsView island={{ ...baseIsland, onRoute: false, events: [told] }} t={t} islandSlug="oykot" locale="en" activeArcOrder={5} />,
+    );
+
+    expect(screen.getByText(t.island.told)).toBeInTheDocument();
+    expect(screen.queryByText(t.island.events)).not.toBeInTheDocument();
+    expect(screen.getByText("Two Girls on the Battlefield")).toBeInTheDocument();
   });
 
   it("groups events under their own visit (arc), in the order the API sent them", () => {

@@ -23,6 +23,7 @@ function island(slug: string, firstAppearanceGlobalOrder: number, modelUrl = `/m
     rotationY: 0,
     scale: 1,
     firstAppearanceGlobalOrder,
+    onRoute: true,
   };
 }
 

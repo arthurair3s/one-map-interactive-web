@@ -46,36 +46,41 @@ export interface Stage {
  *  Line, like on any map of this world. Numbers from 3d/scripts/layout.py, in the docs repo. */
 const WEST = -2866;
 const EAST = 7634;
+/** How far north the map scrolls: a stretch of open sea above the last islands, and no further. */
+const NORTH = -4100;
 /** Each Calm Belt, from north to south. The Grand Line is what's left between them. */
 const NORTH_BELT = { north: 920, south: 1260 };
 const SOUTH_BELT = { north: 3060, south: 3400 };
 
 /**
- * From the Red Line, in the west, to the far side of the Grand Line, in the south: the second Calm Belt
- * is the last thing to be seen, never the South Blue. The north just ends, and the east lies under clouds.
+ * From one coast of the Red Line to the other, and to the far side of the Grand Line: the second Calm Belt
+ * is the last thing to be seen, never the South Blue. The Red Line closes the east as well, under
+ * clouds. The north stays open, with nothing drawn over it: it just doesn't scroll far past the last islands.
  *
  * The Grand Line decides the size of the Reverse Mountain, not the other way around: 1800 units
  * from belt to belt, 340 for each Calm Belt, and the mountain spans all of it (docs/3d-pipeline.md §2).
  */
 export const EAST_BLUE: Stage = {
   limits: {
-    edges: { west: -5300, east: EAST - 130, north: -6700, south: SOUTH_BELT.south },
+    edges: { west: -5300, east: EAST + 620, north: NORTH, south: SOUTH_BELT.south },
     cliffs: WEST + 16,
   },
   // Further south than the stage goes: the limits stop the view right at the second belt.
-  opening: [{ x: -5700, z: 7000 }, { x: EAST, z: 0 }],
+  opening: [{ x: -4640, z: 7000 }, { x: EAST + 390, z: 0 }],
   barriers: [
-    { slug: "red-line", modelPath: "/models/red-line.glb", position: [-3498, 0, -1601.1] },
-    { slug: "reverse-mountain", modelPath: "/models/reverse-mountain.glb", position: [-3494.7, 0, 2177.7] },
+    { slug: "red-line", modelPath: "/models/red-line.glb", position: [-3492.1, 0, -2018.3] },
+    { slug: "reverse-mountain", modelPath: "/models/reverse-mountain.glb", position: [-3494.7, 0, 2192.3] },
+    { slug: "red-line-east", modelPath: "/models/red-line-east.glb", position: [8158.8, 0, -1968] },
   ],
   calmBelts: [
     { west: WEST - 94, east: EAST + 900, ...NORTH_BELT },
     // Drawn a little further than the view goes, or its soft edge would show the South Blue.
     { west: WEST - 94, east: EAST + 900, north: SOUTH_BELT.north, south: SOUTH_BELT.south + 100 },
   ],
-  // Past the mountain, past the second belt and past the last islands there are other seas. Clouds hide them,
-  // and stay further back beside the mountain so it can be seen whole. In the south they start over the belt itself.
-  cover: { clear: { west: -4200, east: EAST - 260, south: SOUTH_BELT.south - 120 }, bay: { x: -4300, z: 1900, radius: 800, push: 350 } },
+  // Past the Red Line, on both sides, and past the second belt there are other seas. Clouds hide them. In the
+  // east they start right at the coast, over the continent itself: the map ends there, and what's beyond is only
+  // hinted at. In the west they stay behind the mountain, so it can be seen whole. In the south they start over the belt itself.
+  cover: { clear: { west: -4200, east: EAST - 60, south: SOUTH_BELT.south - 120 }, bay: { x: -4300, z: 1900, radius: 800, push: 350 } },
   cloudRings: [{ center: [-3500, 760, 2160], radius: 330, count: 10, size: 270 }],
   landmarks: [
     { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3270, 500, 1050], size: 90 },
@@ -121,5 +126,13 @@ export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, li
   };
 }
 
-export const clampToStage = (target: CameraTarget, aspect: number) =>
-  clampToLimits(target, aspect, STAGE.limits.edges, cliffsAt(target.height, STAGE.limits));
+/** The height from which a view is as wide as the stage. Any further back there'd be nothing new on the
+ *  sides, only more empty sea in the north. */
+export const highestView = (aspect: number, { west, east }: SeaArea) => (east - west) / (2 * REACH.side * aspect);
+
+export const clampToStage = (target: CameraTarget, aspect: number) => {
+  const { limits } = STAGE;
+  const height = Math.min(target.height, highestView(aspect, limits.edges));
+
+  return clampToLimits({ ...target, height }, aspect, limits.edges, cliffsAt(height, limits));
+};

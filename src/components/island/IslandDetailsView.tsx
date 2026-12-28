@@ -30,15 +30,19 @@ export function IslandDetailsView({
   const charactersHref = `/${locale}/islands/${islandSlug}/characters${
     activeArcOrder ? `?arc=${activeArcOrder}` : ""
   }`;
+  // Nothing happens at a place the journey never sails to: what there is are things people tell, each in its
+  // arc. Until then there's no "nothing happens here" to say, nor "nobody's here yet".
+  const visited = island.onRoute;
+
   return (
     <div className="flex flex-col gap-6">
       <IslandModelPreview modelUrl={modelUrl} activeArcOrder={activeArcOrder} />
 
       <p className="text-[13px] leading-relaxed text-text-soft">{island.description}</p>
 
-      <section className="flex flex-col gap-3">
+      {(visited || island.events.length > 0) && <section className="flex flex-col gap-3">
         <h2 className="text-[11px] font-medium tracking-[0.04em] text-text-mute uppercase">
-          {t.island.events}
+          {visited ? t.island.events : t.island.told}
         </h2>
 
         {island.events.length === 0 ? (
@@ -61,12 +65,12 @@ export function IslandDetailsView({
             </div>
           ))
         )}
-      </section>
+      </section>}
 
       {/* Characters get their own screen (design-system.md §3.2's 3-level breadcrumb:
           island › characters › version), not an inline section here — this is just the
           door to it, so the overview stays about the island itself. */}
-      {island.characters.length === 0 ? (
+      {island.characters.length === 0 ? visited && (
         <section className="flex flex-col gap-3">
           <h2 className="text-[11px] font-medium tracking-[0.04em] text-text-mute uppercase">
             {t.island.characters}

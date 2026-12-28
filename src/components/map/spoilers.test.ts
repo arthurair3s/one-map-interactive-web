@@ -14,6 +14,7 @@ function island(id: number, slug: string, firstAppearanceGlobalOrder: number, sc
     rotationY: 0,
     scale,
     firstAppearanceGlobalOrder,
+    onRoute: true,
   };
 }
 

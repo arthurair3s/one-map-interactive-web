@@ -211,7 +211,6 @@ export function MapCanvas() {
         <MapLabels
           islands={islands}
           terrains={terrains}
-          scenery={SCENERY}
           landmarks={STAGE.landmarks}
           namedIslands={namedIslands}
           namedTerrains={knownTerrains}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToLimits, cliffsAt } from "./stage";
+import { clampToLimits, clampToStage, cliffsAt, highestView } from "./stage";
 
 const limits = { west: -1000, east: 1000, north: -800, south: 800 };
 
@@ -43,6 +43,20 @@ describe("clampToLimits", () => {
 
   it("never touches the zoom", () => {
     expect(clampToLimits({ x: 9999, z: 9999, height: 2400 }, 0.5, limits).height).toBe(2400);
+  });
+});
+
+describe("highestView", () => {
+  it("is the height that shows the stage from side to side, lower on a wider screen", () => {
+    for (const aspect of [0.6, 1.6, 2.1]) expect(highestView(aspect, limits) * 2 * 0.455 * aspect).toBeCloseTo(2000);
+    expect(highestView(2.1, limits)).toBeLessThan(highestView(1.6, limits));
+  });
+
+  it("is as far back as the camera goes", () => {
+    const far = clampToStage({ x: 0, z: 0, height: 50000 }, 2);
+
+    expect(clampToStage({ ...far, height: far.height * 1.5 }, 2)).toEqual(far);
+    expect(clampToStage({ x: 0, z: 0, height: 800 }, 2).height).toBe(800);
   });
 });
 

@@ -18,6 +18,8 @@ export interface WikiMapItem {
   scale: number;
   /** Smallest Arc.GlobalOrder this island ever appears in — drives the timeline filter (RN11). */
   firstAppearanceGlobalOrder: number;
+  /** False for a place the journey never sails to: known from the start (0 above), quieter on the map. */
+  onRoute: boolean;
 }
 
 export interface WikiSaga {
@@ -96,6 +98,8 @@ export interface IslandDetails {
   description: string;
   events: EventSummary[];
   characters: CharacterAppearance[];
+  /** See WikiMapItem. */
+  onRoute: boolean;
 }
 
 export interface WikiArc {
