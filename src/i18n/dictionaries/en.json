@@ -50,6 +50,7 @@
     "viewVersions": "View versions",
     "loading": "Loading character…",
     "notFound": "Character not found.",
+    "noImage": "No image",
     "close": "Close"
   }
 }

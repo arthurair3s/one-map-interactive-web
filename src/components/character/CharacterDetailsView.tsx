@@ -1,6 +1,7 @@
 "use client";
 
 import { Carousel } from "@/components/shared/Carousel";
+import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
@@ -62,10 +63,7 @@ function VersionCard({
 }) {
   return (
     <div className="flex h-full flex-col items-center gap-2 rounded-lg border border-border bg-surface p-4 text-center">
-      {version.imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- placeholder portrait path from the seed, not a configured next/image domain yet.
-        <img src={version.imageUrl} alt="" className="aspect-square w-full rounded-md object-cover" />
-      )}
+      <Portrait src={version.imageUrl} credit={version.imageCredit} linkSource t={t} />
 
       <p className="text-center text-[13px] font-medium text-text">{version.alias}</p>
       {version.epithet && <p className="text-center text-xs text-text-mute italic">“{version.epithet}”</p>}

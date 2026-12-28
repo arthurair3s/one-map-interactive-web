@@ -50,6 +50,7 @@
     "viewVersions": "Ver versões",
     "loading": "Carregando personagem…",
     "notFound": "Personagem não encontrado.",
+    "noImage": "Sem imagem",
     "close": "Fechar"
   }
 }

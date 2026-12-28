@@ -44,6 +44,13 @@ export interface EventSummary {
 // a label via the `status` dictionary namespace.
 export type CharacterStatus = "Alive" | "Deceased" | "Unknown" | "Imprisoned";
 
+/** Who holds the rights to an image and where it came from (RN13). */
+export interface ImageCredit {
+  holder: string;
+  sourceUrl: string | null;
+  license: string | null;
+}
+
 export interface CharacterAppearance {
   characterId: number;
   slug: string;
@@ -53,7 +60,9 @@ export interface CharacterAppearance {
   bounty: number | null;
   status: CharacterStatus;
   faction: string;
+  /** "" when there is no image. */
   imageUrl: string;
+  imageCredit: ImageCredit | null;
 }
 
 /** Every CharacterVersion reached so far (RN09-style accumulation, not RN05's single
@@ -65,7 +74,9 @@ export interface CharacterVersionDetails {
   bounty: number | null;
   status: CharacterStatus;
   faction: string;
+  /** "" when there is no image. */
   imageUrl: string;
+  imageCredit: ImageCredit | null;
   description: string;
   arcId: number;
   arcName: string;

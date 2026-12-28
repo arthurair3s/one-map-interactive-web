@@ -63,7 +63,7 @@ describe("IslandDetailsView", () => {
         {
           characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
           epithet: "Pirate Hunter", bounty: 60_000_000, status: "Alive", faction: "Straw Hat Pirates",
-          imageUrl: "/zoro.png",
+          imageUrl: "/zoro.png", imageCredit: null,
         },
       ],
     };
@@ -85,7 +85,7 @@ describe("IslandDetailsView", () => {
       characters: [
         {
           characterId: 1, slug: "roronoa-zoro", name: "Roronoa Zoro", alias: "Zoro",
-          epithet: "", bounty: null, status: "Alive", faction: "Straw Hat Pirates", imageUrl: "",
+          epithet: "", bounty: null, status: "Alive", faction: "Straw Hat Pirates", imageUrl: "", imageCredit: null,
         },
       ],
     };
