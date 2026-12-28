@@ -45,11 +45,20 @@ export function SettingsButton() {
         aria-expanded={isOpen}
         className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-text-mute transition-colors duration-[120ms] hover:text-text"
       >
-        {/* Two circles read as a simple gear (toothed ring + hub) — same hand-drawn,
-            primitives-only style as every other icon here, not a copied gear glyph. */}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        {/* Six solid teeth joined to the body: loose dashes around a circle read as a
+            sun, the same icon the theme toggle shows inside this popover. */}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <circle cx="12" cy="12" r="3" />
-          <circle cx="12" cy="12" r="8" strokeDasharray="2.2 3.4" />
+          <path d="M10.2 4.8L10.4 1.6L13.6 1.6L13.8 4.8A7.4 7.4 0 0 1 17.3 6.8L20.2 5.4L21.8 8.2L19.1 10A7.4 7.4 0 0 1 19.1 14L21.8 15.8L20.2 18.6L17.3 17.2A7.4 7.4 0 0 1 13.8 19.2L13.6 22.4L10.4 22.4L10.2 19.2A7.4 7.4 0 0 1 6.7 17.2L3.8 18.6L2.2 15.8L4.9 14A7.4 7.4 0 0 1 4.9 10L2.2 8.2L3.8 5.4L6.7 6.8A7.4 7.4 0 0 1 10.2 4.8Z" />
         </svg>
       </button>
 
