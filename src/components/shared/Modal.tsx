@@ -70,7 +70,7 @@ export function Modal({ label, path, closeHref, children }: {
               <Fragment key={i}>
                 {i > 0 && <> <span aria-hidden="true">›</span> </>}
                 {href ? (
-                  <Link href={href} className="text-neutral-400 hover:text-primary-500">
+                  <Link href={href} className="hover:text-primary-600">
                     {label}
                   </Link>
                 ) : (

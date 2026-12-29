@@ -33,16 +33,17 @@
   --n-0: #ffffff;
   --n-50: #f4f6f9;
   --n-200: #dce1e8;
-  --n-400: #8b95a5;
+  --n-400: #657082;
   --n-700: #3b4557;
   --n-900: #151b26;
 
-  /* semânticos — status de personagem */
-  --success: #3a9d5c;
+  /* semânticos — status de personagem, como texto sobre o próprio fundo. Todo texto passa de 4,5:1
+     nos dois temas: contrast.test.ts cobra. */
+  --success: #2e7b48;
   --success-bg: #e7f5ec;
-  --warning: #d9932a;
+  --warning: #93631a;
   --warning-bg: #fbf0de;
-  --danger: #c2352e;
+  --danger: #bd342d;
   --danger-bg: #fbe2e1;
 
   /* papéis */
@@ -69,18 +70,23 @@
   :root:not([data-theme="light"]) {
     --primary-50: #10243c;
     --primary-100: #16324f;
+    --primary-600: #2f87d9;
 
     --accent-100: #3a1717;
+    --accent-700: #dd6464;
 
     --n-0: #0b1220;
     --n-50: #121a2b;
     --n-200: #26314a;
-    --n-400: #5c6883;
+    --n-400: #7784a0;
     --n-700: #b8c0d1;
     --n-900: #edf0f5;
 
+    --success: #3da661;
     --success-bg: #12301f;
+    --warning: #d9932a;
     --warning-bg: #33260f;
+    --danger: #d9635d;
     --danger-bg: #351616;
 
     --ground: #0b1220;
@@ -99,18 +105,23 @@
 :root[data-theme="dark"] {
   --primary-50: #10243c;
   --primary-100: #16324f;
+  --primary-600: #2f87d9;
 
   --accent-100: #3a1717;
+  --accent-700: #dd6464;
 
   --n-0: #0b1220;
   --n-50: #121a2b;
   --n-200: #26314a;
-  --n-400: #5c6883;
+  --n-400: #7784a0;
   --n-700: #b8c0d1;
   --n-900: #edf0f5;
 
+  --success: #3da661;
   --success-bg: #12301f;
+  --warning: #d9932a;
   --warning-bg: #33260f;
+  --danger: #d9635d;
   --danger-bg: #351616;
 
   --ground: #0b1220;
