@@ -3,7 +3,8 @@ import type { CharacterStatus } from "@/types/wiki";
 
 // Status comes from a closed backend enum and is deliberately not translated there
 // (backend-planning.md §9.1) — both the colour mapping and the label are a frontend
-// concern, the label via the `status` dictionary namespace (t.status[status]).
+// concern, the label via the `status` dictionary namespace (t.status[status]). Labels don't agree with
+// anybody's gender: the data doesn't say it, and Nami was "Vivo".
 export function StatusBadge({ status, t }: { status: CharacterStatus; t: Dictionary }) {
   const tone =
     status === "Alive"

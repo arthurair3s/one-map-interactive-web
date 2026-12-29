@@ -1,8 +1,10 @@
 "use client";
 
+import { Bounty } from "@/components/shared/Bounty";
 import { Carousel } from "@/components/shared/Carousel";
 import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { matches } from "@/lib/search";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
@@ -15,10 +17,12 @@ import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
 export function CharacterDetailsView({
   character,
   search,
+  locale,
   t,
 }: {
   character: CharacterDetails;
   search: string;
+  locale: Locale;
   t: Dictionary;
 }) {
   if (character.versions.length === 0) {
@@ -42,7 +46,7 @@ export function CharacterDetailsView({
           startIndex={Math.max(filtered.length - 1, 0)}
           ariaLabel={t.character.versions}
           t={t}
-          renderItem={(version, isFocused) => <VersionCard version={version} focused={isFocused} t={t} />}
+          renderItem={(version, isFocused) => <VersionCard version={version} focused={isFocused} locale={locale} t={t} />}
         />
       )}
     </div>
@@ -52,10 +56,12 @@ export function CharacterDetailsView({
 function VersionCard({
   version,
   focused,
+  locale,
   t,
 }: {
   version: CharacterVersionDetails;
   focused: boolean;
+  locale: Locale;
   t: Dictionary;
 }) {
   return (
@@ -67,11 +73,7 @@ function VersionCard({
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <StatusBadge status={version.status} t={t} />
-        {version.bounty !== null && (
-          <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700 tabular-nums">
-            ฿ {version.bounty.toLocaleString("en-US")}
-          </span>
-        )}
+        <Bounty value={version.bounty} locale={locale} />
       </div>
 
       <p className="text-[11px] font-medium text-primary-600">{version.arcName}</p>

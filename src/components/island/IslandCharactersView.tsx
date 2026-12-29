@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bounty } from "@/components/shared/Bounty";
 import { Carousel } from "@/components/shared/Carousel";
 import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -67,14 +68,10 @@ export function IslandCharactersView({
 
                 <span className="flex flex-wrap items-center justify-center gap-1.5">
                   <StatusBadge status={character.status} t={t} />
-                  {character.bounty !== null && (
-                    <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700 tabular-nums">
-                      ฿ {character.bounty.toLocaleString("en-US")}
-                    </span>
-                  )}
+                  <Bounty value={character.bounty} locale={locale} />
                 </span>
 
-                <span className="mt-auto pt-1 text-[11px] font-medium text-primary-500">
+                <span className="mt-auto pt-1 text-[11px] font-medium text-primary-600">
                   {t.character.viewVersions}
                 </span>
               </Link>

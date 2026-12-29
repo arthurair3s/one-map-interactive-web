@@ -27,10 +27,10 @@
     "close": "Fechar"
   },
   "status": {
-    "Alive": "Vivo",
-    "Deceased": "Morto",
-    "Unknown": "Desconhecido",
-    "Imprisoned": "Preso"
+    "Alive": "Vive",
+    "Deceased": "Faleceu",
+    "Unknown": "Não se sabe",
+    "Imprisoned": "Na prisão"
   },
   "carousel": {
     "previous": "Anterior",

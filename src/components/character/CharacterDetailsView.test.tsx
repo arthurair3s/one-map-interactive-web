@@ -34,18 +34,18 @@ describe("CharacterDetailsView", () => {
   beforeEach(() => __setEmblaSlideCount(character.versions.length));
 
   it("shows the empty-state copy when no version has been revealed yet", () => {
-    render(<CharacterDetailsView character={{ ...character, versions: [] }} search="" t={t} />);
+    render(<CharacterDetailsView locale="en" character={{ ...character, versions: [] }} search="" t={t} />);
     expect(screen.getByText(t.character.noVersions)).toBeInTheDocument();
   });
 
   it("focuses the most recent version by default, not the first one met", () => {
-    render(<CharacterDetailsView character={character} search="" t={t} />);
+    render(<CharacterDetailsView locale="en" character={character} search="" t={t} />);
     expect(screen.getByText("A Straw Hat now.")).toBeInTheDocument();
   });
 
   it("moves focus to the previous version on chevron click, and back on next", async () => {
     const user = userEvent.setup();
-    render(<CharacterDetailsView character={character} search="" t={t} />);
+    render(<CharacterDetailsView locale="en" character={character} search="" t={t} />);
 
     await user.click(screen.getByLabelText(t.carousel.previous));
     expect(screen.getByText("Working for Crocodile.")).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("CharacterDetailsView", () => {
 
   it("loops from the last version back to the first on next", async () => {
     const user = userEvent.setup();
-    render(<CharacterDetailsView character={character} search="" t={t} />);
+    render(<CharacterDetailsView locale="en" character={character} search="" t={t} />);
 
     // Default focus is the last (most recent) version — one more "next" wraps to the first.
     await user.click(screen.getByLabelText(t.carousel.next));
@@ -64,7 +64,7 @@ describe("CharacterDetailsView", () => {
   });
 
   it("filters the carousel down to matching versions as the search prop changes", () => {
-    const { rerender } = render(<CharacterDetailsView character={character} search="" t={t} />);
+    const { rerender } = render(<CharacterDetailsView locale="en" character={character} search="" t={t} />);
 
     expect(screen.getByText("Miss All Sunday")).toBeInTheDocument();
     expect(screen.getByText("Nico Robin")).toBeInTheDocument();
@@ -73,14 +73,14 @@ describe("CharacterDetailsView", () => {
     // The search field itself lives in CharacterModal now (next to the character's name) —
     // this component just reacts to whatever `search` it's handed, so a prop change stands
     // in for the user typing.
-    rerender(<CharacterDetailsView character={character} search="miss all sunday" t={t} />);
+    rerender(<CharacterDetailsView locale="en" character={character} search="miss all sunday" t={t} />);
 
     expect(screen.getByText("Miss All Sunday")).toBeInTheDocument();
     expect(screen.queryByText("Nico Robin")).not.toBeInTheDocument();
   });
 
   it("shows the no-results copy when nothing matches the search", () => {
-    render(<CharacterDetailsView character={character} search="nobody like this" t={t} />);
+    render(<CharacterDetailsView locale="en" character={character} search="nobody like this" t={t} />);
 
     expect(screen.getByText(t.carousel.noResults)).toBeInTheDocument();
     expect(screen.queryByText("Miss All Sunday")).not.toBeInTheDocument();
