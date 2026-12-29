@@ -5,6 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
 // isn't there. The browser is Playwright's own bundle, pinned to the installed
 // @playwright/test version: `npx playwright install chromium` once per machine, and again
 // after upgrading that package.
+const CI = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
@@ -18,12 +20,17 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: "list",
+  // A machine shared with others, and no graphics card: a second chance there, with a trace of what went on.
+  // Here a test that fails now and then should be seen failing.
+  retries: CI ? 1 : 0,
+  forbidOnly: CI,
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
   },
   webServer: {
-    command: "npm run dev",
+    // What goes online, already built by then. Here, whatever is being worked on.
+    command: CI ? "npm start" : "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 60_000,

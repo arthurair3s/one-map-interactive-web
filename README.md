@@ -46,6 +46,20 @@ hot reload, though — for active development, `npm run dev` above is still the 
 
 See `.env.example` for the local-dev and production (Railway) values.
 
+## Tests
+
+```bash
+npm test          # unit tests (Vitest)
+npm run test:e2e  # in a browser (Playwright), over the real API — see playwright.config.ts for what it needs
+```
+
+`.github/workflows/tests.yml` runs them on every push to `main` and on every pull request:
+
+- **Lint and unit tests**
+- **End to end** — the production build, over the API that's on the `main` of its repository, with its seed.
+
+Vercel builds every push to `main`. For it to wait for these before putting it online, both have to be picked in the project's **Deployment Checks** ([docs](https://vercel.com/docs/deployment-checks)). They're picked by name, so renaming one means picking it again.
+
 ## Project structure
 
 ```

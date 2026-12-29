@@ -1,0 +1,77 @@
+# Vercel builds every push to main, but only puts it online once the two jobs below pass ("Deployment Checks", in the
+# project's settings). They're chosen there by name: renaming one here means choosing it again there.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  # The production build, in a browser, over the real API with its seed. The build also checks the types.
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: onepiecemap
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # What's on its main is what the site will find online.
+      - uses: actions/checkout@v7
+        with:
+          repository: arthurair3s/one-map-interactive-api
+          path: .api
+      - name: Build the API
+        run: docker build -t api .api
+      - name: Start the API
+        run: |
+          docker run -d --name api --network host \
+            -e ASPNETCORE_ENVIRONMENT=Development \
+            -e "ConnectionStrings__DefaultConnection=Host=localhost;Database=onepiecemap;Username=postgres;Password=postgres" \
+            api
+          curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/ready
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - name: What the API said
+        if: failure()
+        run: docker logs api
+      # Open with: npx playwright show-trace trace.zip
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore
