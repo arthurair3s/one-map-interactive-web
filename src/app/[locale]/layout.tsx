@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { ModalRouter } from "@/components/map/ModalRouter";
 import { MapCanvasLoader } from "@/components/map/MapCanvasLoader";
+import { ThemeKeeper } from "@/components/ui/ThemeKeeper";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { Providers } from "./providers";
@@ -30,8 +31,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   }
 
   return (
-    <html lang={locale} className="h-full">
+    // The theme is written on <html> before React gets here (ThemeKeeper).
+    <html lang={locale} className="h-full" suppressHydrationWarning>
       <body className="h-full">
+        <ThemeKeeper />
         <Providers locale={locale} t={getDictionary(locale)}>
           <main className="relative h-dvh w-full overflow-hidden">
             <MapCanvasLoader />

@@ -1,35 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { chooseTheme, currentTheme } from "@/lib/theme";
 
-type Theme = "light" | "dark";
-
-// Safe to read at init because this whole subtree is client-only (the map is
-// imported with ssr:false), so there is no server render to mismatch against.
-function readStoredTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark" || stored === "light") return stored;
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-/** Writes data-theme on <html>, which is exactly what the token blocks in
- *  globals.css key off — no component knows about themes. */
 export function ThemeToggle() {
   const { t } = useI18n();
-  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+  // Safe to read at init: this only ever mounts in the browser, when the settings panel is opened.
+  const [theme, setTheme] = useState(currentTheme);
 
-  // Pushing the choice out to the DOM and localStorage — syncing an external
-  // system, which is what effects are actually for.
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggle = () => setTheme((current) => (current === "dark" ? "light" : "dark"));
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    chooseTheme(next);
+    setTheme(next);
+  };
 
   const label = theme === "dark" ? t.theme.toLight : t.theme.toDark;
 
