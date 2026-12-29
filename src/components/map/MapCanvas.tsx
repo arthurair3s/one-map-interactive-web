@@ -8,6 +8,7 @@ import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 import { resolveArcOrder } from "@/lib/arcs";
+import { matches } from "@/lib/search";
 import { hasWebGL } from "@/lib/webgl";
 import type { WikiMapItem } from "@/types/wiki";
 import { MapHeader } from "@/components/ui/MapHeader";
@@ -93,10 +94,7 @@ export function MapCanvas() {
     [islands, terrains, effectiveArcOrder],
   );
   // The search picks names, not islands: typing shouldn't make anything disappear.
-  const namedIslands = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return query === "" ? knownIslands : knownIslands.filter((island) => island.name.toLowerCase().includes(query));
-  }, [knownIslands, search]);
+  const namedIslands = useMemo(() => knownIslands.filter(({ name }) => matches(search, name)), [knownIslands, search]);
 
   // Frame the whole route once, on first-ever load. Afterwards the view belongs to the
   // user — refitting on every timeline drag would yank the camera out from under them,
@@ -112,19 +110,13 @@ export function MapCanvas() {
 
   const modalOpen = modalAt(pathname) !== null;
 
-  // Both keep their identity while nothing they depend on changes: MapScene goes by it to stay put.
-  const selectIsland = useCallback((island: WikiMapItem) => {
+  // These keep their identity while nothing they depend on changes: MapScene goes by it to stay put.
+  const goToIsland = useCallback((island: WikiMapItem) => {
     flyTo(island.coordinates, islandSpot(island).box);
+    setSelectedId(island.id);
+  }, [flyTo]);
 
-    // First click just marks the island (pin + camera pan) — a tap on the map
-    // shouldn't jump straight into a modal. Only a second click on the island
-    // that's already marked opens it; clicking a different island re-targets
-    // instead of opening, so the ritual is per-island, not a global toggle.
-    if (selectedId !== island.id) {
-      setSelectedId(island.id);
-      return;
-    }
-
+  const openIsland = useCallback((island: WikiMapItem) => {
     // One island open at a time. The modal's scrim already blocks map clicks,
     // so this normally can't fire while open — but a deep link or a
     // programmatic jump could, and push would bury the map under two modals,
@@ -135,12 +127,30 @@ export function MapCanvas() {
     } else {
       router.push(href);
     }
-  }, [flyTo, selectedId, locale, effectiveArcOrder, modalOpen, router]);
+  }, [locale, effectiveArcOrder, modalOpen, router]);
+
+  // First click just marks the island (pin + camera pan) — a tap on the map
+  // shouldn't jump straight into a modal. Only a second click on the island
+  // that's already marked opens it; clicking a different island re-targets
+  // instead of opening, so the ritual is per-island, not a global toggle.
+  const selectIsland = useCallback((island: WikiMapItem) => {
+    goToIsland(island);
+    if (selectedId === island.id) openIsland(island);
+  }, [goToIsland, openIsland, selectedId]);
 
   const showLand = useCallback((terrain: Terrain) => {
     const [x, , z] = terrain.position;
     flyTo({ x, z }, landSpot(terrain).box);
   }, [flyTo]);
+
+  // Only what the reader knows, like the names on the map: the rest would tell what's ahead.
+  const places = useMemo(
+    () => [
+      ...knownTerrains.map((terrain) => ({ id: terrain.slug, name: terrain.name[locale], goTo: () => showLand(terrain) })),
+      ...knownIslands.map((island) => ({ id: island.slug, name: island.name, goTo: () => goToIsland(island), open: () => openIsland(island) })),
+    ],
+    [knownTerrains, knownIslands, locale, showLand, goToIsland, openIsland],
+  );
 
   if (!hasWebGL()) {
     return (
@@ -217,7 +227,7 @@ export function MapCanvas() {
 
       <CloudsLayer />
 
-      <MapHeader search={search} onSearchChange={setSearch} />
+      <MapHeader places={places} search={search} onSearchChange={setSearch} />
       <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
       <Timeline arcs={arcList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
     </div>

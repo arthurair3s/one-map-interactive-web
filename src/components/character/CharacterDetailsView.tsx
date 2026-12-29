@@ -4,6 +4,7 @@ import { Carousel } from "@/components/shared/Carousel";
 import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Dictionary } from "@/i18n/dictionary";
+import { matches } from "@/lib/search";
 import type { CharacterDetails, CharacterVersionDetails } from "@/types/wiki";
 
 /** Carousel of every CharacterVersion reached so far (design-system.md §3.3), one card
@@ -24,11 +25,7 @@ export function CharacterDetailsView({
     return <p className="text-[13px] text-text-mute">{t.character.noVersions}</p>;
   }
 
-  const query = search.trim().toLowerCase();
-  const filtered = character.versions.filter(
-    (version) =>
-      version.alias.toLowerCase().includes(query) || version.epithet.toLowerCase().includes(query),
-  );
+  const filtered = character.versions.filter(({ alias, epithet }) => matches(search, alias, epithet));
 
   return (
     <div className="flex flex-col gap-4">

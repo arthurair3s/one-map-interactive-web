@@ -69,6 +69,16 @@ describe("CollapsibleSearchField", () => {
     window.removeEventListener("keydown", onKey);
   });
 
+  it("opens again with the old text selected, so typing starts over", async () => {
+    const user = userEvent.setup();
+    render(<Controlled initial="nami" />);
+
+    await user.click(screen.getByRole("button", { name: "Search characters…" }));
+    await user.keyboard("zoro");
+
+    expect(screen.getByPlaceholderText("Search characters…")).toHaveValue("zoro");
+  });
+
   it("clicking outside collapses but keeps the search text applied", async () => {
     const user = userEvent.setup();
     render(

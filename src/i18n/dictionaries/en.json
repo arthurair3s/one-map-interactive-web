@@ -8,7 +8,10 @@
     "error": "Couldn't reach the API.",
     "retry": "Try again",
     "noWebGL": "This browser couldn't open the 3D map. Turn on hardware acceleration in its settings, or try another browser.",
-    "allSagas": "All sagas"
+    "allSagas": "All sagas",
+    "open": "Open",
+    "noPlaces": "No place by that name around here.",
+    "places": "Places"
   },
   "theme": {
     "toLight": "Switch to light theme",

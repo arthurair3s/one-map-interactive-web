@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { SearchField, SearchIcon } from "@/components/shared/SearchField";
 
 /** Icon-only by default — click reveals the SearchField, autofocused. Used everywhere a
@@ -18,34 +18,49 @@ export function CollapsibleSearchField({
   onChange,
   placeholder,
   ariaLabel,
+  results,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   ariaLabel: string;
+  /** For a search that lists what it finds: the list, shown under the field while it's open, and what the
+   *  field needs to work with it. Both get the way to close it all. */
+  results?: (collapse: () => void) => { list: ReactNode; inputProps: ComponentProps<"input"> };
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [focusIcon, setFocusIcon] = useState(false);
 
-  const collapse = useCallback(() => setIsOpen(false), []);
-  const collapseAndClear = useCallback(() => {
+  const collapse = useCallback(() => {
+    // The field takes the focus away with it: whoever was typing goes on from the icon, not from the
+    // top of the page.
+    setFocusIcon(document.activeElement?.getAttribute("type") === "search");
     setIsOpen(false);
-    onChange("");
-  }, [onChange]);
+  }, []);
+
+  // Once, when it opens: selecting again would have each letter typed replace the one before.
+  useEffect(() => {
+    inputRef.current?.focus();
+    // So that typing starts over when something was left from before.
+    inputRef.current?.select();
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
-    inputRef.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
-      collapseAndClear();
+      collapse();
+      onChange("");
     };
     const onMouseDown = (event: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        collapse();
+        // The focus goes where the click went.
+        setFocusIcon(false);
+        setIsOpen(false);
       }
     };
 
@@ -56,12 +71,13 @@ export function CollapsibleSearchField({
       window.removeEventListener("keydown", onKey, { capture: true });
       window.removeEventListener("mousedown", onMouseDown);
     };
-  }, [isOpen, collapse, collapseAndClear]);
+  }, [isOpen, collapse, onChange]);
 
   if (!isOpen) {
     return (
       <button
         type="button"
+        autoFocus={focusIcon}
         onClick={() => setIsOpen(true)}
         aria-label={ariaLabel}
         title={ariaLabel}
@@ -72,9 +88,12 @@ export function CollapsibleSearchField({
     );
   }
 
+  const { list, inputProps } = results?.(collapse) ?? {};
+
   return (
-    <div ref={wrapperRef} className="w-full max-w-[220px]">
-      <SearchField ref={inputRef} value={value} onChange={onChange} placeholder={placeholder} ariaLabel={ariaLabel} />
+    <div ref={wrapperRef} className="relative w-full max-w-[220px]">
+      <SearchField ref={inputRef} value={value} onChange={onChange} placeholder={placeholder} ariaLabel={ariaLabel} inputProps={inputProps} />
+      {list}
     </div>
   );
 }

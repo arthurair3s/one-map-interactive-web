@@ -6,6 +6,7 @@ import { Portrait } from "@/components/shared/Portrait";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import { matches } from "@/lib/search";
 import type { CharacterAppearance } from "@/types/wiki";
 
 /** Its own screen (design-system.md §3.2's 3-level breadcrumb: island › characters ›
@@ -35,12 +36,7 @@ export function IslandCharactersView({
 
   // Filters the carousel down to matches, not just jumping focus to the first one — the
   // user's explicit call, over a "jump to first match, keep the rest" search.
-  const query = search.trim().toLowerCase();
-  const filtered = characters.filter(
-    (character) =>
-      character.name.toLowerCase().includes(query) ||
-      character.epithet.toLowerCase().includes(query),
-  );
+  const filtered = characters.filter(({ name, epithet }) => matches(search, name, epithet));
 
   return (
     <div className="flex flex-col gap-4">

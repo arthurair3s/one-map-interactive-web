@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ComponentProps } from "react";
 
 export function SearchIcon({ className }: { className?: string }) {
   return (
@@ -26,12 +26,13 @@ export function SearchIcon({ className }: { className?: string }) {
  *  CollapsibleSearchField) can focus it the moment it becomes visible. */
 export const SearchField = forwardRef<
   HTMLInputElement,
-  { value: string; onChange: (value: string) => void; placeholder: string; ariaLabel: string }
->(function SearchField({ value, onChange, placeholder, ariaLabel }, ref) {
+  { value: string; onChange: (value: string) => void; placeholder: string; ariaLabel: string; inputProps?: ComponentProps<"input"> }
+>(function SearchField({ value, onChange, placeholder, ariaLabel, inputProps }, ref) {
   return (
     <label className="flex h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5">
       <SearchIcon className="shrink-0 text-text-mute" />
       <input
+        {...inputProps}
         ref={ref}
         type="search"
         value={value}
