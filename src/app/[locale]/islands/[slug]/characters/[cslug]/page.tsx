@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
+import { metadataOrDefault } from "@/lib/metadata";
 import { getArcs, getCharacterDetails, getMap } from "@/services/wikiService";
 
-/** Resolves which arc to use for the OG image — off the parent island's first
+/** Resolves which arc to read the character's name at — off the parent island's first
  *  appearance, the same spoiler-safe default CharacterModal falls back to on the client
  *  when the URL carries no `?arc=` (frontend-planning.md §2.1). Metadata-only; the page
  *  itself renders nothing (see doc comment below). */
@@ -25,19 +26,15 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  const resolved = await resolveArc(slug, locale);
-  if (!resolved) return {};
+  return metadataOrDefault(async () => {
+    const resolved = await resolveArc(slug, locale);
+    if (!resolved) return {};
 
-  const character = await getCharacterDetails(cslug, resolved.arcId, locale);
-  const lastVersion = character.versions.at(-1);
+    const { name } = await getCharacterDetails(cslug, resolved.arcId, locale);
 
-  return {
-    title: `${character.name} — One Piece Interactive Map`,
-    openGraph: {
-      title: character.name,
-      images: lastVersion?.imageUrl ? [lastVersion.imageUrl] : undefined,
-    },
-  };
+    // Shared with the picture of the map, like the island (see its page): portraits aren't published.
+    return { title: `${name} — One Piece Interactive Map` };
+  });
 }
 
 // See islands/[slug]/page.tsx's doc comment — same reasoning, two levels deeper.

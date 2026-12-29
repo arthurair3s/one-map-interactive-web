@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
+import { metadataOrDefault } from "@/lib/metadata";
 import { getMap } from "@/services/wikiService";
 
 export async function generateMetadata({
@@ -9,19 +10,17 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  const map = await getMap(locale);
-  const island = map.find((item) => item.slug === slug);
+  return metadataOrDefault(async () => {
+    const map = await getMap(locale);
+    const island = map.find((item) => item.slug === slug);
 
-  if (!island) return {};
+    if (!island) return {};
 
-  return {
-    title: `${island.name} — One Piece Interactive Map`,
-    openGraph: {
-      title: island.name,
-      // The island's own artwork, already on the entity — no runtime image generation.
-      images: island.thumbnailUrl ? [island.thumbnailUrl] : undefined,
-    },
-  };
+    // Only the title: a link to it takes the title from here and the picture of the map from
+    // opengraph-image.jpg, next to the layout. An `openGraph` of its own would drop that picture, and
+    // the API's thumbnailUrl points to files that don't exist yet.
+    return { title: `${island.name} — One Piece Interactive Map` };
+  });
 }
 
 // The map + modal are rendered once, in the layout — ModalRouter reads this exact URL

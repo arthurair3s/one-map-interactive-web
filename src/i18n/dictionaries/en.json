@@ -7,6 +7,7 @@
     "loading": "Charting the seas…",
     "error": "Couldn't reach the API.",
     "retry": "Try again",
+    "noWebGL": "This browser couldn't open the 3D map. Turn on hardware acceleration in its settings, or try another browser.",
     "allSagas": "All sagas"
   },
   "theme": {

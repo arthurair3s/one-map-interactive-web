@@ -7,6 +7,7 @@ import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
 import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
+import { hasWebGL } from "@/lib/webgl";
 import type { WikiMapItem } from "@/types/wiki";
 import { MapHeader } from "@/components/ui/MapHeader";
 import { Timeline } from "@/components/ui/Timeline";
@@ -139,6 +140,14 @@ export function MapCanvas() {
     flyTo({ x, z }, landSpot(terrain).box);
   }, [flyTo]);
 
+  if (!hasWebGL()) {
+    return (
+      <Centered>
+        <p className="text-text-soft">{t.map.noWebGL}</p>
+      </Centered>
+    );
+  }
+
   if (map.isPending || arcs.isPending) {
     return <Centered>{t.map.loading}</Centered>;
   }
@@ -215,8 +224,9 @@ export function MapCanvas() {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-ground text-[13px] text-text-mute">
-      {children}
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-ground p-6 text-center text-[13px] text-text-mute">
+      {/* Narrow enough for a longer message to stay readable. */}
+      <div className="flex max-w-sm flex-col items-center">{children}</div>
     </div>
   );
 }

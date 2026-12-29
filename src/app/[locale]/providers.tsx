@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import { worthRetrying } from "@/services/wikiService";
 
 export function Providers({
   locale,
@@ -25,6 +26,7 @@ export function Providers({
             // every window focus would be pure noise.
             staleTime: 5 * 60 * 1000,
             refetchOnWindowFocus: false,
+            retry: worthRetrying,
           },
         },
       }),

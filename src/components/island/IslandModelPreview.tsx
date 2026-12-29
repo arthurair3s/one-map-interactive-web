@@ -4,6 +4,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { ISLAND_WORLD_RADIUS, IslandModel } from "@/components/map/IslandNode";
 import { StoryArc } from "@/components/map/storyArc";
+import { hasWebGL } from "@/lib/webgl";
 
 // Closer than the map's distant isometric camera, but the default still has to fit the
 // *whole* island in frame — the user's explicit call, after the first version's default
@@ -30,6 +31,9 @@ const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
  * underneath and finding the flat, unmodeled underside of the island.
  */
 export function IslandModelPreview({ modelUrl, activeArcOrder }: { modelUrl?: string | null; activeArcOrder: number | null }) {
+  // The map underneath already says why. The rest of the page reads fine without it.
+  if (!hasWebGL()) return null;
+
   return (
     <div className="h-80 w-full touch-none">
       <Canvas

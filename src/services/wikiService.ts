@@ -12,6 +12,17 @@ import type { CharacterDetails, IslandDetails, WikiArc, WikiMapItem, WikiSaga } 
 // not the api container, so a server-side fetch to it fails with ECONNREFUSED.
 const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
+class ApiError extends Error {
+  constructor(path: string, readonly status: number) {
+    super(`GET ${path} failed with ${status}`);
+  }
+}
+
+/** Whether to ask again after a failure. Not when the API answered that it isn't there, or that the
+ *  question is wrong: it'd say the same, and the reader would wait for nothing. */
+export const worthRetrying = (failures: number, error: unknown) =>
+  failures < 3 && !(error instanceof ApiError && error.status < 500);
+
 async function get<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
   const query = new URLSearchParams();
 
@@ -25,7 +36,7 @@ async function get<T>(path: string, params: Record<string, string | number | und
   const response = await fetch(`${API_URL}${path}${suffix}`);
 
   if (!response.ok) {
-    throw new Error(`GET ${path} failed with ${response.status}`);
+    throw new ApiError(path, response.status);
   }
 
   return response.json();

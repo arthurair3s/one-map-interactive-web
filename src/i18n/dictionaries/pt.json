@@ -7,6 +7,7 @@
     "loading": "Traçando as cartas náuticas…",
     "error": "Não foi possível alcançar a API.",
     "retry": "Tentar novamente",
+    "noWebGL": "Este navegador não conseguiu abrir o mapa em 3D. Ative a aceleração de hardware nas configurações dele, ou tente outro navegador.",
     "allSagas": "Todas as sagas"
   },
   "theme": {

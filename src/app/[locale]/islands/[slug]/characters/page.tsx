@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { metadataOrDefault } from "@/lib/metadata";
 import { getMap } from "@/services/wikiService";
 
 export async function generateMetadata({
@@ -10,14 +11,16 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  const map = await getMap(locale);
-  const island = map.find((item) => item.slug === slug);
+  return metadataOrDefault(async () => {
+    const map = await getMap(locale);
+    const island = map.find((item) => item.slug === slug);
 
-  if (!island) return {};
+    if (!island) return {};
 
-  const t = getDictionary(locale);
+    const t = getDictionary(locale);
 
-  return { title: `${t.island.characters} — ${island.name} — One Piece Interactive Map` };
+    return { title: `${t.island.characters} — ${island.name} — One Piece Interactive Map` };
+  });
 }
 
 // See islands/[slug]/page.tsx's doc comment — same reasoning, one level deeper.
