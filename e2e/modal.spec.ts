@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 for (const path of ["/en/islands/shells-town?arc=1", "/en/islands/shells-town/characters?arc=1", "/en/islands/shells-town/characters/zoro?arc=1"]) {
   test(`Tab never reaches the map under the modal: ${path}`, async ({ page }) => {
     await page.goto(path);
+    // Next's own button, there only in development: Tab stops at it too, and its tooltip takes the first Escape.
+    await page.addStyleTag({ content: "nextjs-portal { display: none }" });
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("canvas").first()).toBeVisible();
