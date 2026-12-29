@@ -65,8 +65,10 @@ export const EAST_BLUE: Stage = {
     edges: { west: -5300, east: EAST + 620, north: NORTH, south: SOUTH_BELT.south },
     cliffs: WEST + 16,
   },
-  // Further south than the stage goes: the limits stop the view right at the second belt.
-  opening: [{ x: -4640, z: 7000 }, { x: EAST + 390, z: 0 }],
+  // Further south than the stage goes: the limits stop the view right at the second belt. And closer to the west
+  // than to the east: a screen that fits the stage from north to south may not fit it from side to side, and it's
+  // the Reverse Mountain that has to be there.
+  opening: [{ x: -5110, z: 7000 }, { x: EAST - 1000, z: 0 }],
   barriers: [
     { slug: "red-line", modelPath: "/models/red-line.glb", position: [-3492.1, 0, -2018.3] },
     { slug: "reverse-mountain", modelPath: "/models/reverse-mountain.glb", position: [-3494.7, 0, 2192.3] },
@@ -126,9 +128,10 @@ export function clampToLimits({ x, z, height }: CameraTarget, aspect: number, li
   };
 }
 
-/** The height from which a view is as wide as the stage. Any further back there'd be nothing new on the
- *  sides, only more empty sea in the north. */
-export const highestView = (aspect: number, { west, east }: SeaArea) => (east - west) / (2 * REACH.side * aspect);
+/** The highest view with nothing but the stage in it. Any further back it would be wider than the stage, or
+ *  deeper, and what's left over would be a band of empty sea above the last islands. */
+export const highestView = (aspect: number, { west, east, north, south }: SeaArea) =>
+  Math.min((east - west) / (2 * REACH.side * aspect), (south - north) / (REACH.far + REACH.near));
 
 export const clampToStage = (target: CameraTarget, aspect: number) => {
   const { limits } = STAGE;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToLimits, clampToStage, cliffsAt, highestView } from "./stage";
+import { clampToLimits, clampToStage, cliffsAt, highestView, STAGE } from "./stage";
 
 const limits = { west: -1000, east: 1000, north: -800, south: 800 };
 
@@ -47,9 +47,27 @@ describe("clampToLimits", () => {
 });
 
 describe("highestView", () => {
-  it("is the height that shows the stage from side to side, lower on a wider screen", () => {
-    for (const aspect of [0.6, 1.6, 2.1]) expect(highestView(aspect, limits) * 2 * 0.455 * aspect).toBeCloseTo(2000);
-    expect(highestView(2.1, limits)).toBeLessThan(highestView(1.6, limits));
+  const deep = { ...limits, north: -8000 };
+
+  it("shows the stage from side to side on a wide screen, lower the wider it is", () => {
+    for (const aspect of [1.6, 2.1]) expect(highestView(aspect, deep) * 2 * 0.455 * aspect).toBeCloseTo(2000);
+    expect(highestView(2.1, deep)).toBeLessThan(highestView(1.6, deep));
+  });
+
+  it("shows it from north to south when that takes less height", () => {
+    for (const aspect of [0.5, 1]) expect(highestView(aspect, limits) * (0.782 + 0.447)).toBeCloseTo(1600);
+  });
+
+  it("never leaves a band of empty sea above the last islands, on any screen", () => {
+    const { north } = STAGE.limits.edges;
+
+    for (const aspect of [0.46, 0.75, 1.33, 1.6, 1.78, 2, 2.4, 3.5]) {
+      for (const height of [90, 1500, 6000, 9300]) {
+        const view = clampToStage({ x: 0, z: -9000, height }, aspect);
+
+        expect(view.z - view.height * 0.782).toBeGreaterThanOrEqual(north - 0.001);
+      }
+    }
   });
 
   it("is as far back as the camera goes", () => {
