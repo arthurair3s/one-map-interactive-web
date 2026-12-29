@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Kauffer Hand — 18th-century cartography hand (CC0, kmalexander.com), used only for
-   island names on the map itself, never for UI chrome (that stays Inter/sans, per the
-   design system §1.2). A plain @font-face, not next/font: this is the one place a
+   island names on the map itself, never for UI chrome (that stays in the system's own
+   font, design system §1.2). A plain @font-face, not next/font: this is the one place a
    single decorative local font is loaded, doesn't need the app-wide font pipeline. */
 @font-face {
   font-family: "Kauffer Hand";
@@ -10,7 +10,7 @@
   font-display: swap;
 }
 
-/* Design System v1 — ver docs/design-system.md e docs/Design System - One Piece Map.dc.html.
+/* Design System v1 — ver docs/design-system.md, no repositório de documentação.
    Toda cor da interface sai daqui. Nenhum componente escreve hex direto: trocar a paleta
    inteira deve ser editar este bloco e mais nada. */
 
@@ -66,42 +66,8 @@
   --shadow-panel: 0 4px 24px rgb(0 0 0 / 0.12);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --primary-50: #10243c;
-    --primary-100: #16324f;
-    --primary-600: #2f87d9;
-
-    --accent-100: #3a1717;
-    --accent-700: #dd6464;
-
-    --n-0: #0b1220;
-    --n-50: #121a2b;
-    --n-200: #26314a;
-    --n-400: #7784a0;
-    --n-700: #b8c0d1;
-    --n-900: #edf0f5;
-
-    --success: #3da661;
-    --success-bg: #12301f;
-    --warning: #d9932a;
-    --warning-bg: #33260f;
-    --danger: #d9635d;
-    --danger-bg: #351616;
-
-    --ground: #0b1220;
-    --surface: #121a2b;
-
-    --chrome: rgb(18 26 43 / 0.92);
-    --chrome-border: rgb(255 255 255 / 0.1);
-
-    --scrim: rgb(0 0 0 / 0.6);
-
-    --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4);
-    --shadow-panel: 0 4px 24px rgb(0 0 0 / 0.5);
-  }
-}
-
+/* The only dark palette there is. Whether it applies is decided in lib/theme.ts, that writes data-theme on
+   <html> before the first paint: the reader's choice or, without one, the system's. */
 :root[data-theme="dark"] {
   --primary-50: #10243c;
   --primary-100: #16324f;
@@ -180,7 +146,7 @@
   /* motion — 120 hover, 200 dropdown, 280 painel */
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* fonte de cena — só nomes de ilha no mapa, nunca UI (font-sans continua Inter) */
+  /* fonte de cena — só nomes de ilha no mapa, nunca UI (font-sans, a do sistema) */
   --font-map: "Kauffer Hand", ui-serif, Georgia, serif;
 }
 

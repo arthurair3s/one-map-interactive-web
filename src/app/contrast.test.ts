@@ -12,8 +12,7 @@ function tokensOf(selector: string) {
 }
 
 const light = tokensOf(":root");
-const chosenDark = tokensOf(':root[data-theme="dark"]');
-const themes = { light, dark: { ...light, ...chosenDark } as Record<string, string> };
+const themes = { light, dark: { ...light, ...tokensOf(':root[data-theme="dark"]') } as Record<string, string> };
 
 /** How much light a color gives off, and how far apart two of them are: from 1 to 21 (WCAG 2). */
 function luminance(hex: string) {
@@ -50,8 +49,10 @@ describe.each(Object.entries(themes))("%s theme", (_, tokens) => {
   });
 });
 
-it("the dark theme is the same, chosen by the reader or by the system", () => {
-  expect(tokensOf(':root:not([data-theme="light"])')).toEqual(chosenDark);
+// There used to be two, one for the reader's choice and one for the system's, to be changed together.
+it("there's a single dark palette", () => {
+  expect(css).not.toContain("prefers-color-scheme");
+  expect(css.match(/--surface:/g)).toHaveLength(2);
 });
 
 // Tailwind has a palette of its own, that knows nothing of these tokens nor of the dark theme.
