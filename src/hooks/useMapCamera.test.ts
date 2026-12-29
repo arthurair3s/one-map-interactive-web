@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOV_DEG, useMapCamera } from "./useMapCamera";
 
 // Default viewport before `attach` is ever called (no ResizeObserver involved —
@@ -115,6 +115,75 @@ describe("useMapCamera", () => {
     expect(target.x).toBeCloseTo(-10 * unit, 5);
     expect(target.z).toBeCloseTo(20 * unit, 5);
     expect(JSON.parse(sessionStorage.getItem("one-map:camera")!)).toEqual(target);
+  });
+
+  describe("zooming by hand", () => {
+    beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
+    afterEach(() => vi.unstubAllGlobals());
+
+    const heightOf = (result: { current: ReturnType<typeof useMapCamera> }) => result.current.headingRef.current.target.height;
+
+    function wheelOver() {
+      const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+      const node = document.createElement("div");
+      result.current.attach(node);
+      const wheel = (event: WheelEventInit) => node.dispatchEvent(new WheelEvent("wheel", { cancelable: true, ...event }));
+
+      return { result, wheel };
+    }
+
+    // Far up, the same pinch used to move the camera 60 units out of thousands: nothing, to the eye.
+    it.each([400, 8000])("fingers twice as far apart bring the map twice as close, from height %i", (height) => {
+      sessionStorage.setItem("one-map:camera", JSON.stringify({ x: 0, z: 0, height }));
+      const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+      const fingers = (gap: number) =>
+        ({ touches: [{ clientX: 100, clientY: 100 }, { clientX: 100, clientY: 100 + gap }] }) as unknown as React.TouchEvent;
+
+      result.current.handlers.onTouchStart(fingers(100));
+      for (let gap = 110; gap <= 200; gap += 10) result.current.handlers.onTouchMove(fingers(gap));
+      expect(heightOf(result)).toBeCloseTo(height / 2, 5);
+
+      for (let gap = 190; gap >= 100; gap -= 10) result.current.handlers.onTouchMove(fingers(gap));
+      expect(heightOf(result)).toBeCloseTo(height, 5);
+    });
+
+    it("fingers on the very same point don't break the view", () => {
+      const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+      const fingers = (gap: number) =>
+        ({ touches: [{ clientX: 100, clientY: 100 }, { clientX: 100, clientY: 100 + gap }] }) as unknown as React.TouchEvent;
+
+      result.current.handlers.onTouchStart(fingers(0));
+      result.current.handlers.onTouchMove(fingers(50));
+      result.current.handlers.onTouchMove(fingers(0));
+
+      expect(Number.isFinite(heightOf(result))).toBe(true);
+    });
+
+    it("a notch of a mouse wheel takes one step, in pixels or in lines, however fast it spins", () => {
+      const { result, wheel } = wheelOver();
+
+      wheel({ deltaY: 100 });
+      expect(heightOf(result)).toBeCloseTo(DEFAULT_HEIGHT * 1.08, 5);
+      wheel({ deltaY: -3, deltaMode: WheelEvent.DOM_DELTA_LINE });
+      expect(heightOf(result)).toBeCloseTo(DEFAULT_HEIGHT, 5);
+      wheel({ deltaY: -900 });
+      expect(heightOf(result)).toBeCloseTo(DEFAULT_HEIGHT / 1.08, 5);
+    });
+
+    // A trackpad sends dozens of tiny events, and each one used to count as a whole notch.
+    it("a trackpad zooms by how far the fingers went, not by how many events it sends", () => {
+      const { result, wheel } = wheelOver();
+
+      for (let i = 0; i < 25; i++) wheel({ deltaY: -4 });
+      expect(heightOf(result)).toBeCloseTo(DEFAULT_HEIGHT / 1.08, 5);
+    });
+
+    it("sliding sideways on a trackpad doesn't zoom", () => {
+      const { result, wheel } = wheelOver();
+
+      wheel({ deltaX: 40, deltaY: 0 });
+      expect(heightOf(result)).toBe(DEFAULT_HEIGHT);
+    });
   });
 
   it("fitTo centres the target on the bounding box of the given points", () => {

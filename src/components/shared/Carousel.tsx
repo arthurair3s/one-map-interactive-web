@@ -142,9 +142,10 @@ export function Carousel<T>({ items, getKey, renderItem, startIndex = 0, ariaLab
   );
 
   // Arrow keys, same spirit as Esc-closes-modal elsewhere in this app — a carousel is
-  // navigable content, not just a drag surface.
+  // navigable content, not just a drag surface. In a text field they move the cursor instead.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if ((event.target as Element).closest?.("input, textarea, select")) return;
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     };

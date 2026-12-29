@@ -123,6 +123,20 @@ describe("Carousel", () => {
     expect(charlie).toHaveTextContent("Charlie — focused");
   });
 
+  it("the arrow keys move it, except while typing: there they belong to the text", async () => {
+    const user = userEvent.setup();
+    renderCarousel(0);
+    render(<input aria-label="search" defaultValue="zoro" />);
+
+    await user.click(screen.getByLabelText("search"));
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByTestId("item-Alpha")).toHaveTextContent("— focused");
+
+    await user.click(document.body);
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByTestId("item-Bravo")).toHaveTextContent("— focused");
+  });
+
   it("recomposes when the item list changes (e.g. a search filter), resetting to the first item", () => {
     const { rerender } = renderCarousel(2); // starts focused on Charlie
     expect(screen.getByTestId("item-Charlie")).toHaveTextContent("focused");

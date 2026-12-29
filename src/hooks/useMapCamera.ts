@@ -41,6 +41,20 @@ function visibleWorldHeight(height: number) {
   return 2 * height * Math.tan(((FOV_DEG * Math.PI) / 180) / 2);
 }
 
+/** How much one notch of a mouse wheel changes the height. */
+const WHEEL_STEP = 1.08;
+
+/**
+ * How far a wheel event goes, in notches of a mouse wheel. A mouse sends about 100 pixels per notch (Firefox,
+ * 3 lines); a trackpad, a stream of events of a few pixels each, that add up to how far the fingers went. A
+ * pinch on a trackpad comes as a wheel too, with ctrlKey and much smaller numbers. Never more than one, so a
+ * fast wheel doesn't leap.
+ */
+function wheelNotches({ deltaY, deltaMode, ctrlKey }: WheelEvent) {
+  const perNotch = deltaMode === WheelEvent.DOM_DELTA_PIXEL ? (ctrlKey ? 10 : 100) : deltaMode === WheelEvent.DOM_DELTA_LINE ? 3 : 1;
+  return Math.min(1, Math.max(-1, deltaY / perNotch));
+}
+
 const clampHeight = (h: number) => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, h));
 
 /** Keeps a view inside whatever the map allows; `aspect` is the screen's width over its height. */
@@ -139,7 +153,7 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
       event.preventDefault();
       move((prev) => ({
         ...prev,
-        height: clampHeight(prev.height + (event.deltaY > 0 ? 1 : -1) * prev.height * 0.08),
+        height: clampHeight(prev.height * WHEEL_STEP ** wheelNotches(event)),
       }));
       save();
     };
@@ -201,10 +215,14 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
     [movePan],
   );
 
+  /** Never 0: the zoom goes by how many times it grew. */
   const touchGap = (touches: React.TouchList) =>
-    Math.hypot(
-      touches[0].clientX - touches[1].clientX,
-      touches[0].clientY - touches[1].clientY,
+    Math.max(
+      1,
+      Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY,
+      ),
     );
 
   const onTouchStart = useCallback(
@@ -229,9 +247,10 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
 
       if (event.touches.length === 2 && pinchDistance.current !== null) {
         const gap = touchGap(event.touches);
-        const delta = gap - pinchDistance.current;
+        // By the ratio, so the map stays under the fingers from any height.
+        const ratio = pinchDistance.current / gap;
         pinchDistance.current = gap;
-        move((prev) => ({ ...prev, height: clampHeight(prev.height - delta * 0.6) }));
+        move((prev) => ({ ...prev, height: clampHeight(prev.height * ratio) }));
       }
     },
     [movePan, move],

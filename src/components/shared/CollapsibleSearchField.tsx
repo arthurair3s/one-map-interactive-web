@@ -11,7 +11,8 @@ import { SearchField, SearchIcon } from "@/components/shared/SearchField";
  *  icon again or clicking outside collapses the field but *keeps* whatever was typed (the
  *  filter stays applied — collapsing is a visual choice, not "forget what I searched").
  *  `Esc` collapses *and* clears, matching the "cancel" meaning Esc already has everywhere
- *  else in this app (closing a modal, for instance). */
+ *  else in this app (closing a modal, for instance) — and stops there: the modal around it
+ *  only closes on the next one. */
 export function CollapsibleSearchField({
   value,
   onChange,
@@ -38,7 +39,9 @@ export function CollapsibleSearchField({
     inputRef.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") collapseAndClear();
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      collapseAndClear();
     };
     const onMouseDown = (event: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -46,10 +49,11 @@ export function CollapsibleSearchField({
       }
     };
 
-    window.addEventListener("keydown", onKey);
+    // On the way down (capture), or the modal, listening since before this opened, would hear it first.
+    window.addEventListener("keydown", onKey, { capture: true });
     window.addEventListener("mousedown", onMouseDown);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, { capture: true });
       window.removeEventListener("mousedown", onMouseDown);
     };
   }, [isOpen, collapse, collapseAndClear]);

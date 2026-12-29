@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CollapsibleSearchField } from "./CollapsibleSearchField";
 
 function Controlled({ initial = "" }: { initial?: string }) {
@@ -49,6 +49,24 @@ describe("CollapsibleSearchField", () => {
     // Cleared, not just collapsed — reopen and check the value reset.
     await user.click(screen.getByRole("button", { name: "Search characters…" }));
     expect(screen.getByPlaceholderText("Search characters…")).toHaveValue("");
+  });
+
+  // Every modal closes on Escape, listening on the window since before the search was opened.
+  it("Escape in an open search is only for the search, the next one is for whatever is around it", async () => {
+    const user = userEvent.setup();
+    const closeModal = vi.fn();
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && closeModal();
+    window.addEventListener("keydown", onKey);
+    render(<Controlled />);
+    await user.click(screen.getByRole("button", { name: "Search characters…" }));
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByPlaceholderText("Search characters…")).not.toBeInTheDocument();
+    expect(closeModal).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(closeModal).toHaveBeenCalledOnce();
+    window.removeEventListener("keydown", onKey);
   });
 
   it("clicking outside collapses but keeps the search text applied", async () => {
