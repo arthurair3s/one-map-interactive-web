@@ -18,6 +18,8 @@ class ApiError extends Error {
   }
 }
 
+export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
+
 /** Whether to ask again after a failure. Not when the API answered that it isn't there, or that the
  *  question is wrong: it'd say the same, and the reader would wait for nothing. */
 export const worthRetrying = (failures: number, error: unknown) =>

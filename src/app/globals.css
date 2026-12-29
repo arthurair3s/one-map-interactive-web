@@ -221,7 +221,7 @@
    ::-webkit-scrollbar and scrollbar-color can't be expressed as Tailwind utilities, and
    this is the one file that already owns every color token, so a component-scoped style
    tag would just be duplicating var() references that already live here. Applied via
-   ScrollArea.tsx's `scroll-chrome` class. */
+   the `scroll-chrome` class, in Modal.tsx. */
 @layer utilities {
   .scroll-chrome {
     scrollbar-width: thin;

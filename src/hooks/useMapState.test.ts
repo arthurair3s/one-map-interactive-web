@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 // Imported after the mock so useMapState picks up the mocked next/navigation.
-const { useMapState, resolveArcOrder } = await import("./useMapState");
+const { useMapState } = await import("./useMapState");
 
 describe("useMapState", () => {
   beforeEach(() => {
@@ -42,30 +42,5 @@ describe("useMapState", () => {
 
     expect(replace).toHaveBeenCalledTimes(1);
     expect(replace.mock.calls[0][2]).toBe("/en?arc=9");
-  });
-});
-
-describe("resolveArcOrder", () => {
-  const arcs = [{ globalOrder: 1 }, { globalOrder: 2 }];
-
-  it("passes through null unchanged — no arc requested is not an error", () => {
-    expect(resolveArcOrder(null, arcs)).toBeNull();
-  });
-
-  it("passes through a requested order that matches a known arc", () => {
-    expect(resolveArcOrder(2, arcs)).toBe(2);
-  });
-
-  // The bug this guards against: a ?arc= from a stale bookmark/link — say, from before
-  // a reseed dropped the arc count — must not be treated as "resolved" just because it's
-  // a number. Passing it through as-is would leave a downstream arcId lookup unable to
-  // ever match, permanently disabling its query (stuck on a loading spinner forever,
-  // since a disabled query never reaches an error state on its own).
-  it("treats a requested order that matches no arc as absent, not as itself", () => {
-    expect(resolveArcOrder(6, arcs)).toBeNull();
-  });
-
-  it("treats an empty arc list as no match for any requested order", () => {
-    expect(resolveArcOrder(1, [])).toBeNull();
   });
 });

@@ -33,15 +33,3 @@ export function useMapState() {
 
   return { activeArcOrder, setActiveArcOrder };
 }
-
-/**
- * An `?arc=` value that doesn't match any known arc — a stale bookmark/browser-history
- * entry from before a reseed, a hand-edited URL — must not silently freeze downstream
- * `enabled: arcId !== null` queries forever (React Query has no "this will never resolve"
- * signal of its own; a disabled query just stays pending). Treating an unmatched value
- * the same as "no arc in the URL" lets the normal per-caller fallback take over instead.
- */
-export function resolveArcOrder(requestedOrder: number | null, arcs: { globalOrder: number }[]) {
-  if (requestedOrder === null) return null;
-  return arcs.some((arc) => arc.globalOrder === requestedOrder) ? requestedOrder : null;
-}

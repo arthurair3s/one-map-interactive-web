@@ -20,6 +20,9 @@
   "settings": {
     "label": "Configurações"
   },
+  "modal": {
+    "close": "Fechar"
+  },
   "status": {
     "Alive": "Vivo",
     "Deceased": "Morto",
@@ -39,7 +42,6 @@
     "noEvents": "Nada acontece aqui neste ponto da história.",
     "noCharacters": "Ninguém está nesta ilha ainda.",
     "searchCharacters": "Pesquisar personagens…",
-    "close": "Fechar",
     "backToMap": "Voltar ao mapa",
     "viewOnMap": "Ver no mapa",
     "loading": "Carregando ilha…",
@@ -52,7 +54,6 @@
     "viewVersions": "Ver versões",
     "loading": "Carregando personagem…",
     "notFound": "Personagem não encontrado.",
-    "noImage": "Sem imagem",
-    "close": "Fechar"
+    "noImage": "Sem imagem"
   }
 }

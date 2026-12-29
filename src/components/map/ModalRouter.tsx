@@ -4,9 +4,7 @@ import { usePathname } from "next/navigation";
 import { CharacterModal } from "@/components/character/CharacterModal";
 import { IslandCharactersModal } from "@/components/island/IslandCharactersModal";
 import { IslandModal } from "@/components/island/IslandModal";
-
-// /<locale>/islands/<slug>[/characters[/<cslug>]]
-const ISLAND_ROUTE = /^\/[^/]+\/islands\/([^/]+)(?:\/characters(?:\/([^/]+))?)?\/?$/;
+import { modalAt } from "./modalRoute";
 
 /**
  * Decides which modal (if any) sits over the map, purely from the current pathname —
@@ -26,15 +24,10 @@ const ISLAND_ROUTE = /^\/[^/]+\/islands\/([^/]+)(?:\/characters(?:\/([^/]+))?)?\
  * matches is the only one ever mounted; there's no second slot to fall out of sync with.
  */
 export function ModalRouter() {
-  const pathname = usePathname();
-  const match = pathname.match(ISLAND_ROUTE);
+  const open = modalAt(usePathname());
 
-  if (!match) return null;
-
-  const [, slug, cslug] = match;
-  const isCharactersRoute = pathname.includes("/characters");
-
-  if (cslug) return <CharacterModal islandSlug={slug} characterSlug={cslug} />;
-  if (isCharactersRoute) return <IslandCharactersModal islandSlug={slug} />;
-  return <IslandModal slug={slug} />;
+  if (!open) return null;
+  if (open.character) return <CharacterModal islandSlug={open.island} characterSlug={open.character} />;
+  if (open.characters) return <IslandCharactersModal islandSlug={open.island} />;
+  return <IslandModal slug={open.island} />;
 }

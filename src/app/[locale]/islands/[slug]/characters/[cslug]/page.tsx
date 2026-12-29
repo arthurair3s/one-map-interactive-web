@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
+import { arcToRead } from "@/lib/arcs";
 import { metadataOrDefault } from "@/lib/metadata";
 import { getArcs, getCharacterDetails, getMap } from "@/services/wikiService";
 
@@ -13,8 +14,7 @@ async function resolveArc(islandSlug: string, locale: Locale) {
 
   if (!island) return null;
 
-  const arc =
-    arcs.find((candidate) => candidate.globalOrder === island.firstAppearanceGlobalOrder) ?? arcs[0];
+  const arc = arcToRead(arcs, null, island);
 
   return arc ? { island, arcId: arc.id } : null;
 }

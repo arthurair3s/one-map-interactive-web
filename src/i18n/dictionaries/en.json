@@ -20,6 +20,9 @@
   "settings": {
     "label": "Settings"
   },
+  "modal": {
+    "close": "Close"
+  },
   "status": {
     "Alive": "Alive",
     "Deceased": "Deceased",
@@ -39,7 +42,6 @@
     "noEvents": "Nothing happens here at this point in the story.",
     "noCharacters": "Nobody is on this island yet.",
     "searchCharacters": "Search characters…",
-    "close": "Close",
     "backToMap": "Back to the map",
     "viewOnMap": "View on the map",
     "loading": "Loading island…",
@@ -52,7 +54,6 @@
     "viewVersions": "View versions",
     "loading": "Loading character…",
     "notFound": "Character not found.",
-    "noImage": "No image",
-    "close": "Close"
+    "noImage": "No image"
   }
 }

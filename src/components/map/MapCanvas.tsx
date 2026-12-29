@@ -4,9 +4,10 @@ import { Canvas } from "@react-three/fiber";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
-import { resolveArcOrder, useMapState } from "@/hooks/useMapState";
+import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
+import { resolveArcOrder } from "@/lib/arcs";
 import { hasWebGL } from "@/lib/webgl";
 import type { WikiMapItem } from "@/types/wiki";
 import { MapHeader } from "@/components/ui/MapHeader";
@@ -18,6 +19,7 @@ import { ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
 import { islandSpot, landSpot, MapLabels } from "./MapLabels";
 import { MapScene } from "./MapScene";
+import { modalAt } from "./modalRoute";
 import { SeaClock } from "./sea/seaTime";
 import { SlowFrames } from "./SlowFrames";
 import { cloudPatches } from "./spoilers";
@@ -108,7 +110,7 @@ export function MapCanvas() {
     fitTo([...STAGE.opening, ...map.data.map((island) => ({ x: island.coordinates.x, z: island.coordinates.z }))]);
   }, [map.data, fitTo, hasRestoredTarget]);
 
-  const modalOpen = pathname.includes("/islands/");
+  const modalOpen = modalAt(pathname) !== null;
 
   // Both keep their identity while nothing they depend on changes: MapScene goes by it to stay put.
   const selectIsland = useCallback((island: WikiMapItem) => {
