@@ -8,7 +8,6 @@
     "error": "Não foi possível alcançar a API.",
     "retry": "Tentar novamente",
     "noWebGL": "Este navegador não conseguiu abrir o mapa em 3D. Ative a aceleração de hardware nas configurações dele, ou tente outro navegador.",
-    "allSagas": "Todas as sagas",
     "open": "Abrir",
     "noPlaces": "Nenhum lugar com esse nome por aqui.",
     "places": "Lugares"
@@ -45,8 +44,6 @@
     "noEvents": "Nada acontece aqui neste ponto da história.",
     "noCharacters": "Ninguém está nesta ilha ainda.",
     "searchCharacters": "Pesquisar personagens…",
-    "backToMap": "Voltar ao mapa",
-    "viewOnMap": "Ver no mapa",
     "loading": "Carregando ilha…",
     "notFound": "Ilha não encontrada."
   },

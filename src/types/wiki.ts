@@ -22,12 +22,6 @@ export interface WikiMapItem {
   onRoute: boolean;
 }
 
-export interface WikiSaga {
-  id: number;
-  name: string;
-  order: number;
-}
-
 export interface EventSummary {
   id: number;
   title: string;

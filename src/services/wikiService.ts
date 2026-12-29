@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { CharacterDetails, IslandDetails, WikiArc, WikiMapItem, WikiSaga } from "@/types/wiki";
+import type { CharacterDetails, IslandDetails, WikiArc, WikiMapItem } from "@/types/wiki";
 
 // This module runs both in the browser (TanStack Query hooks) and on the server
 // (generateMetadata in the island/character routes) — the two need different addresses
@@ -49,12 +49,8 @@ export function getMap(locale: Locale) {
   return get<WikiMapItem[]>("/wiki/map", { locale });
 }
 
-export function getSagas(locale: Locale) {
-  return get<WikiSaga[]>("/wiki/sagas", { locale });
-}
-
-export function getArcs(locale: Locale, sagaId?: number) {
-  return get<WikiArc[]>("/wiki/arcs", { locale, sagaId });
+export function getArcs(locale: Locale) {
+  return get<WikiArc[]>("/wiki/arcs", { locale });
 }
 
 /** Heavy content for one island at one arc. arcId is mandatory — RN08. */

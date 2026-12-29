@@ -52,8 +52,14 @@ See `.env.example` for the local-dev and production (Railway) values.
 src/
 ├── app/                 # routes (App Router)
 ├── components/
-│   └── map/             # MapCanvas, IslandMarkers — the R3F scene
-├── hooks/                # useWikiMap, etc. — TanStack Query hooks
-├── services/             # thin fetch wrappers over the API (adapter pattern)
-└── types/                # TypeScript mirrors of the backend DTOs
+│   ├── map/             # MapCanvas, MapScene — the R3F scene
+│   ├── island/          # the island's screens, over the map
+│   ├── character/       # a character's screen
+│   ├── shared/          # what more than one screen uses: Modal, Carousel, badges
+│   └── ui/              # controls over the map: search, timeline, zoom, settings
+├── hooks/               # useWikiMap, etc. — TanStack Query hooks, map camera and state
+├── i18n/                # locales and their dictionaries
+├── lib/                 # small helpers with no React in them
+├── services/            # thin fetch wrappers over the API (adapter pattern)
+└── types/               # TypeScript mirrors of the backend DTOs
 ```
