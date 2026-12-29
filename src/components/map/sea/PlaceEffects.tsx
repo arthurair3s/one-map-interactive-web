@@ -6,7 +6,7 @@ import { SeaMist, type Mist } from "./SeaMist";
 
 /** The Florian Triangle: a stretch of sea always in the fog, with Thriller Bark standing in the middle of it. */
 export const FLORIAN_MIST: Mist = {
-  x: 6640, z: 1715, width: 760, depth: 680, bank: 135, light: "#cfd6e6", shade: "#6f7fa6",
+  x: 6460, z: 1905, width: 760, depth: 680, bank: 135, light: "#cfd6e6", shade: "#6f7fa6",
   layers: [{ y: 2, dense: 0.8 }, { y: 12, dense: 0.5 }, { y: 26, dense: 0.34 }],
 };
 

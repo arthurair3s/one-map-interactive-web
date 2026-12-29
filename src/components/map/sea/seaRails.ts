@@ -11,12 +11,12 @@ export const SEA_TRAIN_ARC = 15;
  * little station where Kokoro lives is scenery, with the rails running straight through it.
  */
 const STOPS = {
-  water7: { at: [5433.48, 2286.2], heading: [-0.371, -0.929], platform: "right" },
-  eniesLobby: { at: [6331.7, 2559.86], heading: [0.574, 0.819], platform: "left" },
-  stPoplar: { at: [5488.91, 2682.17], heading: [-0.867, -0.498], platform: "left" },
-  sanFaldo: { at: [5048.19, 2522.75], heading: [-0.479, -0.878], platform: "left" },
-  pucci: { at: [5078.18, 2148.24], heading: [-0.02, -1], platform: "left" },
-  shiftStation: { at: [5238, 2186], heading: [1, 0], platform: "right" },
+  water7: { at: [5373.48, 2286.2], heading: [-0.371, -0.929], platform: "right" },
+  eniesLobby: { at: [5910.12, 2451.77], heading: [-0.342, 0.94], platform: "left" },
+  stPoplar: { at: [5578.91, 2752.17], heading: [-0.867, -0.498], platform: "left" },
+  sanFaldo: { at: [5078.19, 2732.75], heading: [-0.479, -0.878], platform: "left" },
+  pucci: { at: [4678.18, 2428.24], heading: [-0.02, -1], platform: "left" },
+  shiftStation: { at: [5030, 2250], heading: [1, 0], platform: "right" },
 } satisfies Record<string, { at: Point; heading: Point; platform: "left" | "right" }>;
 
 /** The rails run straight for as long as the platform does. */
@@ -29,17 +29,17 @@ const straight = ({ at: [x, z], heading: [dx, dz] }: { at: Point; heading: Point
  */
 const CIRCUIT: Point[] = [
   ...straight(STOPS.water7),
-  [5406, 2205], [5404, 2145], [5430, 2083], [5490, 2035], [5580, 2012], [5690, 2022], [5795, 2078], [5890, 2190], [5975, 2330], [6080, 2432], [6200, 2462], [6276, 2490],
+  [5345, 2200], [5348, 2135], [5385, 2070], [5455, 2020], [5555, 2000], [5665, 2015], [5770, 2065], [5855, 2145], [5915, 2240], [5940, 2345],
   ...straight(STOPS.eniesLobby),
-  [6364, 2632], [6335, 2668], [6270, 2676], [6150, 2645], [6000, 2590], [5850, 2560], [5730, 2575], [5640, 2635], [5580, 2690], [5548, 2708],
+  [5875, 2560], [5840, 2655], [5795, 2740], [5735, 2795], [5665, 2800], [5635, 2786],
   ...straight(STOPS.stPoplar),
-  [5400, 2640], [5320, 2622], [5220, 2628], [5140, 2622], [5092, 2594],
+  [5485, 2700], [5410, 2680], [5325, 2690], [5245, 2735], [5185, 2790], [5135, 2808], [5106, 2792],
   ...straight(STOPS.sanFaldo),
-  [5020, 2455], [5030, 2405], [5062, 2335], [5080, 2265],
+  [5030, 2645], [4965, 2585], [4880, 2555], [4790, 2550], [4715, 2530], [4684, 2492],
   ...straight(STOPS.pucci),
-  [5082, 2078], [5108, 2052], [5140, 2060], [5157, 2095], [5164, 2140], [5180, 2174],
+  [4678, 2345], [4700, 2290], [4755, 2255], [4835, 2248], [4925, 2250],
   ...straight(STOPS.shiftStation),
-  [5312, 2200], [5345, 2245], [5368, 2298], [5393, 2342], [5422, 2360], [5445, 2348],
+  [5125, 2258], [5205, 2292], [5270, 2350], [5335, 2405], [5392, 2418], [5422, 2386], [5410, 2348],
 ];
 
 /** The engine and its coaches, and from the middle of one to the middle of the next. */

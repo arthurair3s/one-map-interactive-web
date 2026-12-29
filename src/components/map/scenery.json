@@ -421,14 +421,14 @@
     "slug": "shift-station",
     "modelPath": "/models/scenery-shift-station.glb",
     "position": [
-      5238.0,
+      5030.0,
       0.0,
-      2186.0
+      2250.0
     ],
     "lands": [
       {
-        "x": 5238.0,
-        "z": 2186.0,
+        "x": 5030.0,
+        "z": 2250.0,
         "width": 46,
         "depth": 34
       }

@@ -29,9 +29,9 @@ export const COVERED_PARTS: Record<string, Omit<CloudPatch, "id">> = {
   // Laboon stays out in the open: the reader sees the scars from the start, and only later the mark Luffy paints on them.
   "twin-capes": { x: -2862, z: 2160, width: 105, depth: 215 },
   // The Gate of Justice is so tall that, seen from the south, it stands well north of its own feet.
-  "enies-lobby": { x: 6580, z: 2305, width: 560, depth: 480 },
+  "enies-lobby": { x: 6190, z: 2490, width: 640, depth: 500 },
   // The black sail stands 190 above the sea: from the south it shows well north of the ship.
-  "thriller-bark": { x: 6640, z: 1640, width: 350, depth: 440 },
+  "thriller-bark": { x: 6460, z: 1765, width: 390, depth: 500 },
   // The treetops, 125 up, show north of the ground they grow from.
   sabaody: { x: 7240, z: 1840, width: 520, depth: 520 },
 };

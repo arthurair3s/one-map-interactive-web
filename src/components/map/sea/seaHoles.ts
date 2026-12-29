@@ -13,7 +13,7 @@ export interface SeaHole {
  */
 export const SEA_HOLES: SeaHole[] = [
   // Enies Lobby
-  { x: 6538, z: 2414, width: 173.47, depth: 146.3 },
+  { x: 6150, z: 2540, width: 173.47, depth: 146.3 },
 ];
 
 /** For the shaders of whatever lies flat on the water: `overHole(vWorld)` says there's none there. Next to free: a sheet of
