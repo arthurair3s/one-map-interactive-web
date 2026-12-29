@@ -155,7 +155,8 @@ export function MapCanvas() {
   if (!hasWebGL()) {
     return (
       <Centered>
-        <p className="text-text-soft">{t.map.noWebGL}</p>
+        {/* Search engines draw no 3D either: this is about their browser, not about the page. */}
+        <p className="text-text-soft" data-nosnippet="">{t.map.noWebGL}</p>
       </Centered>
     );
   }

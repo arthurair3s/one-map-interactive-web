@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
-import { metadataOrDefault } from "@/lib/metadata";
-import { getMap } from "@/services/wikiService";
+import { islandAtFirst, pageMetadata, summary } from "@/lib/metadata";
+import { getIslandDetails } from "@/services/wikiService";
 
 export async function generateMetadata({
   params,
@@ -10,16 +10,16 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  return metadataOrDefault(async () => {
-    const map = await getMap(locale);
-    const island = map.find((item) => item.slug === slug);
+  return pageMetadata(locale, `/islands/${slug}`, async () => {
+    const found = await islandAtFirst(slug, locale);
+    if (!found) return null;
 
-    if (!island) return {};
+    const { name, description } = await getIslandDetails(slug, found.arc.id, locale);
 
-    // Only the title: a link to it takes the title from here and the picture of the map from
-    // opengraph-image.jpg, next to the layout. An `openGraph` of its own would drop that picture, and
+    // Nothing about link previews: they take the title and the text from here, and the picture of the map
+    // from opengraph-image.jpg, next to the layout. An `openGraph` of its own would drop that picture, and
     // the API's thumbnailUrl points to files that don't exist yet.
-    return { title: `${island.name} — One Piece Interactive Map` };
+    return { title: `${name} — One Piece Interactive Map`, description: summary(description) };
   });
 }
 

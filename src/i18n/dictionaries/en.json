@@ -1,4 +1,7 @@
 {
+  "site": {
+    "description": "An interactive 3D map of the world of One Piece, arc by arc: islands, characters and events, without telling what's still ahead."
+  },
   "map": {
     "searchPlaceholder": "Search island…",
     "journey": "JOURNEY",

@@ -1,23 +1,7 @@
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/i18n/config";
-import { arcToRead } from "@/lib/arcs";
-import { metadataOrDefault } from "@/lib/metadata";
-import { getArcs, getCharacterDetails, getMap } from "@/services/wikiService";
-
-/** Resolves which arc to read the character's name at — off the parent island's first
- *  appearance, the same spoiler-safe default CharacterModal falls back to on the client
- *  when the URL carries no `?arc=` (frontend-planning.md §2.1). Metadata-only; the page
- *  itself renders nothing (see doc comment below). */
-async function resolveArc(islandSlug: string, locale: Locale) {
-  const [map, arcs] = await Promise.all([getMap(locale), getArcs(locale)]);
-  const island = map.find((item) => item.slug === islandSlug);
-
-  if (!island) return null;
-
-  const arc = arcToRead(arcs, null, island);
-
-  return arc ? { island, arcId: arc.id } : null;
-}
+import { isLocale } from "@/i18n/config";
+import { islandAtFirst, pageMetadata } from "@/lib/metadata";
+import { getCharacterDetails } from "@/services/wikiService";
 
 export async function generateMetadata({
   params,
@@ -26,11 +10,11 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  return metadataOrDefault(async () => {
-    const resolved = await resolveArc(slug, locale);
-    if (!resolved) return {};
+  return pageMetadata(locale, `/islands/${slug}/characters/${cslug}`, async () => {
+    const found = await islandAtFirst(slug, locale);
+    if (!found) return null;
 
-    const { name } = await getCharacterDetails(cslug, resolved.arcId, locale);
+    const { name } = await getCharacterDetails(cslug, found.arc.id, locale);
 
     // Shared with the picture of the map, like the island (see its page): portraits aren't published.
     return { title: `${name} — One Piece Interactive Map` };

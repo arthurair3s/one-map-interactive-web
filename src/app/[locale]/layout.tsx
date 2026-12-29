@@ -6,12 +6,18 @@ import { MapCanvasLoader } from "@/components/map/MapCanvasLoader";
 import { ThemeKeeper } from "@/components/ui/ThemeKeeper";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { SITE_URL } from "@/lib/site";
 import { Providers } from "./providers";
 
-export const metadata: Metadata = {
-  title: "One Piece Interactive Map",
-  description: "An interactive 3D map exploring the world of One Piece, arc by arc.",
-};
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: "One Piece Interactive Map",
+    description: isLocale(locale) ? getDictionary(locale).site.description : undefined,
+  };
+}
 
 // This is the root layout: [locale] sits above it, which is what makes the
 // locale a root param available anywhere without prop drilling.

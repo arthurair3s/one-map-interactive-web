@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import { metadataOrDefault } from "@/lib/metadata";
-import { getMap } from "@/services/wikiService";
+import { islandAtFirst, pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
@@ -11,15 +10,10 @@ export async function generateMetadata({
 
   if (!isLocale(locale)) return {};
 
-  return metadataOrDefault(async () => {
-    const map = await getMap(locale);
-    const island = map.find((item) => item.slug === slug);
+  return pageMetadata(locale, `/islands/${slug}/characters`, async () => {
+    const found = await islandAtFirst(slug, locale);
 
-    if (!island) return {};
-
-    const t = getDictionary(locale);
-
-    return { title: `${t.island.characters} — ${island.name} — One Piece Interactive Map` };
+    return found && { title: `${getDictionary(locale).island.characters} — ${found.island.name} — One Piece Interactive Map` };
   });
 }
 

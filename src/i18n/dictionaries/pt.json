@@ -1,4 +1,7 @@
 {
+  "site": {
+    "description": "Mapa 3D interativo do mundo de One Piece, arco por arco: ilhas, personagens e acontecimentos, sem contar o que ainda vem pela frente."
+  },
   "map": {
     "searchPlaceholder": "Pesquisar ilha…",
     "journey": "JORNADA",
