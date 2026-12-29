@@ -30,6 +30,11 @@ const HEIGHT = 0.6;
 /** A point of the world on the plane of the screen, still in world units. */
 export const toMapY = (y: number, z: number) => z * DEPTH - y * HEIGHT;
 
+/** From this height on, an island is in the sky, and not a hill on some land. */
+const SKY = 100;
+/** How far up the plane is where an island has its name, its clouds and the camera's attention: the sea, or its own sky. */
+export const skyHeight = (y: number) => (y >= SKY ? y : 0);
+
 /** Letters never get smaller nor bigger than this on screen, in pixels: from afar they'd be
  *  unreadable, and up close they'd cover the island they name. */
 export const LETTERS: Record<LabelKind, { min: number; max: number }> = {

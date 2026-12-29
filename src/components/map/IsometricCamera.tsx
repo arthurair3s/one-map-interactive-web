@@ -8,7 +8,7 @@ import { planFlight, type Flight } from "./flight";
 
 /** How far behind the target the camera sits, as a fraction of its height.
  *  Fixed, which is what keeps every island lit and read from the same angle. */
-const TILT = 0.75;
+export const TILT = 0.75;
 
 /** Distance from the camera to the point it looks at, as a multiple of its height. */
 export const CAMERA_DISTANCE = Math.hypot(1, TILT);

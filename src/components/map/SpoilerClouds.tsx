@@ -12,8 +12,8 @@ const HEADROOM = 6;
 export function SpoilerClouds({ patches }: { patches: (CloudPatch & { covering: boolean })[] }) {
   return (
     <>
-      {patches.map(({ id, x, z, width, depth, covering }) => (
-        <SoftClouds key={id} area={{ x, z: z - HEADROOM / 4, width, depth: depth + HEADROOM }} covering={covering} />
+      {patches.map(({ id, x, y, z, width, depth, covering }) => (
+        <SoftClouds key={id} area={{ x, y, z: z - HEADROOM / 4, width, depth: depth + HEADROOM }} covering={covering} />
       ))}
     </>
   );

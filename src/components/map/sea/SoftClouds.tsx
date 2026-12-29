@@ -128,15 +128,15 @@ const fragment = /* glsl */ `
 `;
 
 interface Props {
-  /** Center and size of what they hover over, in world units. */
-  area: { x: number; z: number; width: number; depth: number };
+  /** Center and size of what they hover over, in world units. y: how high it is, for an island in the sky. */
+  area: { x: number; y?: number; z: number; width: number; depth: number };
   /** Whether they're there. When it changes, the wind blows them away or brings them. */
   covering: boolean;
 }
 
 /** A few soft clouds hovering over a part of the map (softClouds.ts places them), thin enough to
  *  almost see through. For weather that closes off a whole sea, there's CloudCover. */
-export function SoftClouds({ area: { x, z, width, depth }, covering }: Props) {
+export function SoftClouds({ area: { x, y = 0, z, width, depth }, covering }: Props) {
   const mesh = useRef<THREE.Mesh>(null);
   // For someone who asked the system for less motion there's no gust: they're there or they aren't.
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -178,7 +178,7 @@ export function SoftClouds({ area: { x, z, width, depth }, covering }: Props) {
   return (
     <mesh
       ref={mesh}
-      position={[x, 2, z]}
+      position={[x, y + 2, z]}
       rotation={[-Math.PI / 2, 0, 0]}
       scale={[width * 2 + travel * 2.8, depth * 2 + travel * 1.2, 1]}
       material={material}

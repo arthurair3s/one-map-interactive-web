@@ -3,7 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMapCamera, FOV_DEG } from "@/hooks/useMapCamera";
+import { useMapCamera, FOV_DEG, type ClampTarget } from "@/hooks/useMapCamera";
 import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -23,6 +23,7 @@ import { MapScene } from "./MapScene";
 import { modalAt } from "./modalRoute";
 import { SeaClock } from "./sea/seaTime";
 import { SlowFrames } from "./SlowFrames";
+import { keepAbove, skyLands } from "./sky/skyLands";
 import { cloudPatches } from "./spoilers";
 import { clampToStage, STAGE } from "./stage";
 import { drawnTerrains, isLandKnown, TERRAINS, type Terrain } from "./terrains";
@@ -62,9 +63,14 @@ export function MapCanvas() {
     }
   }, [selectedId]);
 
+  // Inside the stage, and never through the ground of an island in the sky.
+  const clamp = useMemo<ClampTarget>(() => {
+    const lands = skyLands(TERRAINS, map.data ?? [], ISLAND_WORLD_RADIUS);
+    return (target, aspect) => keepAbove(clampToStage(target, aspect), lands);
+  }, [map.data]);
   const { attach, zoomIn, zoomOut, flyTo, fitTo, headingRef, seenRef, hasRestoredTarget, handlers } = useMapCamera(
     { x: 0, z: 0 },
-    clampToStage,
+    clamp,
   );
   const router = useRouter();
   const pathname = usePathname();
@@ -139,8 +145,8 @@ export function MapCanvas() {
   }, [goToIsland, openIsland, selectedId]);
 
   const showLand = useCallback((terrain: Terrain) => {
-    const [x, , z] = terrain.position;
-    flyTo({ x, z }, landSpot(terrain).box);
+    const [x, y, z] = terrain.position;
+    flyTo({ x, y, z }, landSpot(terrain).box);
   }, [flyTo]);
 
   // Only what the reader knows, like the names on the map: the rest would tell what's ahead.

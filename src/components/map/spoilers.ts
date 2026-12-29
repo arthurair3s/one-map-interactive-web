@@ -1,4 +1,5 @@
 import type { WikiMapItem } from "@/types/wiki";
+import { skyHeight } from "./labelPlacement";
 import { isLandKnown, type Terrain } from "./terrains";
 
 /** A part of the map that can be under clouds: a box with round corners. */
@@ -7,6 +8,8 @@ export interface CloudPatch {
   /** Center, in world units. */
   x: number;
   z: number;
+  /** How high it is, for an island in the sky. */
+  y?: number;
   /** East-west and north-south size of what's underneath. */
   width: number;
   depth: number;
@@ -21,10 +24,16 @@ export interface HiddenPart extends CloudPatch {
 /** Add an entry to hide anything else — nothing more is needed. */
 export const HIDDEN_PARTS: HiddenPart[] = [];
 
-/** Places whose clouds don't cover everything in the model. Laboon stays out in the open: the reader sees
- *  the scars from the start, and only later the mark Luffy paints on them. By slug, in world units. */
+/** Places whose clouds don't follow the size of the model. By slug, in world units. */
 export const COVERED_PARTS: Record<string, Omit<CloudPatch, "id">> = {
+  // Laboon stays out in the open: the reader sees the scars from the start, and only later the mark Luffy paints on them.
   "twin-capes": { x: -2862, z: 2160, width: 105, depth: 215 },
+  // The Gate of Justice is so tall that, seen from the south, it stands well north of its own feet.
+  "enies-lobby": { x: 6580, z: 2305, width: 560, depth: 480 },
+  // The black sail stands 190 above the sea: from the south it shows well north of the ship.
+  "thriller-bark": { x: 6640, z: 1640, width: 350, depth: 440 },
+  // The treetops, 125 up, show north of the ground they grow from.
+  sabaody: { x: 7240, z: 1840, width: 520, depth: 520 },
 };
 
 /** Depth of an island, as a fraction of its width: the API only knows its overall size. */
@@ -52,6 +61,7 @@ export function cloudPatches(
     ...terrains.map((terrain) => ({
       id: `land:${terrain.slug}`,
       x: terrain.position[0],
+      y: skyHeight(terrain.position[1]),
       z: terrain.position[2],
       width: terrain.width,
       depth: terrain.depth,
@@ -64,6 +74,7 @@ export function cloudPatches(
         id: `island:${island.id}`,
         ...(COVERED_PARTS[island.slug] ?? {
           x: island.coordinates.x,
+          y: skyHeight(island.coordinates.y),
           z: island.coordinates.z,
           width,
           depth: width * ISLAND_DEPTH,

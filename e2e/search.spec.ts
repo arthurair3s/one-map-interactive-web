@@ -51,10 +51,13 @@ test("scrolling the list scrolls the list, not the map", async ({ page }) => {
   await openSearch(page);
   const before = await view(page);
 
+  const list = page.getByRole("listbox");
   const last = page.getByRole("option").last();
   await expect(last).not.toBeInViewport();
   await page.getByRole("option").first().hover();
-  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 200);
+  // Scroll enough to cover the whole list, however many places the map grows to.
+  const height = await list.evaluate((el) => el.scrollHeight);
+  for (let gone = 0; gone < height; gone += 400) await page.mouse.wheel(0, 400);
 
   await expect(last).toBeInViewport();
   expect(await view(page)).toEqual(before);

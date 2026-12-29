@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CAMERA_DISTANCE, type CameraTarget } from "@/components/map/IsometricCamera";
-import { DEPTH, type LabelSpot } from "@/components/map/labelPlacement";
+import { CAMERA_DISTANCE, TILT, type CameraTarget } from "@/components/map/IsometricCamera";
+import { DEPTH, skyHeight, type LabelSpot } from "@/components/map/labelPlacement";
 
 export const FOV_DEG = 40;
-const MIN_HEIGHT = 90;
+export const MIN_HEIGHT = 90;
 /** Enough to fit the whole East Blue and the Grand Line under it, from the Reverse Mountain to the last islet. */
 const MAX_HEIGHT = 9300;
 const DEFAULT_HEIGHT = 400;
@@ -274,12 +274,15 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
 
   /** Flies to a place and stops with all of it on screen, in the middle. `box` is the place as the
    *  camera sees it, around its position (LabelSpot): west, east, top and bottom. */
-  const flyTo = useCallback((place: { x: number; z: number }, [west, east, top, bottom]: LabelSpot["box"]) => {
+  const flyTo = useCallback((place: { x: number; y?: number; z: number }, [west, east, top, bottom]: LabelSpot["box"]) => {
+    // Everything here is measured on the sea. An island in the sky is that much closer to the camera, and
+    // that much further up the screen.
+    const up = skyHeight(place.y ?? 0);
     const view = Math.max((bottom - top) / FOCUS.tall, (east - west) / FOCUS.wide / aspect());
     const target = {
       x: place.x + (west + east) / 2,
-      z: place.z + (top + bottom) / 2 / DEPTH,
-      height: clampHeight(view / (visibleWorldHeight(1) * CAMERA_DISTANCE)),
+      z: place.z + (top + bottom) / 2 / DEPTH - up * TILT,
+      height: clampHeight(up + view / (visibleWorldHeight(1) * CAMERA_DISTANCE)),
     };
     head(target, true);
     save();

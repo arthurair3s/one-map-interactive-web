@@ -1,12 +1,14 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import React, { Suspense, useContext, useLayoutEffect, useMemo } from "react";
+import React, { Suspense, useContext, useEffect, useLayoutEffect, useMemo } from "react";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
 import type * as THREE from "three";
 import { fitModel } from "./fitModel";
 import { Rapids } from "./sea/Rapids";
 import { Shoreline } from "./sea/Shoreline";
+import { SkyShadow } from "./sea/SkyShadow";
+import { dressClouds } from "./sky/dressClouds";
 import { setArc, StoryArc } from "./storyArc";
 
 // Served from our own public/ instead of drei's default (a Google CDN): one less host to
@@ -41,16 +43,19 @@ function useModel({ path, fitTo }: LayerProps) {
 
   const layer = useMemo(() => {
     const model = scene.clone();
-    // The strip of sea around it isn't part of the model: on the map it's drawn as waves, and
-    // by itself in the modal there's no sea at all.
-    const shore = (model.getObjectByName("shore") as THREE.Mesh | undefined) ?? null;
-    shore?.removeFromParent();
-    // Neither is its running water: the shader that moves it knows nothing about being resized.
-    const flow = (model.getObjectByName("flow") as THREE.Mesh | undefined) ?? null;
-    flow?.removeFromParent();
+    // What the sea does around it isn't part of the model: on the map the site draws it, and by itself in
+    // the modal there's no sea at all. The strip where waves break, the running water, whose shader knows
+    // nothing about being resized, and the shadow of an island in the sky.
+    const [shore, flow, shade] = ["shore", "flow", "shade"].map((name) => {
+      const piece = (model.getObjectByName(name) as THREE.Mesh | undefined) ?? null;
+      piece?.removeFromParent();
+      return fitTo === undefined ? piece : null;
+    });
+    if (fitTo !== undefined) fitModel(model, fitTo);
 
-    return fitTo === undefined ? { model, shore, flow } : { model: fitModel(model, fitTo), shore: null, flow: null };
+    return { model, shore, flow, shade, undress: dressClouds(model) };
   }, [scene, fitTo]);
+  useEffect(() => () => layer.undress?.(), [layer]);
 
   // Before the first frame, so a piece from later on never flashes by.
   useLayoutEffect(() => setArc(layer.model, arc), [layer, arc]);
@@ -63,7 +68,7 @@ function Detailed(props: LayerProps) {
 }
 
 function BasicThenDetailed({ path, fitTo }: LayerProps) {
-  const { model, shore, flow } = useModel({ path: getBasicModelPath(path), fitTo });
+  const { model, shore, flow, shade } = useModel({ path: getBasicModelPath(path), fitTo });
   const basic = <primitive object={model} />;
 
   return (
@@ -71,6 +76,7 @@ function BasicThenDetailed({ path, fitTo }: LayerProps) {
       {/* Only the basic layer carries them, and they stay when the detailed one takes over. */}
       {shore && <Shoreline strip={shore} />}
       {flow && <Rapids stream={flow} />}
+      {shade && <SkyShadow shape={shade} />}
       <ModelErrorBoundary fallback={basic}>
         <Suspense fallback={basic}>
           <Detailed path={path} fitTo={fitTo} />

@@ -77,6 +77,24 @@ describe("clouds", () => {
     expect(cloudsOutsideLowRes(wrapped)).toEqual([]);
   });
 
+  it("on an island are pictures read once per pixel, not worked out at each one", () => {
+    // They stand among houses and trees, so they can't go in LowRes, which knows nothing of depth: they have to be cheap.
+    const code = sources["dressClouds.ts"];
+    const [, puff] = code.match(/const puffFragment = [^`]*`([\s\S]*?)`;/)!;
+
+    expect(puff.match(/texture2D/g)).toHaveLength(1);
+    expect(puff).not.toMatch(/noise|fbm|hash|for \(/);
+  });
+
+  it("as low sea mist reads its precomputed picture, never noise or loops per pixel", () => {
+    // Like island clouds, low mist sits around ships with depth, outside LowRes.
+    const code = sources["SeaMist.tsx"];
+    const [, mist] = code.match(/const fragment = [^`]*`([\s\S]*?)`;/)!;
+
+    expect(mist.match(/texture2D/g)?.length ?? 0).toBeLessThanOrEqual(3);
+    expect(mist).not.toMatch(/noise|fbm|hash|for \(/);
+  });
+
   it("have fewer pixels than the screen", () => {
     expect(Number(sources["MapScene.tsx"].match(/CLOUD_SCALE = ([\d.]+)/)?.[1])).toBeLessThanOrEqual(0.75);
   });

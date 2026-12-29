@@ -45,6 +45,13 @@ describe("cloudPatches", () => {
     expect(covering(23)).toEqual([]);
   });
 
+  it("rise with an island in the sky, and stay down over a village on a hill", () => {
+    const up = { ...island(4, "birka", 9), coordinates: { x: 0, y: 130, z: 0 } };
+    const hill = { ...island(5, "mt-colubo", 9), coordinates: { x: 0, y: 25.8, z: 0 } };
+
+    expect(cloudPatches([up, hill], [], 1, 30, []).map(({ y }) => y)).toEqual([130, 0]);
+  });
+
   it("lists the clear ones too, so they can part and close", () => {
     const ids = (arc: number) => cloudPatches(islands, [dawn], arc, 30, []).map(({ id }) => id);
 

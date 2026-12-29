@@ -31,7 +31,7 @@ const fragment = /* glsl */ `
   uniform vec3 uFoam;
   /** In a current, how far to the side and how far along, in world units. In a whirlpool, the place in it, from -1 to 1. */
   varying vec2 vRun;
-  /** How much of it shows, and whether it's falling (1) or climbing (0). */
+  /** How much of it shows, and what it's doing: falling (1), climbing (0), or crossing flat land (-1), wide and slow. */
   varying vec2 vLook;
   /** From bank to bank, -1 to 1, and how far it is from having banks at all: 0 in a canal, 1 in the open. In a whirlpool, from the middle to the rim, and 2. */
   varying vec2 vPlace;
@@ -65,7 +65,8 @@ const fragment = /* glsl */ `
 
   void main() {
     float shown = vLook.x;
-    float falling = vLook.y;
+    float falling = max(vLook.y, 0.0);
+    float calm = clamp(-vLook.y, 0.0, 1.0);
     float side = abs(vPlace.x);
     bool whirl = vPlace.y > 1.5;
     float open = whirl ? 0.0 : abs(vPlace.y);
@@ -87,8 +88,9 @@ const fragment = /* glsl */ `
       b = mix(b, 0.45, thin);
       c = mix(c, 0.45, thin);
     } else {
-      float speed = mix(95.0, 200.0, falling);
-      float longer = mix(3.0, 3.8, falling);
+      // A river takes minutes to cross a kingdom; a mountain torrent, seconds.
+      float speed = mix(mix(95.0, 200.0, falling), 5.0, calm);
+      float longer = mix(mix(3.0, 3.8, falling), 5.0, calm);
       vec2 run = vRun;
       run.x += (carried(run, 34.0, 1.6, speed * 0.9, 31.0) - 0.5) * 16.0;
       a = carried(run, 13.0, longer, speed, 3.0);
@@ -99,9 +101,11 @@ const fragment = /* glsl */ `
     // A heavy, smooth current: broad light over dark water, and hardly any foam, most of it on the banks.
     float body = a * 0.6 + b * 0.4;
     float rough = a * 0.5 + b * 0.33 + c * 0.17;
+    // On flat land nothing breaks the surface: the same light, but faint, and next to no foam.
+    body = mix(body, 0.42 + (body - 0.5) * 0.5, calm);
     float bank = whirl ? 0.0 : smoothstep(0.55, 1.0, side) * (1.0 - open);
     float landing = falling * open;
-    float foam = smoothstep(0.5, 0.95, rough + bank * 0.45 + falling * 0.08 + landing * 0.16 - 0.05) * 0.8 * (1.0 - eye * 0.7);
+    float foam = smoothstep(0.5, 0.95, rough + bank * 0.45 + falling * 0.08 + landing * 0.16 - 0.05) * 0.8 * (1.0 - eye * 0.7) * (1.0 - calm * 0.9);
 
     vec3 color = mix(uDeep, uWater, smoothstep(0.25, 0.72, body));
     color = mix(color, uLight, smoothstep(0.45, 0.85, body) * 0.75);

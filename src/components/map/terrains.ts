@@ -48,6 +48,24 @@ export const TERRAINS: Terrain[] = [
     depth: 288.6,
     places: ["cocoyasi-village", "arlong-park"],
   },
+  {
+    slug: "alabasta",
+    name: { en: "Alabasta", pt: "Alabasta" },
+    modelPath: "/models/terrain-alabasta.glb",
+    position: [819.6, 0, 1798.6],
+    width: 746.8,
+    depth: 589,
+    places: ["nanohana", "yuba", "rainbase", "alubarna"],
+  },
+  {
+    slug: "skypiea",
+    name: { en: "Skypiea", pt: "Skypiea" },
+    modelPath: "/models/terrain-skypiea.glb",
+    position: [2584.6, 220, 2085.3],
+    width: 472.9,
+    depth: 388.1,
+    places: ["upper-yard", "shandora", "angel-island"],
+  },
 ];
 
 /**

@@ -87,7 +87,7 @@ export const EAST_BLUE: Stage = {
   landmarks: [
     { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3270, 500, 1050], size: 90 },
     { slug: "calm-belt", name: "Calm Belt", position: [2400, 0, 1090], size: 110 },
-    { slug: "grand-line", name: "Grand Line", position: [2400, 0, 2300], size: 110 },
+    { slug: "grand-line", name: "Grand Line", position: [1850, 0, 2040], size: 110 },
   ],
 };
 

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { NOISE_GLSL } from "./noise";
+import { SEA_HOLES_GLSL } from "./seaHoles";
 import { useSeaMaterial } from "./useSeaMaterial";
 
 export interface SeaColors {
@@ -21,6 +22,7 @@ const fragment = /* glsl */ `
   varying vec2 vWorld;
   #include <fog_pars_fragment>
   ${NOISE_GLSL}
+  ${SEA_HOLES_GLSL}
 
   /** Long rollers going downwind: broad soft bands, bent and broken so they never line up. */
   float rollers(vec2 p, float size) {
@@ -31,6 +33,8 @@ const fragment = /* glsl */ `
   }
 
   void main() {
+    if (overHole(vWorld)) discard;
+
     // Everything keeps about the same size on screen at every zoom: two sizes at once, one fading
     // into the other as the camera moves.
     float zoom = log2(max(cameraPosition.y, 1.0) / 260.0);

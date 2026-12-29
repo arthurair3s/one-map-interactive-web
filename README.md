@@ -9,13 +9,14 @@ For the full scope, routing strategy and component structure, see [`frontend-pla
 
 ## Stack
 
-- Next.js 16 (App Router) + TypeScript + Tailwind CSS
-- React Three Fiber + drei (WebGL/Three.js)
-- TanStack Query (server-state cache for the map/detail panels)
+- Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4
+- React Three Fiber + drei + Three.js (WebGL)
+- TanStack Query (server-state cache for the map and detail panels)
+- Embla Carousel (character and version carousels)
 
 ## Status
 
-Early scaffold. `/` renders the 3D map (`MapCanvas`), fetching `GET /wiki/map` from the API and plotting a placeholder marker per island — real 3D models, the timeline, anti-spoiler detail panels and content pages (`/ilhas/[slug]` etc.) aren't built yet.
+Live in production on Vercel. Renders the interactive 3D map (`MapCanvas`) directly from the API with low-poly `.glb` models in two layers (meshopt basic + Draco detailed), an arc-by-arc anti-spoiler timeline and cloud cover, search and camera flight, 3-level URL-driven modals over the live map (island › characters › versions), `en`/`pt` i18n, light/dark themes, SEO/sitemap, and automated performance guards (`npm run check:performance` on `prebuild`). East Blue and Twin Capes are live; Paradise islands are being added incrementally.
 
 ## Prerequisites
 

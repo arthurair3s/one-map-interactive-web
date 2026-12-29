@@ -8,6 +8,9 @@ import { SceneryLayer } from "./SceneryLayer";
 import { CloudCover } from "./sea/CloudCover";
 import { LivingSea } from "./sea/LivingSea";
 import { LowRes } from "./sea/LowRes";
+import { SeaHoles } from "./sea/SeaHoles";
+import { SeaTrain } from "./sea/SeaTrain";
+import { PlaceEffects } from "./sea/PlaceEffects";
 import { SpoilerClouds } from "./SpoilerClouds";
 import type { CloudPatch } from "./spoilers";
 import { STAGE } from "./stage";
@@ -41,6 +44,9 @@ export const MapScene = memo(function MapScene({ islands, terrains, knownTerrain
       <LivingSea />
       <StoryArc value={arcOrder}>
         <StageEdges stage={STAGE} />
+        <SeaTrain />
+        <SeaHoles />
+        <PlaceEffects />
         <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={onSelectLand} />
         <SceneryLayer
           scenery={SCENERY}

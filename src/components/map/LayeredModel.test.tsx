@@ -8,7 +8,7 @@ const files = vi.hoisted(() => new Map<string, { promise: Promise<void>; settle:
 vi.mock("@react-three/drei", async () => {
   const three = await import("three");
   const scene = new three.Group();
-  for (const name of ["shore", "flow"]) {
+  for (const name of ["shore", "flow", "shade"]) {
     const piece = new three.Mesh();
     piece.name = name;
     scene.add(piece);
@@ -76,11 +76,11 @@ describe("LayeredModel", () => {
     expect(container.querySelectorAll("primitive")).toHaveLength(1);
   });
 
-  it("draws the waves and the running water of the basic layer on the map, and none in the preview", async () => {
+  it("draws the waves, the running water and the shadow on the sea of the basic layer on the map, and none in the preview", async () => {
     const onMap = render(<LayeredModel path={DETAILED} />);
     await settle(BASIC, true);
     await settle(DETAILED, true);
-    expect(onMap.container.querySelectorAll("mesh")).toHaveLength(2);
+    expect(onMap.container.querySelectorAll("mesh")).toHaveLength(3);
     onMap.unmount();
 
     const alone = render(<LayeredModel path={DETAILED} fitTo={60} />);

@@ -57,6 +57,18 @@ describe("useMapCamera", () => {
     expect(30 / visible).toBeLessThan(0.35);
   });
 
+  it("flyTo an island in the sky goes up with it, and aims lower, so it ends in the middle too", () => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+    const target = () => result.current.headingRef.current.target;
+
+    act(() => result.current.flyTo(PLACE, BOX));
+    const onSea = target();
+    act(() => result.current.flyTo({ ...PLACE, y: 220 }, BOX));
+
+    expect(target().height).toBeCloseTo(onSea.height + 220, 5);
+    expect(target().z).toBeCloseTo(onSea.z - 220 * 0.75, 5);
+  });
+
   it("flyTo goes closer to a small place than to a big one, but never past MIN_HEIGHT", () => {
     const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
 

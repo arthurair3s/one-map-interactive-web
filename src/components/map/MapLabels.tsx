@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { WikiMapItem } from "@/types/wiki";
 import { CAMERA_DISTANCE } from "./IsometricCamera";
 import { isDrag, ISLAND_WORLD_RADIUS } from "./IslandNode";
-import { hasRoom, placeLabel, roundIslandSpot, type LabelKind, type LabelSpot } from "./labelPlacement";
+import { hasRoom, placeLabel, roundIslandSpot, skyHeight, type LabelKind, type LabelSpot } from "./labelPlacement";
 import spots from "./labelSpots.json";
 import { drawLabel, LABEL_FONT } from "./labelTexture";
 import type { Landmark } from "./stage";
@@ -187,7 +187,7 @@ export function MapLabels({ islands, terrains, landmarks, namedIslands, namedTer
           text={island.name}
           kind={island.onRoute ? "place" : "aside"}
           spot={islandSpot(island)}
-          position={[island.coordinates.x, 0, island.coordinates.z]}
+          position={[island.coordinates.x, skyHeight(island.coordinates.y), island.coordinates.z]}
           named={namedIslands.includes(island)}
           selected={island.id === selectedId}
           pinned={searching || island.id === selectedId}

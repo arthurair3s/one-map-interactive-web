@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import { NOISE_GLSL } from "./noise";
+import { SEA_HOLES_GLSL } from "./seaHoles";
 import { createSeaMaterial } from "./useSeaMaterial";
 
 const fragment = /* glsl */ `
@@ -12,12 +13,13 @@ const fragment = /* glsl */ `
   varying vec2 vUv;
   #include <fog_pars_fragment>
   ${NOISE_GLSL}
+  ${SEA_HOLES_GLSL}
 
   void main() {
     // 0 at the coast, 1 out at sea. Wobbles, so the foam doesn't trace the outline like a ruler.
     float wobble = noise(vWorld * 0.09) - 0.5;
     float away = vUv.y + wobble * 0.16;
-    if (away > 1.0) discard;
+    if (away > 1.0 || overHole(vWorld)) discard;
 
     // Waves come in one after another: each front is sharp towards the land, and leaves a tail.
     float travel = away * 2.4 + uTime * 0.32 + noise(vWorld * 0.02) * 1.6;
