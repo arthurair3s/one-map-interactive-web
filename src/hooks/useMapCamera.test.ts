@@ -178,12 +178,35 @@ describe("useMapCamera", () => {
       expect(heightOf(result)).toBeCloseTo(DEFAULT_HEIGHT / 1.08, 5);
     });
 
+    it("over a list of results the wheel is the list's, and the map stays put", () => {
+      const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+      const node = document.createElement("div");
+      node.innerHTML = '<ul role="listbox"><li>Loguetown</li></ul>';
+      result.current.attach(node);
+      const event = new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
+      node.querySelector("li")!.dispatchEvent(event);
+
+      expect(heightOf(result)).toBe(DEFAULT_HEIGHT);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
     it("sliding sideways on a trackpad doesn't zoom", () => {
       const { result, wheel } = wheelOver();
 
       wheel({ deltaX: 40, deltaY: 0 });
       expect(heightOf(result)).toBe(DEFAULT_HEIGHT);
     });
+  });
+
+  // Dragging the timeline with a finger used to drag the map along.
+  it.each(["input", "button"])("a finger that starts on a control (%s) doesn't move the map", (tag) => {
+    const { result } = renderHook(() => useMapCamera({ x: 0, z: 0 }));
+    const finger = (clientX: number) => ({ target: document.createElement(tag), touches: [{ clientX, clientY: 0 }] }) as unknown as React.TouchEvent;
+
+    result.current.handlers.onTouchStart(finger(0));
+    result.current.handlers.onTouchMove(finger(80));
+
+    expect(result.current.headingRef.current.target.x).toBe(0);
   });
 
   it("fitTo centres the target on the bounding box of the given points", () => {

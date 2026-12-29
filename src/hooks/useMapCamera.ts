@@ -55,6 +55,9 @@ function wheelNotches({ deltaY, deltaMode, ctrlKey }: WheelEvent) {
   return Math.min(1, Math.max(-1, deltaY / perNotch));
 }
 
+/** Whether a gesture started on something that's over the map: it belongs to that, and the map stays put. */
+const onControl = (target: EventTarget | null) => Boolean((target as Element | null)?.closest?.("button,input,select,a,[role=listbox]"));
+
 const clampHeight = (h: number) => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, h));
 
 /** Keeps a view inside whatever the map allows; `aspect` is the screen's width over its height. */
@@ -150,6 +153,8 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
 
     // Non-passive so the page doesn't scroll while zooming the map.
     const onWheel = (event: WheelEvent) => {
+      // A list scrolls by itself. Over a button there's nothing to scroll, so the map still zooms.
+      if ((event.target as Element).closest?.("[role=listbox]")) return;
       event.preventDefault();
       move((prev) => ({
         ...prev,
@@ -204,7 +209,7 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
 
   const onMouseDown = useCallback(
     (event: React.MouseEvent) => {
-      if ((event.target as HTMLElement).closest("button,input,select,a")) return;
+      if (onControl(event.target)) return;
       startPan(event.clientX, event.clientY);
     },
     [startPan],
@@ -227,6 +232,7 @@ export function useMapCamera(initial: { x: number; z: number }, clamp: ClampTarg
 
   const onTouchStart = useCallback(
     (event: React.TouchEvent) => {
+      if (onControl(event.target)) return;
       if (event.touches.length === 1) {
         startPan(event.touches[0].clientX, event.touches[0].clientY);
         pinchDistance.current = null;
