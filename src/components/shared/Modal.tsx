@@ -118,6 +118,12 @@ export function ModalTitle({ children, search }: {
   );
 }
 
+/** Where a screen's content stands while it isn't here. */
+export function contentStatus(place: IslandInStory, details: UseQueryResult<unknown>) {
+  if (details.isError) return isNotFound(details.error) ? "missing" : "failed";
+  return place.status === "ready" ? "loading" : place.status;
+}
+
 /** The content of a screen once it's here. Until then, what's going on: it's on its way, there's no such
  *  thing, or the API is out of reach — which isn't the same, and can be tried again. */
 export function ModalContent<T>({ place, details, loading, notFound, children }: {
@@ -132,9 +138,7 @@ export function ModalContent<T>({ place, details, loading, notFound, children }:
 
   if (details.data) return children(details.data);
 
-  const status = details.isError
-    ? isNotFound(details.error) ? "missing" : "failed"
-    : place.status === "ready" ? "loading" : place.status;
+  const status = contentStatus(place, details);
 
   if (status === "failed") {
     return (

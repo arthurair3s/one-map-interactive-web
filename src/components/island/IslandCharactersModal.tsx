@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { IslandCharactersView } from "@/components/island/IslandCharactersView";
-import { Modal, ModalContent, ModalTitle } from "@/components/shared/Modal";
+import { contentStatus, Modal, ModalContent, ModalTitle } from "@/components/shared/Modal";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { useIslandInStory } from "@/hooks/useIslandInStory";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -15,11 +15,15 @@ export function IslandCharactersModal({ islandSlug }: { islandSlug: string }) {
   const place = useIslandInStory(islandSlug);
   const details = useIslandDetails(islandSlug, place.arc?.id ?? null);
 
+  // Never the slug: whoever writes a link would be writing the path.
+  const name = details.data?.name ?? place.island?.name
+    ?? (contentStatus(place, details) === "missing" ? t.island.notFoundTitle : t.island.title);
+
   return (
     <Modal
       label={t.island.characters}
       path={[
-        { label: details.data?.name ?? place.island?.name ?? islandSlug, href: place.links.island },
+        { label: name, href: place.links.island },
         { label: t.island.characters },
       ]}
       closeHref={place.links.map}

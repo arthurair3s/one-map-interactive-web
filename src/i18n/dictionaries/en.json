@@ -52,7 +52,9 @@
     "noCharacters": "Nobody is on this island yet.",
     "searchCharacters": "Search characters…",
     "loading": "Loading island…",
-    "notFound": "Island not found."
+    "notFound": "Island not found.",
+    "title": "Island",
+    "notFoundTitle": "Island not found"
   },
   "character": {
     "versions": "Versions",
@@ -61,6 +63,8 @@
     "viewVersions": "View versions",
     "loading": "Loading character…",
     "notFound": "Character not found.",
+    "title": "Character",
+    "notFoundTitle": "Character not found",
     "noImage": "No image"
   }
 }

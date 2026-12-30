@@ -52,7 +52,9 @@
     "noCharacters": "Ninguém está nesta ilha ainda.",
     "searchCharacters": "Pesquisar personagens…",
     "loading": "Carregando ilha…",
-    "notFound": "Ilha não encontrada."
+    "notFound": "Ilha não encontrada.",
+    "title": "Ilha",
+    "notFoundTitle": "Ilha não encontrada"
   },
   "character": {
     "versions": "Versões",
@@ -61,6 +63,8 @@
     "viewVersions": "Ver versões",
     "loading": "Carregando personagem…",
     "notFound": "Personagem não encontrado.",
+    "title": "Personagem",
+    "notFoundTitle": "Personagem não encontrado",
     "noImage": "Sem imagem"
   }
 }

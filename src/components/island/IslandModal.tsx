@@ -1,7 +1,7 @@
 "use client";
 
 import { IslandDetailsView } from "@/components/island/IslandDetailsView";
-import { Modal, ModalContent } from "@/components/shared/Modal";
+import { contentStatus, Modal, ModalContent } from "@/components/shared/Modal";
 import { useIslandDetails } from "@/hooks/useIslandDetails";
 import { useIslandInStory } from "@/hooks/useIslandInStory";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -11,7 +11,9 @@ export function IslandModal({ slug }: { slug: string }) {
   const { t, locale } = useI18n();
   const place = useIslandInStory(slug);
   const details = useIslandDetails(slug, place.arc?.id ?? null);
-  const name = details.data?.name ?? place.island?.name ?? slug;
+  // Never the slug: whoever writes a link would be writing the heading.
+  const name = details.data?.name ?? place.island?.name
+    ?? (contentStatus(place, details) === "missing" ? t.island.notFoundTitle : t.island.title);
 
   return (
     <Modal label={name} path={[{ label: name }, { label: t.island.overview }]} closeHref={place.links.map}>
