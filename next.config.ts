@@ -26,14 +26,20 @@ function originOf(value: string | undefined) {
   }
 }
 
-/** Report-only for now: the browser logs what it would block, and blocks nothing. */
+/** Enforced: the browser blocks whatever these directives don't allow. */
 function contentSecurityPolicy() {
   const origins = [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_ASSET_BASE_URL].map(originOf);
   const connect = new Set(["'self'", ...origins.filter((origin) => origin !== null), "blob:", "data:"]);
 
+  // React dev tooling / Fast Refresh needs 'unsafe-eval' in development only; production never emits it.
+  const scriptSrc =
+    process.env.NODE_ENV === "development"
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
+      : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'";
+
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    scriptSrc,
     "worker-src 'self' blob:",
     `connect-src ${[...connect].join(" ")}`,
     "img-src 'self' data: blob: https:",
@@ -58,7 +64,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy() },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy() },
         ],
       },
       {
