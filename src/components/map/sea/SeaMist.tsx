@@ -26,7 +26,7 @@ const fragment = /* glsl */ `
     vec2 bend = texture2D(uBanks, p * 0.8 + vec2(-drift * 0.6, drift * 0.5)).gr - 0.47;
     float bank = texture2D(uBanks, p + bend * 0.26 + vec2(drift, drift * 0.35)).r;
     // The edge is as torn as the inside: fog has no outline.
-    float torn = out_ + (texture2D(uBanks, p * 0.55 + 0.31).g - 0.47) * 0.8;
+    float torn = out_ + bend.x * 0.8;
     float alpha = smoothstep(0.27, 0.68, bank) * (1.0 - smoothstep(0.56, 1.04, torn)) * (1.0 - smoothstep(0.84, 1.0, out_)) * uDense;
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(mix(uShade, uLight, smoothstep(0.34, 0.72, bank)), alpha);
@@ -66,7 +66,7 @@ export function SeaMist({ x, z, width, depth, layers, bank, light, shade }: Mist
 
   return layers.map(({ y }, index) => (
     <mesh key={y} position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} scale={[width, depth, 1]} material={materials[index]} renderOrder={5 + index} raycast={() => null}>
-      <planeGeometry />
+      <circleGeometry args={[0.5, 24]} />
     </mesh>
   ));
 }

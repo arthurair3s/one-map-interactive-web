@@ -91,7 +91,7 @@ describe("clouds", () => {
     const code = sources["SeaMist.tsx"];
     const [, mist] = code.match(/const fragment = [^`]*`([\s\S]*?)`;/)!;
 
-    expect(mist.match(/texture2D/g)?.length ?? 0).toBeLessThanOrEqual(3);
+    expect(mist.match(/texture2D/g)?.length ?? 0).toBeLessThanOrEqual(2);
     expect(mist).not.toMatch(/noise|fbm|hash|for \(/);
   });
 
