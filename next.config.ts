@@ -15,12 +15,52 @@ function modelsVersion() {
   return hash.digest("hex").slice(0, 10);
 }
 
+/** The origin of an address from the environment, for the content policy. Nothing for an empty or relative
+ *  value (this site's own, already allowed) or for one that isn't a web address. */
+function originOf(value: string | undefined) {
+  try {
+    const { protocol, origin } = new URL(value ?? "");
+    return protocol === "http:" || protocol === "https:" ? origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Report-only for now: the browser logs what it would block, and blocks nothing. */
+function contentSecurityPolicy() {
+  const origins = [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_ASSET_BASE_URL].map(originOf);
+  const connect = new Set(["'self'", ...origins.filter((origin) => origin !== null), "blob:", "data:"]);
+
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    "worker-src 'self' blob:",
+    `connect-src ${[...connect].join(" ")}`,
+    "img-src 'self' data: blob: https:",
+    "style-src 'self' 'unsafe-inline'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
 const nextConfig: NextConfig = {
   // Docker build needs the minimal .next/standalone bundle — see Dockerfile.
   output: "standalone",
+  poweredByHeader: false,
   env: { NEXT_PUBLIC_MODELS_VERSION: modelsVersion() },
   async headers() {
     return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy() },
+        ],
+      },
       {
         source: "/models/:file*",
         has: [{ type: "query", key: "v" }],

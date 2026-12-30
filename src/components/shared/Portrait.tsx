@@ -5,6 +5,17 @@ import { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { ImageCredit } from "@/types/wiki";
 
+/** The source address comes from the database: only a web address becomes a link, never `javascript:` and
+ *  the like. */
+function isWebAddress(url: string) {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** Character thumbnail with its credit line (design-system.md §3.4). Lazy and resized by
  *  next/image, so the browser only ever gets a card-sized file. An empty `src` or a file
  *  that fails to load gives way to a plain "no image" area of the same size, which keeps
@@ -51,7 +62,7 @@ export function Portrait({
       />
       {credit && (
         <figcaption className="text-[10px] leading-tight text-text-soft">
-          {linkSource && credit.sourceUrl ? (
+          {linkSource && credit.sourceUrl && isWebAddress(credit.sourceUrl) ? (
             <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
               {holder}
             </a>

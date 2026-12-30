@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCharacterDetails, retryDelayMs, worthRetrying } from "./wikiService";
+import { getCharacterDetails, getIslandDetails, isNotFound, retryDelayMs, worthRetrying } from "./wikiService";
 
 const ask = () => getCharacterDetails("nobody", 1, "en");
 const failure = () => ask().then(() => null, (error: unknown) => error);
@@ -20,6 +20,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
+});
+
+describe.each([
+  ["getIslandDetails", getIslandDetails, "islands"],
+  ["getCharacterDetails", getCharacterDetails, "characters"],
+])("%s slug", (_name, details, kind) => {
+  it.each(["", "../admin", "..%2Fadmin", "foo?bar=1", "a#b", "a/b", "Zoro", "zoro_1", "zoro\n", "a".repeat(129)])(
+    "says %j isn't there, without asking the API",
+    async (slug) => {
+      const fetch = answer(200);
+
+      const error = await details(slug, 1, "en").then(() => null, (reason: unknown) => reason);
+
+      expect(error).toMatchObject({ status: 404 });
+      expect(isNotFound(error)).toBe(true);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["shells-town", "luffy-2", "a".repeat(128)])("asks for %j", async (slug) => {
+    const fetch = answer(200);
+
+    await details(slug, 1, "en");
+
+    expect(String(fetch.mock.calls[0][0])).toContain(`/wiki/${kind}/${slug}/details?arcId=1&locale=en`);
+  });
 });
 
 describe("fetch options", () => {

@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -43,6 +45,8 @@ jobs:
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -52,6 +56,7 @@ jobs:
         with:
           repository: arthurair3s/one-map-interactive-api
           path: .api
+          persist-credentials: false
       - name: Build the API
         run: docker build -t api .api
       - name: Start the API

@@ -93,12 +93,23 @@ export function getArcs(locale: Locale) {
   return get<WikiArc[]>("/wiki/arcs", { locale });
 }
 
+/** What the API's slugs look like. They come here from the address bar, and go into the path of a request. */
+const isValidSlug = (slug: string) => slug.length <= 128 && /^[a-z0-9-]+$/.test(slug);
+
+/** One thing by its slug. What can't be a slug isn't there, and the API isn't asked. */
+async function getBySlug<T>(kind: "islands" | "characters", slug: string, params: { arcId: number; locale: Locale }) {
+  const path = `/wiki/${kind}/${encodeURIComponent(slug)}/details`;
+  if (!isValidSlug(slug)) throw new ApiError(path, 404);
+
+  return get<T>(path, params);
+}
+
 /** Heavy content for one island at one arc. arcId is mandatory — RN08. */
 export function getIslandDetails(slug: string, arcId: number, locale: Locale) {
-  return get<IslandDetails>(`/wiki/islands/${slug}/details`, { arcId, locale });
+  return getBySlug<IslandDetails>("islands", slug, { arcId, locale });
 }
 
 /** Every CharacterVersion reached by arcId (RN09-style accumulation). arcId is mandatory — RN08. */
 export function getCharacterDetails(slug: string, arcId: number, locale: Locale) {
-  return get<CharacterDetails>(`/wiki/characters/${slug}/details`, { arcId, locale });
+  return getBySlug<CharacterDetails>("characters", slug, { arcId, locale });
 }

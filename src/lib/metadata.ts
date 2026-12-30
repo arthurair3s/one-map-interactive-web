@@ -34,7 +34,7 @@ export async function islandAtFirst(slug: string, locale: Locale) {
   const island = map.find((item) => item.slug === slug);
   const arc = arcToRead(arcs, null, island);
 
-  return island && arc ? { island, arc } : null;
+  return island && arc ? { island, arc, arcs } : null;
 }
 
 /** As much of a text as a search result shows, without breaking a word. */

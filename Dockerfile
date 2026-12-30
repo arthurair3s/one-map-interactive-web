@@ -28,9 +28,12 @@ ENV NODE_ENV=production
 
 # `output: "standalone"` (next.config.ts) doesn't copy these two on its own — the docs
 # assume a CDN serves them, but there's no CDN here.
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+# The image comes with an unprivileged `node` user; the server only needs to write under .next/.
+USER node
 
 EXPOSE 3000
 ENV PORT=3000

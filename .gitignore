@@ -34,6 +34,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# local portraits: the originals carry camera metadata, and public/portraits may hold stills used only for
+# local tests. scripts/publish-portraits.mjs adds what it publishes with `git add -f`.
+/meus-retratos/
+/public/portraits/
+
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
