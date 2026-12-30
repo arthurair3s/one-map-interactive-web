@@ -2,6 +2,9 @@ node_modules
 .next
 .git
 
+# local-only raw originals with camera metadata
+meus-retratos/
+
 # never bake local env/secrets into an image layer
 .env*
 !.env.example

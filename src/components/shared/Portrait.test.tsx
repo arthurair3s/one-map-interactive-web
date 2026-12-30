@@ -23,6 +23,20 @@ describe("Portrait", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", credit.sourceUrl);
   });
 
+  it.each(["http://example.com/original", "https://example.com/original"])("links to %s", (sourceUrl) => {
+    render(<Portrait src="/zoro.webp" credit={{ ...credit, sourceUrl }} linkSource t={t} />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", sourceUrl);
+  });
+
+  it.each(["javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,hi", "//example.com/original", "/original", "not an address"])(
+    "names the holder without a link for %j",
+    (sourceUrl) => {
+      const { container } = render(<Portrait src="/zoro.webp" credit={{ ...credit, sourceUrl }} linkSource t={t} />);
+      expect(container.querySelector("a")).toBeNull();
+      expect(screen.getByText("© Someone · CC BY 4.0")).toBeInTheDocument();
+    },
+  );
+
   it("shows the no-image area, without a credit, when there is no file", () => {
     const { container } = render(<Portrait src="" credit={credit} t={t} />);
     expect(image(container)).toBeNull();

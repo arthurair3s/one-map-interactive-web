@@ -1,11 +1,11 @@
 name: Sync 3D models to R2
 
+# Models only go to R2 once "Tests" has passed on main. By hand, only from main.
 on:
-  push:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "public/models/**"
-      - ".github/workflows/sync-models-r2.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,10 +18,19 @@ concurrency:
 jobs:
   sync:
     name: Sync models to Cloudflare R2
+    # `branches` above matches the name of the branch that was tested, and a pull request from a fork can be
+    # called main too: hence the check that the tests ran on a push.
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - name: Sync public/models to Cloudflare R2
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

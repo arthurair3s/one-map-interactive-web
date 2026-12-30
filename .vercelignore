@@ -1,0 +1,5 @@
+# Keeps a `vercel deploy` from this machine from uploading local-only files and raw portrait originals.
+/meus-retratos/
+/scripts/
+/test-results/
+/playwright-report/

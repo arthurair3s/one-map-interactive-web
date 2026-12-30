@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
 import { islandAtFirst, pageMetadata } from "@/lib/metadata";
-import { getCharacterDetails } from "@/services/wikiService";
+import { getIslandDetails } from "@/services/wikiService";
 
 export async function generateMetadata({
   params,
@@ -12,12 +12,18 @@ export async function generateMetadata({
 
   return pageMetadata(locale, `/islands/${slug}/characters/${cslug}`, async () => {
     const found = await islandAtFirst(slug, locale);
-    if (!found) return null;
+    const last = found?.arcs.at(-1);
+    if (!found || !last) return null;
 
-    const { name } = await getCharacterDetails(cslug, found.arc.id, locale);
+    // The name comes from the island's own cast, at the last arc so everyone who is ever there is in it.
+    // Asking for the character instead made each made-up address a request to the API, past the server's
+    // copy, and all of them count against the one limit this server has there.
+    const { characters } = await getIslandDetails(slug, last.id, locale);
+    const character = characters.find((item) => item.slug === cslug);
+    if (!character) return null;
 
     // Shared with the picture of the map, like the island (see its page): portraits aren't published.
-    return { title: `${name} — One Piece Interactive Map` };
+    return { title: `${character.name} — One Piece Interactive Map` };
   });
 }
 
