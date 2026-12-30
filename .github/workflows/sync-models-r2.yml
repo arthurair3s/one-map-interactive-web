@@ -1,0 +1,58 @@
+name: Sync 3D models to R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/models/**"
+      - ".github/workflows/sync-models-r2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-models-r2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync models to Cloudflare R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sync public/models to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          missing=""
+          [ -z "$R2_ACCOUNT_ID" ] && missing="$missing R2_ACCOUNT_ID"
+          [ -z "$R2_BUCKET" ] && missing="$missing R2_BUCKET"
+          [ -z "$AWS_ACCESS_KEY_ID" ] && missing="$missing R2_ACCESS_KEY_ID"
+          [ -z "$AWS_SECRET_ACCESS_KEY" ] && missing="$missing R2_SECRET_ACCESS_KEY"
+
+          if [ -n "$missing" ]; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "Missing required Cloudflare R2 secret(s):$missing"
+              exit 1
+            fi
+            echo "Cloudflare R2 secrets not configured yet — skipping sync."
+            exit 0
+          fi
+
+          aws s3 sync public/models "s3://${R2_BUCKET}/models" \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
+            --delete \
+            --only-show-errors \
+            --cache-control "public, max-age=31536000, immutable" \
+            --content-type "model/gltf-binary"
+
+          echo "Synced $(find public/models -maxdepth 1 -name '*.glb' | wc -l) .glb files to s3://${R2_BUCKET}/models"
