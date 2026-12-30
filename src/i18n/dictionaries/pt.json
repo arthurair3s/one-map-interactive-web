@@ -5,6 +5,10 @@
   "map": {
     "searchPlaceholder": "Pesquisar ilha…",
     "journey": "JORNADA",
+    "saga": "Saga",
+    "sagas": "Sagas",
+    "previousSaga": "Saga anterior",
+    "nextSaga": "Próxima saga",
     "zoomIn": "Aumentar zoom",
     "zoomOut": "Diminuir zoom",
     "loading": "Traçando as cartas náuticas…",

@@ -23,6 +23,40 @@ test("the map opens on the first arc when the URL names none", async ({ page }) 
   await expect(page.getByRole("slider")).toHaveValue("0");
 });
 
+test("the desktop timeline steps by sagas and updates the URL", async ({ page }) => {
+  await page.goto("/pt");
+  const slider = page.getByRole("slider");
+  await expect(slider).toHaveValue("0");
+  await expect(slider).toHaveAttribute("aria-valuetext", "East Blue");
+
+  await slider.fill("1");
+  await expect(slider).toHaveValue("1");
+  await expect(slider).toHaveAttribute("aria-valuetext", "Alabasta");
+  await expect(page).toHaveURL(/\/pt\?arc=11$/);
+});
+
+test("the mobile pill navigates sagas and opens the saga picker", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pt");
+  await expect(page.getByRole("slider")).toBeHidden();
+
+  const toggle = page.getByRole("button", { name: /Saga · 1\/6/ });
+  await expect(toggle).toContainText("East Blue");
+
+  await page.getByRole("button", { name: "Próxima saga" }).click();
+  await expect(page).toHaveURL(/\/pt\?arc=11$/);
+  await expect(page.getByRole("button", { name: /Saga · 2\/6/ })).toContainText("Alabasta");
+
+  await page.getByRole("button", { name: /Saga · 2\/6/ }).click();
+  const listbox = page.getByRole("listbox", { name: "Sagas" });
+  await expect(listbox).toBeVisible();
+  await listbox.getByRole("option", { name: /Water 7/ }).click();
+
+  await expect(listbox).toBeHidden();
+  await expect(page).toHaveURL(/\/pt\?arc=17$/);
+  await expect(page.getByRole("button", { name: /Saga · 4\/6/ })).toContainText("Water 7");
+});
+
 // The first click takes the camera to the island and marks it, the second opens it. Marking used to
 // rearrange the names, so that the second click hit a neighbor and marked that one instead.
 test("clicking a name twice opens its island", async ({ page, request }) => {

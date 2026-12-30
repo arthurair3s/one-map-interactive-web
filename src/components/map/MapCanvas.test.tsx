@@ -11,7 +11,21 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/hooks/useWiki", () => ({
   useWikiMap: () => ({ data: [], isPending: false, isError: false }),
-  useWikiArcs: () => ({ data: [{ id: 1, name: "Romance Dawn", order: 1, globalOrder: 1 }], isPending: false, isError: false }),
+  useWikiArcs: () => ({
+    data: [{
+      id: 1,
+      name: "Romance Dawn",
+      slug: "romance-dawn",
+      order: 1,
+      globalOrder: 1,
+      sagaId: 1,
+      sagaName: "East Blue",
+      sagaSlug: "east-blue",
+      sagaOrder: 1,
+    }],
+    isPending: false,
+    isError: false,
+  }),
 }));
 vi.mock("@/lib/webgl", () => ({ hasWebGL: () => false }));
 

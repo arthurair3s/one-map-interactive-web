@@ -99,8 +99,13 @@ export interface IslandDetails {
 export interface WikiArc {
   id: number;
   name: string;
+  slug: string;
   /** Saga-local numbering, for display only. Never use it for chronology (backend-planning.md §8). */
   order: number;
   /** Absolute position in the story — the value compared against firstAppearanceGlobalOrder. */
   globalOrder: number;
+  sagaId: number;
+  sagaName: string;
+  sagaSlug: string;
+  sagaOrder: number;
 }

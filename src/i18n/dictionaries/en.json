@@ -5,6 +5,10 @@
   "map": {
     "searchPlaceholder": "Search island…",
     "journey": "JOURNEY",
+    "saga": "Saga",
+    "sagas": "Sagas",
+    "previousSaga": "Previous saga",
+    "nextSaga": "Next saga",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "loading": "Charting the seas…",

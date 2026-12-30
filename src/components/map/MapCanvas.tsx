@@ -8,6 +8,7 @@ import { useMapState } from "@/hooks/useMapState";
 import { useWikiArcs, useWikiMap } from "@/hooks/useWiki";
 import { useI18n } from "@/i18n/I18nProvider";
 import { resolveArcOrder } from "@/lib/arcs";
+import { groupSagas } from "@/lib/sagas";
 import { matches } from "@/lib/search";
 import { hasWebGL } from "@/lib/webgl";
 import type { WikiMapItem } from "@/types/wiki";
@@ -80,7 +81,9 @@ export function MapCanvas() {
   // from before a reseed — means the start of the journey: the first arc. Starting any later
   // would lift the clouds off places the reader never asked to see.
   const arcList = useMemo(() => arcs.data ?? [], [arcs.data]);
-  const effectiveArcOrder = resolveArcOrder(activeArcOrder, arcList) ?? arcList[0]?.globalOrder ?? 0;
+  const sagaList = useMemo(() => groupSagas(arcList), [arcList]);
+  const effectiveArcOrder =
+    resolveArcOrder(activeArcOrder, arcList) ?? sagaList[0]?.endGlobalOrder ?? arcList[0]?.globalOrder ?? 0;
 
   // Everything is on the map from the first arc on. What changes along the timeline is what the
   // reader knows (RN11): the rest lies under clouds, with no name and nothing to click. Worked out
@@ -236,7 +239,7 @@ export function MapCanvas() {
 
       <MapHeader places={places} search={search} onSearchChange={setSearch} />
       <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
-      <Timeline arcs={arcList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
+      <Timeline sagas={sagaList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
     </div>
   );
 }
