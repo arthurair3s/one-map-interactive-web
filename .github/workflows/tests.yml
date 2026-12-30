@@ -56,9 +56,12 @@ jobs:
         run: docker build -t api .api
       - name: Start the API
         run: |
+          # Every E2E test runs from 127.0.0.1 with a fresh browser context (40+ wiki-boot hits in ~2 min);
+          # rate limiting itself is covered by ResilienceTests.cs in the API repo.
           docker run -d --name api --network host \
             -e ASPNETCORE_ENVIRONMENT=Development \
             -e "ConnectionStrings__DefaultConnection=Host=localhost;Database=onepiecemap;Username=postgres;Password=postgres" \
+            -e RateLimiting__Enabled=false \
             api
           curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/ready
       - run: npm ci
