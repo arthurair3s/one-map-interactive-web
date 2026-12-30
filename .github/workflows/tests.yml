@@ -1,4 +1,4 @@
-# Vercel builds every push to main, but only puts it online once the two jobs below pass ("Deployment Checks", in the
+# Vercel builds every push to main, but only puts it online once the jobs below picked there pass ("Deployment Checks", in the
 # project's settings). They're chosen there by name: renaming one here means choosing it again there.
 name: Tests
 
@@ -16,14 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm test
 
@@ -44,15 +45,15 @@ jobs:
           - 5432:5432
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       # What's on its main is what the site will find online.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: arthurair3s/one-map-interactive-api
           path: .api
@@ -77,9 +78,84 @@ jobs:
         if: failure()
         run: docker logs api
       # Open with: npx playwright show-trace trace.zip
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: test-results
           path: test-results
           if-no-files-found: ignore
+
+  # Part of this workflow so that Vercel can wait for it: pick it in "Deployment Checks" too, or the site may go
+  # online before its models do.
+  sync-r2:
+    name: Sync models to Cloudflare R2
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [unit, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    # Shared with sync-models-r2.yml, so two syncs never run at once.
+    concurrency:
+      group: sync-models-r2
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to compare with the last commit that got through; old files aren't downloaded.
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      # Compared with the last successful run, not with HEAD~1: a push may bring several commits, and what a
+      # failed or cancelled run didn't send still has to go.
+      - name: Look for model changes
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // ""' || true)"
+          sync=true
+
+          if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then
+            echo "No earlier successful run to compare with — syncing."
+          elif [ "$last" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$last"; then
+            echo "A newer commit already got through — skipping R2 sync, so its models aren't overwritten."
+            sync=false
+          elif git diff --quiet "$last" "$GITHUB_SHA" -- public/models/ .github/workflows/tests.yml; then
+            echo "No 3D model changes — skipping R2 sync."
+            sync=false
+          fi
+
+          echo "models=$sync" >> "$GITHUB_OUTPUT"
+      - name: Sync public/models to Cloudflare R2
+        if: steps.changes.outputs.models == 'true'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          missing=""
+          [ -z "$R2_ACCOUNT_ID" ] && missing="$missing R2_ACCOUNT_ID"
+          [ -z "$R2_BUCKET" ] && missing="$missing R2_BUCKET"
+          [ -z "$AWS_ACCESS_KEY_ID" ] && missing="$missing R2_ACCESS_KEY_ID"
+          [ -z "$AWS_SECRET_ACCESS_KEY" ] && missing="$missing R2_SECRET_ACCESS_KEY"
+
+          if [ -n "$missing" ]; then
+            echo "Cloudflare R2 secrets not configured yet — skipping sync."
+            exit 0
+          fi
+
+          aws s3 sync public/models "s3://${R2_BUCKET}/models" \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
+            --delete \
+            --only-show-errors \
+            --cache-control "public, max-age=31536000, immutable" \
+            --content-type "model/gltf-binary"
+
+          echo "Synced $(find public/models -maxdepth 1 -name '*.glb' | wc -l) .glb files to s3://${R2_BUCKET}/models"

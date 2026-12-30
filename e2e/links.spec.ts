@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 // A character that doesn't exist used to replace the whole page with a server error.
-for (const [what, path, message] of [
-  ["character", "/en/islands/shells-town/characters/nobody?arc=1", "Character not found."],
-  ["island", "/en/islands/nowhere?arc=1", "Island not found."],
+for (const [what, path, message, heading, slug] of [
+  ["character", "/en/islands/shells-town/characters/nobody?arc=1", "Character not found.", "Character not found", "nobody"],
+  ["island", "/en/islands/nowhere?arc=1", "Island not found.", "Island not found", "nowhere"],
 ]) {
   test(`a link to ${what === "island" ? "an" : "a"} ${what} that doesn't exist says so right away, over the map`, async ({ page }) => {
     await page.goto(path);
@@ -11,6 +11,8 @@ for (const [what, path, message] of [
     // Well under the seconds it took to ask the API three more times.
     await expect(page.locator("canvas").first()).toBeVisible();
     await expect(page.getByRole("dialog").getByText(message)).toBeVisible({ timeout: 4000 });
+    // The heading is the site's own, never what was typed in the address.
+    await expect(page.getByRole("dialog", { name: heading, exact: true })).not.toContainText(slug);
   });
 }
 

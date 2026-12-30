@@ -1,11 +1,7 @@
 name: Sync 3D models to R2
 
-# Models only go to R2 once "Tests" has passed on main. By hand, only from main.
+# By hand only, and only from main: to send every model again. On its own, the sync is the last job of tests.yml.
 on:
-  workflow_run:
-    workflows: ["Tests"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,16 +14,11 @@ concurrency:
 jobs:
   sync:
     name: Sync models to Cloudflare R2
-    # `branches` above matches the name of the branch that was tested, and a pull request from a fork can be
-    # called main too: hence the check that the tests ran on a push.
-    if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push') ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -40,7 +31,6 @@ jobs:
           AWS_DEFAULT_REGION: auto
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           missing=""
           [ -z "$R2_ACCOUNT_ID" ] && missing="$missing R2_ACCOUNT_ID"
@@ -49,12 +39,8 @@ jobs:
           [ -z "$AWS_SECRET_ACCESS_KEY" ] && missing="$missing R2_SECRET_ACCESS_KEY"
 
           if [ -n "$missing" ]; then
-            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-              echo "Missing required Cloudflare R2 secret(s):$missing"
-              exit 1
-            fi
-            echo "Cloudflare R2 secrets not configured yet — skipping sync."
-            exit 0
+            echo "Missing required Cloudflare R2 secret(s):$missing"
+            exit 1
           fi
 
           aws s3 sync public/models "s3://${R2_BUCKET}/models" \
