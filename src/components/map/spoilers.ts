@@ -22,27 +22,19 @@ export interface HiddenPart extends CloudPatch {
 }
 
 /** Add an entry to hide anything else — nothing more is needed. */
-export const HIDDEN_PARTS: HiddenPart[] = [
-  // The Gate of Justice of Impel Down stands far north of the prison, too far for one box to hide both well.
-  // It clears with its island, on arc 21.
-  { id: "gate:impel-down", x: 6780, z: 3095, width: 395, depth: 550, until: 21 },
-];
+export const HIDDEN_PARTS: HiddenPart[] = [];
 
 /** Places whose clouds don't follow the size of the model. By slug, in world units. */
 export const COVERED_PARTS: Record<string, Omit<CloudPatch, "id">> = {
   // Laboon stays out in the open: the reader sees the scars from the start, and only later the mark Luffy paints on them.
   "twin-capes": { x: -2862, z: 2160, width: 105, depth: 215 },
-  // The Gate of Justice is so tall that, seen from the south, it stands well north of its own feet. It also stands
-  // apart from its island, out at sea: these two boxes reach over to it (the one of Impel Down is in HIDDEN_PARTS).
-  "enies-lobby": { x: 6235, z: 2510, width: 670, depth: 450 },
-  "impel-down": { x: 6810, z: 3230, width: 400, depth: 335 },
-  marineford: { x: 7140, z: 2475, width: 595, depth: 565 },
-  // The head of the stone snake, on top of the mountain, names who lives there.
-  "amazon-lily": { x: 5995, z: 3140, width: 365, depth: 455 },
-  // The black sail stands 190 above the sea: from the south it shows well north of the ship.
-  "thriller-bark": { x: 6460, z: 1765, width: 390, depth: 500 },
-  // The treetops, 125 up, show north of the ground they grow from.
-  sabaody: { x: 7240, z: 1840, width: 520, depth: 520 },
+  // Lighter clouds centered on each island, keeping the Tarai Current open and letting a bit of the gates/edges peek out.
+  "enies-lobby": { x: 6155, z: 2540, width: 410, depth: 310 },
+  "impel-down": { x: 6761, z: 3260, width: 270, depth: 250 },
+  marineford: { x: 7180, z: 2485, width: 340, depth: 320 },
+  "amazon-lily": { x: 6007, z: 3230, width: 265, depth: 250 },
+  "thriller-bark": { x: 6460, z: 1850, width: 310, depth: 330 },
+  sabaody: { x: 7240, z: 1875, width: 420, depth: 380 },
 };
 
 /** Depth of an island, as a fraction of its width: the API only knows its overall size. */

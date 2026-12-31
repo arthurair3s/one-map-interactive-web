@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { WikiMapItem } from "@/types/wiki";
-import { TILT } from "./IsometricCamera";
 import { TARAI } from "./sea/PlaceEffects";
 import { cloudPatches, COVERED_PARTS, HIDDEN_PARTS, type HiddenPart } from "./spoilers";
 import type { Terrain } from "./terrains";
@@ -81,18 +80,21 @@ describe("cloudPatches", () => {
     expect(patches.find(({ id }) => id === "island:3")).toMatchObject({ x: 300, z: -50, width: 60 });
   });
 
-  // Height of a Gate of Justice with its frame (summit-war.py).
-  const GATE_HEIGHT = 188;
+  it("keeps compact island clouds around the Tarai triangle without covering the current center", () => {
+    const [taraiX, taraiZ] = TARAI.middle;
+    const taraiIslands = ["enies-lobby", "impel-down", "marineford", "amazon-lily", "thriller-bark", "sabaody"];
 
-  it("reaches each Gate of Justice, from its feet to where its top shows", () => {
-    // Same order as TARAI.gates.
-    ["impel-down", "marineford", "enies-lobby"].forEach((slug, i) => {
-      const [x, z] = TARAI.gates[i];
-      const box = HIDDEN_PARTS.find(({ id }) => id === `gate:${slug}`) ?? COVERED_PARTS[slug];
+    for (const slug of taraiIslands) {
+      const box = COVERED_PARTS[slug];
+      expect(box, slug).toBeDefined();
+      expect(box.width, slug).toBeLessThanOrEqual(420);
+      expect(box.depth, slug).toBeLessThanOrEqual(380);
+    }
 
-      expect(Math.abs(x - box.x), slug).toBeLessThan(box.width / 2);
-      expect(z, slug).toBeLessThan(box.z + box.depth / 2);
-      expect(z - GATE_HEIGHT * TILT, slug).toBeGreaterThan(box.z - box.depth / 2);
-    });
+    for (const box of [...HIDDEN_PARTS, ...Object.values(COVERED_PARTS)]) {
+      const insideX = Math.abs(taraiX - box.x) < box.width / 2;
+      const insideZ = Math.abs(taraiZ - box.z) < box.depth / 2;
+      expect(insideX && insideZ).toBe(false);
+    }
   });
 });
