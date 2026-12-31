@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { WikiMapItem } from "@/types/wiki";
-import { cloudPatches, COVERED_PARTS, type HiddenPart } from "./spoilers";
+import { TILT } from "./IsometricCamera";
+import { TARAI } from "./sea/PlaceEffects";
+import { cloudPatches, COVERED_PARTS, HIDDEN_PARTS, type HiddenPart } from "./spoilers";
 import type { Terrain } from "./terrains";
 
 function island(id: number, slug: string, firstAppearanceGlobalOrder: number, scale = 1): WikiMapItem {
@@ -77,5 +79,20 @@ describe("cloudPatches", () => {
 
     expect(patches.find(({ id }) => id === "land:dawn-island")).toMatchObject({ x: 10, z: 20, width: 190, depth: 150 });
     expect(patches.find(({ id }) => id === "island:3")).toMatchObject({ x: 300, z: -50, width: 60 });
+  });
+
+  // Height of a Gate of Justice with its frame (summit-war.py).
+  const GATE_HEIGHT = 188;
+
+  it("reaches each Gate of Justice, from its feet to where its top shows", () => {
+    // Same order as TARAI.gates.
+    ["impel-down", "marineford", "enies-lobby"].forEach((slug, i) => {
+      const [x, z] = TARAI.gates[i];
+      const box = HIDDEN_PARTS.find(({ id }) => id === `gate:${slug}`) ?? COVERED_PARTS[slug];
+
+      expect(Math.abs(x - box.x), slug).toBeLessThan(box.width / 2);
+      expect(z, slug).toBeLessThan(box.z + box.depth / 2);
+      expect(z - GATE_HEIGHT * TILT, slug).toBeGreaterThan(box.z - box.depth / 2);
+    });
   });
 });

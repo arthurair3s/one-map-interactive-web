@@ -22,14 +22,23 @@ export interface HiddenPart extends CloudPatch {
 }
 
 /** Add an entry to hide anything else — nothing more is needed. */
-export const HIDDEN_PARTS: HiddenPart[] = [];
+export const HIDDEN_PARTS: HiddenPart[] = [
+  // The Gate of Justice of Impel Down stands far north of the prison, too far for one box to hide both well.
+  // It clears with its island, on arc 21.
+  { id: "gate:impel-down", x: 6780, z: 3095, width: 395, depth: 550, until: 21 },
+];
 
 /** Places whose clouds don't follow the size of the model. By slug, in world units. */
 export const COVERED_PARTS: Record<string, Omit<CloudPatch, "id">> = {
   // Laboon stays out in the open: the reader sees the scars from the start, and only later the mark Luffy paints on them.
   "twin-capes": { x: -2862, z: 2160, width: 105, depth: 215 },
-  // The Gate of Justice is so tall that, seen from the south, it stands well north of its own feet.
-  "enies-lobby": { x: 6190, z: 2490, width: 640, depth: 500 },
+  // The Gate of Justice is so tall that, seen from the south, it stands well north of its own feet. It also stands
+  // apart from its island, out at sea: these two boxes reach over to it (the one of Impel Down is in HIDDEN_PARTS).
+  "enies-lobby": { x: 6235, z: 2510, width: 670, depth: 450 },
+  "impel-down": { x: 6810, z: 3230, width: 400, depth: 335 },
+  marineford: { x: 7140, z: 2475, width: 595, depth: 565 },
+  // The head of the stone snake, on top of the mountain, names who lives there.
+  "amazon-lily": { x: 5995, z: 3140, width: 365, depth: 455 },
   // The black sail stands 190 above the sea: from the south it shows well north of the ship.
   "thriller-bark": { x: 6460, z: 1765, width: 390, depth: 500 },
   // The treetops, 125 up, show north of the ground they grow from.

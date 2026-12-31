@@ -28,11 +28,14 @@
   "shandora": {"side": "above", "shift": 0, "size": 35.6, "from": {"en": 0.24, "pt": 0.24}, "box": [-71.6, 72.4, -169.5, 32.5]},
   "mt-colubo": {"side": "above", "shift": 0.38, "size": 16, "from": {"en": 0.53, "pt": 0.53}, "box": [-18.4, 19.6, -29.8, 6.2]},
   "goa-kingdom": {"side": "below", "shift": 0, "size": 16.3, "from": {"en": 0.52, "pt": 0.52}, "box": [-46.8, 47.2, -41.8, 36.2]},
-  "sabaody": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.16, "pt": 0.16}, "box": [-243.8, 242.2, -200.3, 169.7]},
-  "thriller-bark": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.18, "pt": 0.18}, "box": [-152, 152, -162.6, 119.4]},
+  "sabaody": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.18, "pt": 0.18}, "box": [-243.8, 242.2, -200.3, 169.7]},
+  "amazon-lily": {"side": "right", "shift": 0, "size": 48, "from": {"en": 0.22, "pt": 0.22}, "box": [-139.1, 138.9, -157, 97]},
+  "impel-down": {"side": "right", "shift": 2, "size": 48, "from": {"en": 0.11, "pt": 0.11}, "box": [-129.3, 128.7, -252.1, 133.9]},
+  "marineford": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.16, "pt": 0.16}, "box": [-218, 214, -170.6, 161.4]},
+  "thriller-bark": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.11, "pt": 0.11}, "box": [-152, 152, -162.6, 119.4]},
   "long-ring-long-land": {"side": "below", "shift": 0, "size": 38.6, "from": {"en": 0.16, "pt": 0.16}, "box": [-194.1, 193.9, -160.4, 183.6]},
   "water-7": {"side": "below", "shift": 0, "size": 48, "from": {"en": 0.13, "pt": 0.13}, "box": [-173.4, 174.6, -121.4, 120.6]},
-  "enies-lobby": {"side": "below", "shift": 0.2, "size": 48, "from": {"en": 0.09, "pt": 0.09}, "box": [-263.5, 264.5, -120.4, 113.6]},
+  "enies-lobby": {"side": "below", "shift": 0.2, "size": 48, "from": {"en": 0.14, "pt": 0.14}, "box": [-288.7, 289.3, -128.1, 121.9]},
   "shimotsuki": {"side": "below", "shift": 0, "size": 38.4, "from": {"en": 0.2, "pt": 0.2}, "box": [-185.2, 186.8, -114.9, 117.1]},
   "satsuruzo": {"side": "below", "shift": 0, "size": 26, "from": {"en": 0.2, "pt": 0.2}, "box": [-58.4, 59.6, -92.8, 97.2]},
   "yotsuba": {"side": "above", "shift": 0.2, "size": 58, "from": {"en": 0.2, "pt": 0.2}, "box": [-527.4, 526.6, -348.6, 349.4]},
@@ -68,5 +71,6 @@
   "st-poplar": {"side": "below", "shift": 0, "size": 27.8, "from": {"en": 0.2, "pt": 0.2}, "box": [-76.4, 75.6, -63.4, 58.6]},
   "weatheria": {"side": "below", "shift": 0, "size": 26.3, "from": {"en": 0.2, "pt": 0.2}, "box": [-72, 72, -92.7, 47.3]},
   "lulusia-kingdom": {"side": "below", "shift": 0, "size": 26, "from": {"en": 0.2, "pt": 0.2}, "box": [-85.9, 86.1, -64.8, 59.2]},
-  "g-2": {"side": "below", "shift": 0, "size": 54.1, "from": {"en": 0.2, "pt": 0.2}, "box": [-61.5, 60.5, -45.7, 42.3]}
+  "g-2": {"side": "below", "shift": 0, "size": 54.1, "from": {"en": 0.2, "pt": 0.2}, "box": [-61.5, 60.5, -45.7, 42.3]},
+  "rusukaina": {"side": "right", "shift": 0, "size": 33.5, "from": {"en": 0.2, "pt": 0.2}, "box": [-94.8, 95.2, -78.4, 65.6]}
 }

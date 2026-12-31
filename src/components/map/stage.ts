@@ -81,8 +81,8 @@ export const EAST_BLUE: Stage = {
   ],
   // Past the Red Line, on both sides, and past the second belt there are other seas. Clouds hide them. In the
   // east they start right at the coast, over the continent itself: the map ends there, and what's beyond is only
-  // hinted at. In the west they stay behind the mountain, so it can be seen whole. In the south they start over the belt itself.
-  cover: { clear: { west: -4200, east: EAST - 60, south: SOUTH_BELT.south - 120 }, bay: { x: -4300, z: 1900, radius: 800, push: 350 } },
+  // hinted at. In the west they stay behind the mountain, so it can be seen whole. In the south they start where the belt ends, off the islands that stand on it.
+  cover: { clear: { west: -4200, east: EAST - 60, south: SOUTH_BELT.south }, bay: { x: -4300, z: 1900, radius: 800, push: 350 } },
   cloudRings: [{ center: [-3500, 760, 2160], radius: 330, count: 10, size: 270 }],
   landmarks: [
     { slug: "reverse-mountain", name: "Reverse Mountain", position: [-3270, 500, 1050], size: 90 },
