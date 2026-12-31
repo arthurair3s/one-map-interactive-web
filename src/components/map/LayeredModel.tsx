@@ -1,10 +1,11 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import React, { Suspense, useContext, useEffect, useLayoutEffect, useMemo } from "react";
+import React, { Suspense, use, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
 import type * as THREE from "three";
 import { fitModel } from "./fitModel";
+import { modelLoading, useModelStage } from "./modelLoading";
 import { Rapids } from "./sea/Rapids";
 import { Shoreline } from "./sea/Shoreline";
 import { SkyShadow } from "./sea/SkyShadow";
@@ -63,13 +64,25 @@ function useModel({ path, fitTo }: LayerProps) {
   return layer;
 }
 
+/** Tells the rest of the map that nobody has to wait for this basic layer anymore. */
+function Settled({ path }: { path: string }) {
+  useEffect(() => modelLoading.settle(path), [path]);
+  return null;
+}
+
+/** Keeps the Suspense around it showing its fallback. */
+function Wait({ until }: { until: Promise<never> }) {
+  return use(until);
+}
+
 function Detailed(props: LayerProps) {
   return <primitive object={useModel(props).model} />;
 }
 
-function BasicThenDetailed({ path, fitTo }: LayerProps) {
+function BasicThenDetailed({ path, fitTo, detailed }: LayerProps & { detailed: boolean }) {
   const { model, shore, flow, shade } = useModel({ path: getBasicModelPath(path), fitTo });
   const basic = <primitive object={model} />;
+  const [never] = useState(() => new Promise<never>(() => {}));
 
   return (
     <>
@@ -78,8 +91,11 @@ function BasicThenDetailed({ path, fitTo }: LayerProps) {
       {flow && <Rapids stream={flow} />}
       {shade && <SkyShadow shape={shade} />}
       <ModelErrorBoundary fallback={basic}>
+        {/* The basic layer is the fallback even while nobody asks for the details. Were it outside until then, asking
+            would unmount it and mount it again, and a 3D object can't be in two <primitive> at once: the one
+            leaving takes the object's link to the scene with it. */}
         <Suspense fallback={basic}>
-          <Detailed path={path} fitTo={fitTo} />
+          {detailed ? <Detailed path={path} fitTo={fitTo} /> : <Wait until={never} />}
         </Suspense>
       </ModelErrorBoundary>
     </>
@@ -88,23 +104,34 @@ function BasicThenDetailed({ path, fitTo }: LayerProps) {
 
 /**
  * A model in two layers: the basic one (same shape, colors and place, minus the small
- * pieces) shows first, and the detailed one replaces it when it arrives. The detailed
- * download only starts once the basic layer is in, so on a slow connection the two never
- * compete. If the detailed one fails, the basic one stays.
+ * pieces) shows first, and the detailed one replaces it when it arrives. On the map, modelLoading.ts
+ * says when each may start; by itself, in the modal, both come right away. The detailed download only
+ * starts once the basic layer is in, so on a slow connection the two never compete. If the detailed
+ * one fails, the basic one stays.
  */
 export function LayeredModel(props: LayerProps) {
+  const onMap = props.fitTo === undefined;
+  const stage = useModelStage(props.path);
+  if (onMap && stage === "waiting") return null;
+
+  const settled = onMap && <Settled path={props.path} />;
+  // Without a basic layer there's nothing else to show, so this one doesn't wait to be asked.
   const detailedOnly = (
-    <ModelErrorBoundary fallback={null}>
-      <Suspense fallback={null}>
-        <Detailed {...props} />
-      </Suspense>
-    </ModelErrorBoundary>
+    <>
+      {settled}
+      <ModelErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Detailed {...props} />
+        </Suspense>
+      </ModelErrorBoundary>
+    </>
   );
 
   return (
     <ModelErrorBoundary key={props.path} fallback={detailedOnly}>
       <Suspense fallback={null}>
-        <BasicThenDetailed {...props} />
+        <BasicThenDetailed {...props} detailed={!onMap || stage === "detailed"} />
+        {settled}
       </Suspense>
     </ModelErrorBoundary>
   );

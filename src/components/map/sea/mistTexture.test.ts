@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { drawMist, MIST_SIDE, mistTexture } from "./mistTexture";
+import { drawMist, MIST_SIDE } from "./drawMist";
+import { mistTexture } from "./mistTexture";
 
 describe("mist texture", () => {
   const side = 64;

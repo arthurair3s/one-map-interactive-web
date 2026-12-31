@@ -4,7 +4,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { ISLAND_WORLD_RADIUS, IslandModel } from "@/components/map/IslandNode";
 import { StoryArc } from "@/components/map/storyArc";
-import { hasWebGL } from "@/lib/webgl";
+import { createRenderer, useNoWebGL } from "@/lib/webgl";
 
 // Closer than the map's distant isometric camera, but the default still has to fit the
 // *whole* island in frame — the user's explicit call, after the first version's default
@@ -21,7 +21,7 @@ const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
  * Interactive close-up of the island's own model (design-system.md §3.7) — the exact
  * same IslandModel the map draws (GLB if the island has one, the procedural stand-in
  * otherwise), dropped into its own small scene so it can be dragged and zoomed
- * independently of the map underneath. `gl.alpha` + no `<color attach="background">`
+ * independently of the map underneath. A renderer with alpha + no `<color attach="background">`
  * keeps the canvas transparent, so the model reads as sitting directly in the modal, not
  * boxed into a separate panel.
  *
@@ -32,7 +32,7 @@ const LOOK_HEIGHT = ISLAND_WORLD_RADIUS * 0.35;
  */
 export function IslandModelPreview({ modelUrl, activeArcOrder }: { modelUrl?: string | null; activeArcOrder: number | null }) {
   // The map underneath already says why. The rest of the page reads fine without it.
-  if (!hasWebGL()) return null;
+  if (useNoWebGL()) return null;
 
   return (
     <div className="h-80 w-full touch-none">
@@ -43,7 +43,7 @@ export function IslandModelPreview({ modelUrl, activeArcOrder }: { modelUrl?: st
           near: 1,
           far: 2000,
         }}
-        gl={{ antialias: true, alpha: true }}
+        gl={createRenderer}
       >
         <ambientLight intensity={1.6} color="#fff8e7" />
         <directionalLight position={[300, 500, 200]} intensity={1.9} color="#ffe8b0" />

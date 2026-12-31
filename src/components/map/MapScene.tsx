@@ -48,10 +48,7 @@ export const MapScene = memo(function MapScene({ islands, terrains, knownTerrain
         <SeaHoles />
         <PlaceEffects />
         <TerrainLayer terrains={terrains} selectable={knownTerrains} onSelect={onSelectLand} />
-        <SceneryLayer
-          scenery={SCENERY}
-          after={[...terrains.map(({ modelPath }) => modelPath), ...islands.flatMap(({ modelUrl }) => modelUrl || [])]}
-        />
+        <SceneryLayer scenery={SCENERY} />
 
         {islands.map((island) => {
           const known = island.firstAppearanceGlobalOrder <= arcOrder;

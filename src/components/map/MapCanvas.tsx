@@ -10,12 +10,14 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { resolveArcOrder } from "@/lib/arcs";
 import { groupSagas } from "@/lib/sagas";
 import { matches } from "@/lib/search";
-import { hasWebGL } from "@/lib/webgl";
+import { createRenderer, useNoWebGL } from "@/lib/webgl";
 import type { WikiMapItem } from "@/types/wiki";
 import { MapHeader } from "@/components/ui/MapHeader";
+import { MapLoading } from "@/components/ui/MapLoading";
 import { Timeline } from "@/components/ui/Timeline";
 import { ZoomControls } from "@/components/ui/ZoomControls";
 import { CloudsLayer } from "./CloudsLayer";
+import { DetailWatcher } from "./DetailWatcher";
 import { HorizonHaze } from "./HorizonHaze";
 import { ISLAND_WORLD_RADIUS } from "./IslandNode";
 import { IsometricCamera } from "./IsometricCamera";
@@ -30,12 +32,12 @@ import { clampToStage, STAGE } from "./stage";
 import { drawnTerrains, isLandKnown, TERRAINS, type Terrain } from "./terrains";
 
 const CAMERA = { fov: FOV_DEG, near: 20, far: 9000 };
-const GL = { antialias: true };
 
 const SELECTED_ISLAND_STORAGE_KEY = "one-map:selected-island";
 
 export function MapCanvas() {
   const { t, locale } = useI18n();
+  const noWebGL = useNoWebGL();
   const map = useWikiMap();
   const arcs = useWikiArcs();
   const { activeArcOrder, setActiveArcOrder } = useMapState();
@@ -161,7 +163,7 @@ export function MapCanvas() {
     [knownTerrains, knownIslands, locale, showLand, goToIsland, openIsland],
   );
 
-  if (!hasWebGL()) {
+  if (noWebGL) {
     return (
       <Centered>
         {/* Search engines draw no 3D either: this is about their browser, not about the page. */}
@@ -199,7 +201,7 @@ export function MapCanvas() {
       className="absolute inset-0 cursor-grab touch-none data-panning:cursor-grabbing"
     >
       {/* near and far follow the height of the camera (depthRange, IsometricCamera). */}
-      <Canvas camera={CAMERA} gl={GL} frameloop={modalOpen ? "demand" : "always"}>
+      <Canvas camera={CAMERA} gl={createRenderer} frameloop={modalOpen ? "demand" : "always"}>
         <color attach="background" args={["#6db8d8"]} />
 
         <ambientLight intensity={1.5} color="#fff8e7" />
@@ -210,6 +212,14 @@ export function MapCanvas() {
         <IsometricCamera headingRef={headingRef} seenRef={seenRef} />
         <HorizonHaze />
         <SeaClock />
+        <DetailWatcher
+          islands={islands}
+          terrains={terrains}
+          knownTerrains={knownTerrains}
+          arcOrder={effectiveArcOrder}
+          headingRef={headingRef}
+          hasRestoredTarget={hasRestoredTarget}
+        />
         <MapScene
           islands={islands}
           terrains={terrains}
@@ -239,6 +249,7 @@ export function MapCanvas() {
 
       <MapHeader places={places} search={search} onSearchChange={setSearch} />
       <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
+      <MapLoading />
       <Timeline sagas={sagaList} activeArcOrder={effectiveArcOrder} onChange={setActiveArcOrder} />
     </div>
   );

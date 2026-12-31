@@ -6,6 +6,7 @@ import { Suspense, useContext, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { getAssetUrl, getBasicModelPath } from "@/lib/assets";
 import { ModelErrorBoundary } from "../LayeredModel";
+import { useWave1Settled } from "../modelLoading";
 import { StoryArc } from "../storyArc";
 import { NOISE_GLSL } from "./noise";
 import { CAR_GAP, CARS, SEA_TRAIN_ARC, seaCircuit, trainAt, type Circuit } from "./seaRails";
@@ -214,8 +215,9 @@ function Railway() {
 /**
  * The sea train: one train, going round the islands that the rails link (seaRails.ts) and stopping at a platform in each,
  * from the arc in which the story gets there. The rails only show around it: the sea stays clean. Engine and coach are
- * models of their own, "prop-" in 3d/ (docs repo).
+ * models of their own, "prop-" in 3d/ (docs repo). They come after the islands (modelLoading.ts).
  */
 export function SeaTrain() {
-  return useContext(StoryArc) >= SEA_TRAIN_ARC ? <Railway /> : null;
+  const running = useContext(StoryArc) >= SEA_TRAIN_ARC;
+  return useWave1Settled() && running ? <Railway /> : null;
 }

@@ -12,6 +12,7 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "loading": "Charting the seas…",
+    "loadingIslands": "Loading islands…",
     "error": "Couldn't reach the API.",
     "retry": "Try again",
     "noWebGL": "This browser couldn't open the 3D map. Turn on hardware acceleration in its settings, or try another browser.",

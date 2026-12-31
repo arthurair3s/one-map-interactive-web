@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import spots from "../src/components/map/labelSpots.json";
+import en from "../src/i18n/dictionaries/en.json";
 import { readApiUrl } from "./global-setup";
 
 // Prerequisite: `docker compose up -d postgres api` in the sibling one-map-interactive
@@ -16,6 +17,28 @@ test("the map boots, renders the WebGL canvas, and throws no console errors", as
   await expect(page.locator("canvas")).toBeVisible();
 
   expect(errors).toEqual([]);
+});
+
+test("without WebGL it says so, instead of an empty map", async ({ page }) => {
+  const uncaught: string[] = [];
+  page.on("pageerror", (err) => uncaught.push(String(err)));
+  await page.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith("webgl") ? null : Reflect.apply(getContext, this, [type, ...rest]);
+    } as typeof getContext;
+  });
+
+  await page.goto("/en");
+  await expect(page.getByText(en.map.noWebGL)).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.getByRole("slider")).toHaveCount(0);
+
+  // An island still opens and reads fine, only without its preview.
+  await page.goto("/en/islands/shells-town?arc=1");
+  await expect(page.getByRole("dialog").getByRole("heading", { level: 1, name: "Shells Town" })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  expect(uncaught).toEqual([]);
 });
 
 test("the map opens on the first arc when the URL names none", async ({ page }) => {

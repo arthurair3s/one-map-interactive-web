@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { MIST_LUMPS, mistTexture } from "./mistTexture";
+import { MIST_LUMPS } from "./drawMist";
+import { mistTexture } from "./mistTexture";
 import { createSeaMaterial } from "./useSeaMaterial";
 
 const fragment = /* glsl */ `

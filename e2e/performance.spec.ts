@@ -28,26 +28,38 @@ test("dragging and zooming the map renders nothing", async ({ page }) => {
 
   // A small window: without a graphics card the map is drawn on the CPU, pixel by pixel.
   await page.setViewportSize({ width: 480, height: 320 });
+  // The edges of the map get their details last of all, after both waves of basic models (modelLoading.ts).
+  const lastModel = page.waitForResponse(/\/red-line\.glb/);
   await page.goto("/en");
   await expect(page.locator("canvas")).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await lastModel;
   // Models still settling in do render. Quiet for a while means they're done.
-  await expect(async () => {
-    const before = await commits();
-    await page.waitForTimeout(1000);
-    expect(await commits()).toBe(before);
-  }).toPass();
+  const quiet = () =>
+    expect(async () => {
+      const before = await commits();
+      await page.waitForTimeout(1000);
+      expect(await commits()).toBe(before);
+    }).toPass();
+  await quiet();
+
+  // Up close, once the map stops, some places get their detailed version, and that does render: once each, for
+  // good. So the way in is a rehearsal, and what counts is the way back, with nothing left to ask for.
+  const gesture = async (wheel: number, from: [number, number], to: [number, number]) => {
+    await page.mouse.move(...from);
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, wheel);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 8 });
+    await page.mouse.up();
+  };
+  await gesture(-100, [240, 120], [180, 160]);
+  await quiet();
 
   const before = await commits();
   expect(before).toBeGreaterThan(0);
   const view = () => page.evaluate(() => sessionStorage.getItem("one-map:camera"));
   const start = await view();
 
-  await page.mouse.move(240, 120);
-  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100);
-  await page.mouse.down();
-  await page.mouse.move(180, 160, { steps: 8 });
-  await page.mouse.up();
+  await gesture(100, [180, 160], [240, 120]);
 
   // It did move, and nothing rendered.
   await expect.poll(view).not.toBe(start);

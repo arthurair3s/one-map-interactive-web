@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { drawPuffs } from "./drawPuffs";
 import { farthestFirst, heapUp, readPuffs, type Puff } from "./puffs";
-import { drawPuffs } from "./puffTexture";
 
 /** What the export writes for a lump: from its center to its side and to its top. */
 const mark = ({ x, y, z, radius, tall, dark }: Puff) => [

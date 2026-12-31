@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { NOISE_GLSL } from "../sea/noise";
 import { createSeaMaterial } from "../sea/useSeaMaterial";
+import { SLOPE_RANGE } from "./drawPuffs";
 import { farthestFirst, heapUp, readPuffs, type Sprite } from "./puffs";
-import { puffTexture, SLOPE_RANGE } from "./puffTexture";
+import { puffTexture } from "./puffTexture";
 
 /** Every sprite faces the camera, and breathes a little. `at` and `size` come in the model's units: in the modal it's resized. */
 const puffVertex = /* glsl */ `
