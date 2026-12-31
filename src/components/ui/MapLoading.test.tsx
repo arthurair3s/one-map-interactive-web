@@ -5,6 +5,7 @@ describe("MapLoading", () => {
   let modelLoading: typeof import("@/components/map/modelLoading").modelLoading;
   let text: string;
   const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const nextFrame = () => act(() => vi.advanceTimersToNextFrame());
   const status = () => screen.getByRole("status");
 
   beforeEach(async () => {
@@ -20,19 +21,23 @@ describe("MapLoading", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("shows up after a moment, and leaves as soon as the first wave is over", () => {
-    wait(299);
+  it("shows up after a moment, and leaves two frames after the first wave is over", () => {
+    wait(599);
     expect(status()).toBeEmptyDOMElement();
     wait(1);
     expect(status()).toHaveTextContent(text);
 
-    // A model that fails settles too (LayeredModel).
+    // A model that fails settles too (LayeredModel); wait two frames so WebGL finishes painting.
     act(() => modelLoading.settle("/models/here.glb"));
+    expect(status()).toHaveTextContent(text);
+    nextFrame();
+    expect(status()).toHaveTextContent(text);
+    nextFrame();
     expect(status()).toBeEmptyDOMElement();
   });
 
   it("never shows when the models come right away", () => {
-    wait(200);
+    wait(450);
     act(() => modelLoading.settle("/models/here.glb"));
     wait(20_000);
     expect(status()).toBeEmptyDOMElement();
@@ -48,7 +53,7 @@ describe("MapLoading", () => {
   });
 
   it("lets the map be dragged through it", () => {
-    wait(300);
+    wait(600);
     expect(status()).toHaveClass("pointer-events-none");
   });
 });
